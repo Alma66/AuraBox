@@ -58,7 +58,7 @@ const NotificationsPage: React.FC = () => {
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
       <div className="mb-5 flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-aurora-navy sm:text-3xl">Notificaciones</h1>
+          <h1 className="font-display text-2xl font-medium text-aurora-navy sm:text-3xl">Notificaciones</h1>
           <p className="mt-1 text-sm text-aurora-navy/70">
             {unread > 0 ? `Tenés ${unread} sin leer` : 'Estás al día'}
           </p>
@@ -90,7 +90,7 @@ const NotificationsPage: React.FC = () => {
 
       {!loading && !error && items.length === 0 && (
         <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
-          <p className="font-display text-lg font-bold text-aurora-navy">Todavía no tenés notificaciones</p>
+          <p className="font-display text-lg font-medium text-aurora-navy">Todavía no tenés notificaciones</p>
           <p className="mt-1 text-sm text-aurora-navy/70">
             Te avisamos cuando se acerque la renovación de tus suscripciones y cuando tu caja cambie de estado.
           </p>

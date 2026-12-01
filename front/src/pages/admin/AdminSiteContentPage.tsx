@@ -92,7 +92,7 @@ const AdminSiteContentPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 lg:px-8">
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold text-aurora-navy">Contenido del sitio</h1>
+        <h1 className="font-display text-3xl font-medium text-aurora-navy">Contenido del sitio</h1>
         <p className="mt-1 text-sm text-aurora-navy/60">
           Cambiá las imágenes y los textos principales del inicio. Si un campo está vacío, se usa el diseño por defecto.
         </p>

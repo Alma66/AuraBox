@@ -54,7 +54,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
           <Link to="/admin/dashboard" className="flex items-center gap-3" aria-label="Ir al resumen">
             <img src="/aurabox-mark.svg" alt="AuraBox" className="h-9 w-9 rounded-lg" />
             <span className="leading-tight">
-              <span className="block font-display text-lg font-bold text-white">AuraBox</span>
+              <span className="block font-display text-lg font-medium text-white">AuraBox</span>
               <span className="block text-[11px] uppercase tracking-widest text-aurora-gold">Administración</span>
             </span>
           </Link>
@@ -97,7 +97,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
             <Link to="/admin/dashboard" className="lg:hidden" aria-label="Ir al resumen">
               <img src="/aurabox-mark.svg" alt="AuraBox" className="h-8 w-8 rounded-lg" />
             </Link>
-            <p className="truncate font-display text-lg font-bold text-aurora-navy">{active ? active.label : 'Administración'}</p>
+            <p className="truncate font-display text-lg font-medium text-aurora-navy">{active ? active.label : 'Administración'}</p>
           </div>
           <div className="relative" ref={userMenuRef}>
             <button
@@ -108,7 +108,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
               aria-label="Menú de usuario"
               className="flex min-h-[44px] items-center gap-1 rounded-full pl-1 pr-2 transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-terracotta"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-aurora-navy font-display text-sm font-bold text-aurora-cream">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-aurora-navy font-display text-sm font-medium text-aurora-cream">
                 {initial}
               </span>
               <Icon name="chevronDown" className="h-4 w-4 text-aurora-navy/50" />

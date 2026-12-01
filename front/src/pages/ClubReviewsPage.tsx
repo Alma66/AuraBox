@@ -145,7 +145,7 @@ const ClubReviewsPage: React.FC = () => {
             {clubName && (
               <p className="text-xs font-medium uppercase tracking-wide text-aurora-navy/50">{clubName}</p>
             )}
-            <h1 className="font-display text-2xl font-bold text-aurora-navy">Todas las reseñas</h1>
+            <h1 className="font-display text-2xl font-medium text-aurora-navy">Todas las reseñas</h1>
           </div>
         </div>
       </div>
@@ -167,7 +167,7 @@ const ClubReviewsPage: React.FC = () => {
         {summary && summary.count > 0 && (
           <section className="card-surface grid grid-cols-1 gap-8 p-6 sm:grid-cols-3 sm:p-8">
             <div className="text-center sm:col-span-1">
-              <p className="font-display text-5xl font-bold text-aurora-navy">{summary.average.toFixed(1)}</p>
+              <p className="font-display text-5xl font-medium text-aurora-navy">{summary.average.toFixed(1)}</p>
               <div className="mt-2 flex justify-center">
                 <Stars rating={summary.average} size="w-5 h-5" />
               </div>

@@ -72,7 +72,7 @@ const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({ idConversation, o
     <div className="fixed inset-0 bg-aurora-navyDark/40 flex justify-end z-50" onClick={onClose}>
       <div className="bg-white w-full max-w-md h-full overflow-y-auto p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-center mb-6">
-          <h3 className="font-display text-lg font-bold text-aurora-navy">Información del Cliente</h3>
+          <h3 className="font-display text-lg font-medium text-aurora-navy">Información del Cliente</h3>
           <button onClick={onClose} className="text-aurora-navy/40 hover:text-aurora-navy">✕</button>
         </div>
 

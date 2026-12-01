@@ -101,7 +101,7 @@ const AdminLicensesPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold text-aurora-navy">Matrículas de emprendedores</h1>
+        <h1 className="font-display text-2xl font-medium text-aurora-navy">Matrículas de emprendedores</h1>
         <p className="text-sm text-aurora-navy/60">
           Revisá los documentos antes de aprobar un club: no se puede aprobar si le faltan matrículas válidas.
         </p>

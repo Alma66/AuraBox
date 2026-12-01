@@ -92,7 +92,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
 }) => (
   <div className="space-y-6">
     <div className="flex items-center justify-between">
-      <h2 className="font-display text-lg font-bold text-aurora-navy">Filtros</h2>
+      <h2 className="font-display text-lg font-medium text-aurora-navy">Filtros</h2>
       {activeCount > 0 && (
         <button
           type="button"
@@ -641,7 +641,7 @@ const ExploreClubsPage: React.FC = () => {
         <Reveal className="mt-20">
           <section className="hero-mesh grain relative isolate overflow-hidden rounded-3xl px-6 py-16 text-center text-white shadow-aurora-lg">
             <div className="pointer-events-none absolute -left-10 -top-10 -z-10 h-56 w-56 animate-blobMove rounded-full bg-aurora-sun/30 blur-3xl" />
-            <h2 className="mb-4 font-display text-3xl font-bold md:text-4xl">¿Tenés un club de suscripción?</h2>
+            <h2 className="mb-4 font-display text-3xl font-medium md:text-4xl">¿Tenés un club de suscripción?</h2>
             <p className="mx-auto mb-8 max-w-2xl text-lg text-white/85">
               Unite a AuraBox y profesionalizá tu negocio. Llegá a nuevos suscriptores y gestioná todo de forma sencilla.
             </p>

@@ -36,13 +36,13 @@ const NewsletterUnsubscribePage: React.FC = () => {
         )}
         {status === 'done' && (
           <div role="status">
-            <h1 className="mb-2 font-display text-2xl font-bold text-aurora-navy">Listo, te diste de baja</h1>
+            <h1 className="mb-2 font-display text-2xl font-medium text-aurora-navy">Listo, te diste de baja</h1>
             <p className="text-aurora-navy/70">No vas a recibir más novedades de AuraBox en este correo.</p>
           </div>
         )}
         {status === 'invalid' && (
           <div role="alert">
-            <h1 className="mb-2 font-display text-2xl font-bold text-aurora-navy">Enlace no válido</h1>
+            <h1 className="mb-2 font-display text-2xl font-medium text-aurora-navy">Enlace no válido</h1>
             <p className="text-aurora-navy/70">
               El enlace de baja no es válido o ya venció. Si querés ayuda, escribinos desde Contacto.
             </p>

@@ -214,7 +214,7 @@ const AdminRulesPage: React.FC = () => {
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-aurora-navy">Reglas de la plataforma</h1>
+          <h1 className="font-display text-2xl font-medium text-aurora-navy">Reglas de la plataforma</h1>
           <p className="text-sm text-aurora-navy/60">
             Términos, políticas y reglas. Lo publicado no se edita: se crea una nueva versión.
           </p>
@@ -237,7 +237,7 @@ const AdminRulesPage: React.FC = () => {
 
       {showForm && (
         <form onSubmit={handleSave} className="mb-8 rounded-2xl border border-aurora-navy/5 bg-white p-5 shadow-sm">
-          <h2 className="mb-4 font-display text-lg font-bold text-aurora-navy">
+          <h2 className="mb-4 font-display text-lg font-medium text-aurora-navy">
             {editingId ? 'Editar borrador' : 'Nuevo borrador'}
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -324,7 +324,7 @@ const AdminRulesPage: React.FC = () => {
         <div className="space-y-8">
           {groups.map(([type, list]) => (
             <section key={type}>
-              <h2 className="mb-3 font-display text-lg font-bold text-aurora-navy">{type}</h2>
+              <h2 className="mb-3 font-display text-lg font-medium text-aurora-navy">{type}</h2>
               <div className="space-y-3">
                 {list.map((rule) => {
                   const isPending = pending?.id === rule.id ? pending : null;

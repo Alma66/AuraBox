@@ -196,7 +196,7 @@ const SubscriptionDetailForEntrepreneurPage: React.FC = () => {
         Volver a Suscripciones Activas
       </button>
 
-      <h1 className="text-4xl font-display font-bold mb-8 text-center text-aurora-navy">Detalle de Suscripción</h1>
+      <h1 className="text-4xl font-display font-medium mb-8 text-center text-aurora-navy">Detalle de Suscripción</h1>
 
       <div className="bg-white rounded-xl shadow-aurora-sm border border-aurora-navy/10 p-8 mb-8">
         <div className="flex flex-col md:flex-row items-center md:items-start gap-8">

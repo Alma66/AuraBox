@@ -164,7 +164,7 @@ const InventoryCategoriesPage: React.FC = () => {
 
   return (
     <div className="px-4 py-6 lg:px-8">
-      <h1 className="mb-2 font-display text-2xl font-bold text-aurora-navy">Categorías de Insumos</h1>
+      <h1 className="mb-2 font-display text-2xl font-medium text-aurora-navy">Categorías de Insumos</h1>
       <p className="mb-8 text-sm text-aurora-navy/60">
         Organizá los insumos y proveedores de tu club por categoría, por ejemplo "Materia Prima", "Packaging" o "Extras".
       </p>

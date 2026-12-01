@@ -41,7 +41,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       }}
     >
       <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-aurora">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">{title}</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">{title}</h2>
         {description && <p className="mt-1 text-sm text-aurora-navy/60">{description}</p>}
         {requireReason && (
           <div className="mt-4">

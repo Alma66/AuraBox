@@ -45,7 +45,7 @@ const HowItWorks: React.FC = () => (
               className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br text-3xl shadow-aurora-sm transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 ${step.tone}`}
             >
               <span aria-hidden="true">{step.icon}</span>
-              <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white font-display text-sm font-bold text-aurora-navy shadow-aurora-sm">
+              <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white font-display text-sm font-medium text-aurora-navy shadow-aurora-sm">
                 {index + 1}
               </span>
             </div>

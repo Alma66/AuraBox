@@ -163,7 +163,7 @@ const SettingsTab: React.FC = () => {
       </div>
 
       <div className="rounded-xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm sm:p-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">{current.label}</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">{current.label}</h2>
         <p className="mb-5 text-sm text-aurora-navy/60">{current.description}</p>
 
         {entries.length === 0 ? (

@@ -17,7 +17,7 @@ const SafeImage: React.FC<SafeImageProps> = ({ src, alt = '', className, fallbac
       <div
         role="img"
         aria-label={alt}
-        className={`${className ?? ''} flex items-center justify-center bg-gradient-to-br from-aurora-gold/25 to-aurora-terracotta/15 font-display font-bold text-aurora-navy/60`}
+        className={`${className ?? ''} flex items-center justify-center bg-gradient-to-br from-aurora-gold/25 to-aurora-terracotta/15 font-display font-medium text-aurora-navy/60`}
       >
         <span className="text-2xl leading-none">{initial}</span>
       </div>

@@ -149,7 +149,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
             <img src="/aurabox-mark.svg" alt="AuraBox" className="h-9 w-9 rounded-lg" />
             {!collapsed && (
               <span className="leading-tight">
-                <span className="block font-display text-lg font-bold text-white">AuraBox</span>
+                <span className="block font-display text-lg font-medium text-white">AuraBox</span>
                 <span className="block text-[11px] uppercase tracking-widest text-aurora-gold">Panel de club</span>
               </span>
             )}
@@ -208,7 +208,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
             <Link to="/entrepreneur/dashboard" className="lg:hidden" aria-label="Ir al resumen">
               <img src="/aurabox-mark.svg" alt="AuraBox" className="h-8 w-8 rounded-lg" />
             </Link>
-            <p className="truncate font-display text-lg font-bold text-aurora-navy">{title}</p>
+            <p className="truncate font-display text-lg font-medium text-aurora-navy">{title}</p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -230,7 +230,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
                 aria-label="Menú de usuario"
                 className="flex min-h-[44px] items-center gap-1 rounded-full pl-1 pr-2 transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-terracotta"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-aurora-navy font-display text-sm font-bold text-aurora-cream">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-aurora-navy font-display text-sm font-medium text-aurora-cream">
                   {initial}
                 </span>
                 <Icon name="chevronDown" className="h-4 w-4 text-aurora-navy/50" />

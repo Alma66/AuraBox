@@ -40,7 +40,7 @@ const PlatformRulesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-aurora-cream px-4 py-10">
       <div className="mx-auto max-w-3xl">
-        <h1 className="mb-2 font-display text-3xl font-bold text-aurora-navy">Términos y reglas de AuraBox</h1>
+        <h1 className="mb-2 font-display text-3xl font-medium text-aurora-navy">Términos y reglas de AuraBox</h1>
         <p className="mb-8 text-aurora-navy/70">Lo que tenés que saber para usar la plataforma.</p>
 
         {error && (
@@ -70,7 +70,7 @@ const PlatformRulesPage: React.FC = () => {
         <div className="space-y-6">
           {rules.map((rule) => (
             <article key={rule.id} id={`rule-${rule.id}`} className="scroll-mt-24 rounded-2xl bg-white p-6 shadow-sm md:p-8">
-              <h2 className="font-display text-xl font-bold text-aurora-navy">{rule.title}</h2>
+              <h2 className="font-display text-xl font-medium text-aurora-navy">{rule.title}</h2>
               <p className="mb-4 text-xs text-aurora-navy/50">
                 Versión {rule.version} · Vigente desde {new Date(rule.publicationDate).toLocaleDateString('es-AR')}
               </p>

@@ -44,7 +44,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Tendencias de Rating</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Tendencias de Rating</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="border border-aurora-terracotta/20 bg-aurora-terracotta/10 rounded-xl px-5 py-4">
             <p className="text-xs text-aurora-terracottaDark uppercase tracking-wide mb-1">Tasa de conversión a reseña</p>
@@ -127,7 +127,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Altas y Bajas de Suscriptores</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Altas y Bajas de Suscriptores</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {bestNet && (
             <div className="border border-green-200 bg-green-50 rounded-xl p-5">
@@ -190,7 +190,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold text-aurora-navy">Reseñas Destacadas</h2>
+          <h2 className="font-display text-xl font-medium text-aurora-navy">Reseñas Destacadas</h2>
           <Link
             to={`/entrepreneur/club/${clubId}/moderate-reviews`}
             className="text-sm text-aurora-terracotta hover:underline font-medium"
@@ -252,7 +252,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Palabras Frecuentes en Reseñas</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Palabras Frecuentes en Reseñas</h2>
         {words.length === 0 ? (
           <p className="text-aurora-navy/50 text-sm">No hay suficientes reseñas para analizar palabras.</p>
         ) : (
@@ -328,7 +328,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Reseñas con Media</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Reseñas con Media</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="border border-aurora-terracotta/20 bg-aurora-terracotta/10 rounded-xl p-5">
             <p className="text-xs text-aurora-terracottaDark uppercase tracking-wide mb-1">Con multimedia</p>

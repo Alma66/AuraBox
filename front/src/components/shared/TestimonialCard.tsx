@@ -21,7 +21,7 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({ quote, author, role, 
           alt={author}
           className="mb-3 h-16 w-16 rounded-full border-2 border-aurora-gold object-cover shadow-sm"
         />
-        <h4 className="font-display text-lg font-bold text-aurora-navy">{author}</h4>
+        <h4 className="font-display text-lg font-medium text-aurora-navy">{author}</h4>
         <p className="text-sm font-medium text-aurora-terracotta">{role}</p>
       </div>
     </div>

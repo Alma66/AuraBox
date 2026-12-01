@@ -28,7 +28,7 @@ const Footer: React.FC = () => {
       <div className="container mx-auto px-4 relative">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           <div className="lg:col-span-1">
-            <h3 className="font-display text-2xl font-bold mb-3 text-white">AuraBox</h3>
+            <h3 className="font-display text-2xl font-medium mb-3 text-white">AuraBox</h3>
             <p className="text-white/60 text-sm leading-relaxed mb-5">
               Profesionalizando la experiencia de los clubes de suscripción en Argentina.
               Descubrí, gestioná y disfrutá tus cajas sorpresa favoritas.
@@ -73,7 +73,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-display text-lg font-bold mb-4 text-white">Explorar</h3>
+            <h3 className="font-display text-lg font-medium mb-4 text-white">Explorar</h3>
             <ul className="space-y-2.5">
               <li><Link to="/explore" className="text-white/60 hover:text-aurora-gold transition-colors duration-200 text-sm">Todos los Clubes</Link></li>
               <li><Link to="/register" className="text-white/60 hover:text-aurora-gold transition-colors duration-200 text-sm">Registrate como Cliente</Link></li>
@@ -84,7 +84,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-display text-lg font-bold mb-4 text-white">Legal y Contacto</h3>
+            <h3 className="font-display text-lg font-medium mb-4 text-white">Legal y Contacto</h3>
             <ul className="space-y-2.5 mb-4">
               <li>
                 <Link to="/platform-rules" className="text-white/60 hover:text-aurora-gold transition-colors duration-200 text-sm">
@@ -104,7 +104,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-display text-lg font-bold mb-4 text-white">Novedades AuraBox</h3>
+            <h3 className="font-display text-lg font-medium mb-4 text-white">Novedades AuraBox</h3>
             <p className="text-white/60 text-sm mb-4">
               Enterate de clubes nuevos y promos exclusivas antes que nadie.
             </p>

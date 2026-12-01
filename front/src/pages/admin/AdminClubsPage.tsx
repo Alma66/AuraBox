@@ -269,7 +269,7 @@ const AdminClubsPage: React.FC = () => {
           }}
         >
           <div role="dialog" aria-modal="true" aria-label={dialog.action.label} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-aurora">
-            <h2 className="font-display text-xl font-bold text-aurora-navy">
+            <h2 className="font-display text-xl font-medium text-aurora-navy">
               {dialog.action.label} {dialog.club.name}
             </h2>
             <p className="mt-1 text-sm text-aurora-navy/60">
@@ -322,7 +322,7 @@ const AdminClubsPage: React.FC = () => {
         >
           <div role="dialog" aria-modal="true" aria-label="Historial de estados" className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-aurora">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="font-display text-xl font-bold text-aurora-navy">Historial de {historyClub.name}</h2>
+              <h2 className="font-display text-xl font-medium text-aurora-navy">Historial de {historyClub.name}</h2>
               <button
                 type="button"
                 onClick={() => setHistoryClub(null)}

@@ -42,7 +42,7 @@ const TermsAndConditionsPage: React.FC = () => {
   if (notFound) {
     return (
       <div className="container mx-auto px-4 py-8 text-center min-h-screen bg-aurora-cream">
-        <h1 className="font-display text-4xl font-bold text-red-500 mb-4">Club no encontrado</h1>
+        <h1 className="font-display text-4xl font-medium text-red-500 mb-4">Club no encontrado</h1>
         <p className="text-lg text-aurora-navy/60 mb-8">No se pudieron cargar los términos y condiciones.</p>
         <button onClick={() => navigate('/')} className="btn-primary">
           Volver al inicio
@@ -56,7 +56,7 @@ const TermsAndConditionsPage: React.FC = () => {
       <button onClick={() => navigate(-1)} className="mb-6 flex items-center text-aurora-navy hover:text-aurora-terracotta transition-colors duration-200 text-sm font-medium">
         &larr; Volver al Club
       </button>
-      <h1 className="font-display text-2xl font-bold text-aurora-navy mb-6 text-center">Términos y Condiciones de {clubName}</h1>
+      <h1 className="font-display text-2xl font-medium text-aurora-navy mb-6 text-center">Términos y Condiciones de {clubName}</h1>
       {sections.length > 0 ? (
         <LegalContentRenderer sections={sections} />
       ) : (

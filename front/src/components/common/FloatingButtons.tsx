@@ -12,7 +12,7 @@ const FloatingButtons: React.FC = () => {
         <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
           <Link
             to="/faq"
-            className="floating-button group flex h-12 w-12 items-center justify-center rounded-full bg-aurora-navy font-display text-xl font-bold text-white shadow-aurora transition-all duration-300 hover:scale-110 hover:bg-aurora-navyLight active:scale-95"
+            className="floating-button group flex h-12 w-12 items-center justify-center rounded-full bg-aurora-navy font-display text-xl font-medium text-white shadow-aurora transition-all duration-300 hover:scale-110 hover:bg-aurora-navyLight active:scale-95"
             aria-label="Preguntas frecuentes"
           >
             <span aria-hidden="true">?</span>

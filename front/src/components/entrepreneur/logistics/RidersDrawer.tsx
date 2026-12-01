@@ -160,7 +160,7 @@ const RidersDrawer: React.FC<RidersDrawerProps> = ({ open, onClose, clubId, onCh
         <Icon name="chevronLeft" className="h-4 w-4" />
         Volver a la lista
       </button>
-      <h3 className="font-display text-lg font-bold text-aurora-navy">
+      <h3 className="font-display text-lg font-medium text-aurora-navy">
         {rider.firstName} {rider.lastName}
       </h3>
       <div>
@@ -408,7 +408,7 @@ const RidersDrawer: React.FC<RidersDrawerProps> = ({ open, onClose, clubId, onCh
         className="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col bg-aurora-cream shadow-aurora"
       >
         <div className="flex items-center justify-between border-b border-aurora-navy/10 bg-white px-5 py-3">
-          <h2 className="font-display text-lg font-bold text-aurora-navy">Riders y empresas</h2>
+          <h2 className="font-display text-lg font-medium text-aurora-navy">Riders y empresas</h2>
           <button
             ref={closeRef}
             type="button"

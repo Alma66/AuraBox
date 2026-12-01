@@ -129,7 +129,7 @@ const SecuritySection: React.FC<SecuritySectionProps> = ({ showGenderPublicly, o
 
   return (
     <div className="space-y-6">
-      <h2 className="font-display text-2xl font-bold text-aurora-navy mb-2">Seguridad y Privacidad</h2>
+      <h2 className="font-display text-2xl font-medium text-aurora-navy mb-2">Seguridad y Privacidad</h2>
 
       {registeredDate && (
         <div className="bg-aurora-cream/60 p-5 rounded-2xl border border-aurora-navy/5">

@@ -138,7 +138,7 @@ const Navbar: React.FC<NavbarProps> = ({ userRole, isAuthenticated, onLogout }) 
             }`}
           >
             <span
-              className={`flex h-8 w-8 items-center justify-center rounded-full font-display text-sm font-bold ${
+              className={`flex h-8 w-8 items-center justify-center rounded-full font-display text-sm font-medium ${
                 overHero ? 'bg-aurora-cream text-aurora-navy' : 'bg-aurora-navy text-aurora-cream'
               }`}
             >

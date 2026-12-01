@@ -154,7 +154,7 @@ const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             {initialOf(customer.firstName)}
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-lg font-bold text-aurora-navy">
+            <h2 className="truncate font-display text-lg font-medium text-aurora-navy">
               {customer.firstName} {customer.lastName}
             </h2>
             <p className="truncate text-xs text-aurora-navy/55">{customer.email}</p>
@@ -182,7 +182,7 @@ const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
             {kpis.map(([label, value]) => (
               <div key={label} className="rounded-xl border border-aurora-navy/10 bg-white px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-aurora-navy/50">{label}</p>
-                <p className="mt-1 font-display text-lg font-bold text-aurora-navy">{value}</p>
+                <p className="mt-1 font-display text-lg font-medium text-aurora-navy">{value}</p>
               </div>
             ))}
           </section>
@@ -221,7 +221,7 @@ const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
           </section>
 
           <section aria-label="Suscripciones e historial">
-            <h3 className="mb-3 font-display text-base font-bold text-aurora-navy">Suscripciones e historial</h3>
+            <h3 className="mb-3 font-display text-base font-medium text-aurora-navy">Suscripciones e historial</h3>
             {ordered.length === 0 ? (
               <div className="rounded-xl border border-aurora-navy/10 bg-white px-5 py-8 text-center text-sm text-aurora-navy/50">
                 Sin suscripciones registradas.

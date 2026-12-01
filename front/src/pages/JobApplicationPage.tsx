@@ -70,7 +70,7 @@ const JobApplicationPage: React.FC = () => {
       <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-aurora-cream py-12 px-4">
         <div role="status" className="max-w-md w-full space-y-4 p-10 card-surface shadow-aurora text-center animate-fadeInUp">
           <span className="section-eyebrow block">¡Gracias!</span>
-          <h1 className="font-display text-3xl font-bold text-aurora-navy">Recibimos tu postulación</h1>
+          <h1 className="font-display text-3xl font-medium text-aurora-navy">Recibimos tu postulación</h1>
           <p className="text-sm text-aurora-navy/60">
             Te enviamos una confirmación a tu correo. Si tu perfil encaja con lo que buscamos, el equipo se va a comunicar con vos.
           </p>
@@ -96,7 +96,7 @@ const JobApplicationPage: React.FC = () => {
 
         <div className="card-surface shadow-aurora p-8 sm:p-10">
           <span className="section-eyebrow block">Trabajá en AuraBox</span>
-          <h1 className="font-display text-3xl font-bold text-aurora-navy mb-2">Contanos quién sos</h1>
+          <h1 className="font-display text-3xl font-medium text-aurora-navy mb-2">Contanos quién sos</h1>
           <p className="text-sm text-aurora-navy/60 mb-6">
             Este formulario es para sumarte al equipo de la empresa. Si tenés un club propio y querés publicarlo,{' '}
             <Link to="/register/entrepreneur" className="font-semibold text-aurora-terracotta hover:text-aurora-terracottaDark">

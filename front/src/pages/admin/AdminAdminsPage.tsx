@@ -172,7 +172,7 @@ const AdminAdminsPage: React.FC = () => {
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-aurora-navy">Administradores</h1>
+          <h1 className="font-display text-2xl font-medium text-aurora-navy">Administradores</h1>
           <p className="text-sm text-aurora-navy/60">Quién puede gestionar la plataforma.</p>
         </div>
         <button
@@ -196,7 +196,7 @@ const AdminAdminsPage: React.FC = () => {
 
       {showForm && (
         <form onSubmit={handleCreate} className="mb-8 rounded-2xl border border-aurora-navy/5 bg-white p-5 shadow-sm">
-          <h2 className="mb-4 font-display text-lg font-bold text-aurora-navy">Nuevo administrador</h2>
+          <h2 className="mb-4 font-display text-lg font-medium text-aurora-navy">Nuevo administrador</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="admin-first" className="mb-1 block text-xs font-semibold text-aurora-navy/60">Nombre</label>

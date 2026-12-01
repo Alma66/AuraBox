@@ -22,7 +22,7 @@ const AlternatingContent: React.FC<AlternatingContentProps> = ({ title, descript
         />
       </div>
       <div className="md:w-1/2 text-center md:text-left">
-        <h3 className="font-display text-3xl md:text-4xl font-bold text-aurora-navy mb-4 leading-tight">{title}</h3>
+        <h3 className="font-display text-3xl md:text-4xl font-medium text-aurora-navy mb-4 leading-tight">{title}</h3>
         <p className="text-aurora-navy/70 text-lg leading-relaxed">{description}</p>
       </div>
     </div>

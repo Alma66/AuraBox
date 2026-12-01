@@ -191,7 +191,7 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       case 'profile':
         return (
           <div>
-            <h2 className="font-display text-2xl font-bold text-aurora-navy mb-6">Mi Perfil Personal</h2>
+            <h2 className="font-display text-2xl font-medium text-aurora-navy mb-6">Mi Perfil Personal</h2>
             <Feedback />
             <div className="space-y-4">
               <EditProfileField
@@ -225,7 +225,7 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
                 <button onClick={handleSaveBirthDate} className={primaryBtnClass}>Guardar Fecha de Nacimiento</button>
               </EditProfileField>
               <div className="relative bg-aurora-cream/60 p-6 rounded-2xl border border-aurora-navy/5 mt-8">
-                <h3 className="font-display text-lg font-bold text-aurora-navy mb-4">Información de Contacto y Documento</h3>
+                <h3 className="font-display text-lg font-medium text-aurora-navy mb-4">Información de Contacto y Documento</h3>
                 {!showSensitiveProfileInfo && (
                   <div className="absolute inset-0 bg-aurora-cream/95 backdrop-blur-sm flex flex-col items-center justify-center rounded-2xl z-10 px-6">
                     <div className="w-12 h-12 rounded-full bg-aurora-navy/10 flex items-center justify-center mb-3">
@@ -252,7 +252,7 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       case 'business-info':
         return (
           <div>
-            <h2 className="font-display text-2xl font-bold text-aurora-navy mb-6">Información del Negocio</h2>
+            <h2 className="font-display text-2xl font-medium text-aurora-navy mb-6">Información del Negocio</h2>
             <Feedback />
             <div className="space-y-4">
               <EditProfileField
@@ -280,7 +280,7 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
                 <>
                   <div className="bg-aurora-cream/60 p-6 rounded-2xl border border-aurora-navy/5 mt-8">
                     <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                      <h3 className="font-display text-xl font-bold text-aurora-navy">{managedClub.name}</h3>
+                      <h3 className="font-display text-xl font-medium text-aurora-navy">{managedClub.name}</h3>
                       {managedClub.clubStatus && (
                         <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
                           managedClub.clubStatus === 'APROBADO' ? 'bg-green-100 text-green-700' :
@@ -308,7 +308,7 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       case 'location':
         return (
           <div>
-            <h2 className="font-display text-2xl font-bold text-aurora-navy mb-6">Ubicación</h2>
+            <h2 className="font-display text-2xl font-medium text-aurora-navy mb-6">Ubicación</h2>
             <Feedback />
             <LocationSection
               country={user.country || 'Argentina'}

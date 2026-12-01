@@ -48,7 +48,7 @@ const statusClass = (status: string) => {
 const KpiCard: React.FC<{ label: string; value: string; hint?: string }> = ({ label, value, hint }) => (
   <div className="rounded-2xl border border-aurora-navy/5 bg-white p-5 shadow-sm">
     <p className="text-xs font-semibold uppercase tracking-wide text-aurora-navy/50">{label}</p>
-    <p className="mt-2 font-display text-2xl font-bold text-aurora-navy">{value}</p>
+    <p className="mt-2 font-display text-2xl font-medium text-aurora-navy">{value}</p>
     {hint && <p className="mt-1 text-xs text-aurora-navy/50">{hint}</p>}
   </div>
 );
@@ -100,7 +100,7 @@ const AdminPaymentsPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold text-aurora-navy">Pagos y comisiones</h1>
+        <h1 className="font-display text-2xl font-medium text-aurora-navy">Pagos y comisiones</h1>
         <p className="text-sm text-aurora-navy/60">
           Pagos simulados de la plataforma. Los totales cuentan solo los pagos exitosos.
         </p>
@@ -167,7 +167,7 @@ const AdminPaymentsPage: React.FC = () => {
             </div>
 
             <section className="mb-8">
-              <h2 className="mb-3 font-display text-lg font-bold text-aurora-navy">Por club</h2>
+              <h2 className="mb-3 font-display text-lg font-medium text-aurora-navy">Por club</h2>
               {data.perClub.length === 0 ? (
                 <div className="rounded-2xl bg-white py-10 text-center text-sm text-aurora-navy/60 shadow-sm">
                   No hay pagos exitosos para estos filtros.
@@ -201,7 +201,7 @@ const AdminPaymentsPage: React.FC = () => {
             </section>
 
             <section>
-              <h2 className="mb-3 font-display text-lg font-bold text-aurora-navy">Detalle de pagos</h2>
+              <h2 className="mb-3 font-display text-lg font-medium text-aurora-navy">Detalle de pagos</h2>
               {data.payments.length === 0 ? (
                 <div className="rounded-2xl bg-white py-10 text-center text-sm text-aurora-navy/60 shadow-sm">
                   No hay pagos para estos filtros.

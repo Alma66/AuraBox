@@ -133,7 +133,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({ title, sections, onClose })
       >
         &times;
       </button>
-      <h2 className="font-display text-2xl font-bold text-aurora-navy mb-6 text-center">{title}</h2>
+      <h2 className="font-display text-2xl font-medium text-aurora-navy mb-6 text-center">{title}</h2>
       {sections.length > 0 ? (
         <LegalContentRenderer sections={sections} />
       ) : (
@@ -228,7 +228,7 @@ const EditClubLegalInfoPage: React.FC = () => {
   return (
     <div className="px-4 py-6 lg:px-8">
       <div className="card-surface p-4 sm:p-8 mb-8">
-        <h1 className="font-display text-3xl font-bold text-aurora-navy mb-1 text-center">
+        <h1 className="font-display text-3xl font-medium text-aurora-navy mb-1 text-center">
           Editar {activeTab === 'terms' ? 'Términos y Condiciones' : 'Política de Seguridad y Devolución'}
         </h1>
         <p className="text-aurora-navy/50 text-sm text-center mb-6">

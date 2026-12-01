@@ -91,7 +91,7 @@ const PendingTermsGate: React.FC = () => {
             id="terms-gate-title"
             ref={headingRef}
             tabIndex={-1}
-            className="font-display text-2xl font-bold text-aurora-navy focus:outline-none"
+            className="font-display text-2xl font-medium text-aurora-navy focus:outline-none"
           >
             Actualizamos nuestros términos
           </h2>

@@ -502,7 +502,7 @@ const EditSubscriptionsPage: React.FC = () => {
             </Link>
             <div>
               <p className="text-xs text-aurora-navy/50 uppercase tracking-wide font-medium">Panel del emprendedor</p>
-              <h1 className="font-display text-2xl font-bold text-aurora-navy">{club.name} — Planes de Suscripción</h1>
+              <h1 className="font-display text-2xl font-medium text-aurora-navy">{club.name} — Planes de Suscripción</h1>
             </div>
           </div>
         </div>
@@ -521,7 +521,7 @@ const EditSubscriptionsPage: React.FC = () => {
             {activeSection === 'management' && (
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="font-display text-xl font-bold text-aurora-navy">
+                  <h2 className="font-display text-xl font-medium text-aurora-navy">
                     Mis planes <span className="text-aurora-navy/40 font-normal text-base">({plans.length})</span>
                   </h2>
                   <button
@@ -602,7 +602,7 @@ const EditSubscriptionsPage: React.FC = () => {
 
             {activeSection === 'create' && formData && !selectedPlan && (
               <div className="bg-white rounded-xl shadow-aurora-sm border border-aurora-navy/10 p-8 max-w-2xl">
-                <h2 className="font-display text-xl font-bold text-aurora-navy mb-6">Crear nuevo plan</h2>
+                <h2 className="font-display text-xl font-medium text-aurora-navy mb-6">Crear nuevo plan</h2>
                 {renderPlanForm()}
                 <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-aurora-navy/10">
                   <button
@@ -638,7 +638,7 @@ const EditSubscriptionsPage: React.FC = () => {
             className="bg-white rounded-2xl shadow-aurora w-full max-w-2xl max-h-[90vh] overflow-y-auto focus:outline-none"
           >
             <div className="sticky top-0 bg-white border-b border-aurora-navy/10 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
-              <h2 id="plan-dialog-title" className="font-display text-lg font-bold text-aurora-navy">Editando plan</h2>
+              <h2 id="plan-dialog-title" className="font-display text-lg font-medium text-aurora-navy">Editando plan</h2>
               <button type="button" onClick={closeModal} aria-label="Cerrar" className="text-aurora-navy/40 hover:text-aurora-navy transition">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />

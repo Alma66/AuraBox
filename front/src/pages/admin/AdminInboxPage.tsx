@@ -113,7 +113,7 @@ const AdminInboxPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 lg:px-8">
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold text-aurora-navy">Bandeja de entrada</h1>
+        <h1 className="font-display text-3xl font-medium text-aurora-navy">Bandeja de entrada</h1>
         <p className="mt-1 text-sm text-aurora-navy/60">Consultas del formulario de contacto y postulaciones para trabajar en AuraBox.</p>
       </div>
 

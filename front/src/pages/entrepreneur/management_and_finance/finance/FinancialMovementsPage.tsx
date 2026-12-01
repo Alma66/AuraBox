@@ -212,7 +212,7 @@ const FinancialMovementsPage: React.FC = () => {
 
   return (
     <div className="px-4 py-6 lg:px-8">
-      <h1 className="mb-8 font-display text-2xl font-bold text-aurora-navy">Caja y Movimientos — {clubName}</h1>
+      <h1 className="mb-8 font-display text-2xl font-medium text-aurora-navy">Caja y Movimientos — {clubName}</h1>
 
       <div className="flex flex-col gap-8 lg:flex-row">
         <div className="lg:w-1/4">
@@ -251,7 +251,7 @@ const FinancialMovementsPage: React.FC = () => {
           )}
 
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold text-aurora-navy">Movimientos ({filteredMovements.length})</h2>
+            <h2 className="font-display text-lg font-medium text-aurora-navy">Movimientos ({filteredMovements.length})</h2>
             <div className="flex flex-wrap gap-2">
               <label htmlFor="movement-search" className="sr-only">
                 Buscar por descripción
@@ -433,7 +433,7 @@ const FinancialMovementsPage: React.FC = () => {
             {filteredMovements.length === 0 && <p className="py-12 text-center text-aurora-navy/50">No hay movimientos para mostrar.</p>}
           </div>
 
-          <h3 className="mb-4 font-display text-lg font-bold text-aurora-navy">Totales Mensuales</h3>
+          <h3 className="mb-4 font-display text-lg font-medium text-aurora-navy">Totales Mensuales</h3>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10">
               <thead className="bg-aurora-cream">

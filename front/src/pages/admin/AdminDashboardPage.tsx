@@ -34,7 +34,7 @@ const Kpi: React.FC<KpiProps> = ({ label, value, hint, highlight }) => (
     }`}
   >
     <p className="text-xs font-semibold uppercase tracking-wide text-aurora-navy/55">{label}</p>
-    <p className="mt-2 font-display text-3xl font-bold text-aurora-navy">{value}</p>
+    <p className="mt-2 font-display text-3xl font-medium text-aurora-navy">{value}</p>
     {hint && <p className="mt-1 text-xs text-aurora-navy/50">{hint}</p>}
   </div>
 );
@@ -139,7 +139,7 @@ const AdminDashboardPage: React.FC = () => {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="rounded-2xl border border-aurora-navy/10 bg-white p-5 shadow-aurora-sm lg:col-span-2">
-          <h2 className="font-display text-lg font-bold text-aurora-navy">Últimos 6 meses</h2>
+          <h2 className="font-display text-lg font-medium text-aurora-navy">Últimos 6 meses</h2>
           <div className="mt-1 flex items-center gap-4 text-xs text-aurora-navy/60">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-sm bg-aurora-navy" />
@@ -176,7 +176,7 @@ const AdminDashboardPage: React.FC = () => {
         </section>
 
         <section className="rounded-2xl border border-aurora-navy/10 bg-white p-5 shadow-aurora-sm">
-          <h2 className="font-display text-lg font-bold text-aurora-navy">Clubes por aprobar</h2>
+          <h2 className="font-display text-lg font-medium text-aurora-navy">Clubes por aprobar</h2>
           {stats.pendingClubs.length === 0 ? (
             <p className="py-10 text-center text-sm text-aurora-navy/55">No hay clubes pendientes.</p>
           ) : (

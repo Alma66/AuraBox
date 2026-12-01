@@ -141,7 +141,7 @@ const BillingTab: React.FC = () => {
   return (
     <div className="space-y-5">
       <section className="rounded-xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm sm:p-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Medios de pago aceptados</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Medios de pago aceptados</h2>
         <p className="mb-4 text-sm text-aurora-navy/60">
           Tus clientes solo verán estas opciones al pagar. En esta versión de demostración los pagos son simulados.
         </p>
@@ -169,7 +169,7 @@ const BillingTab: React.FC = () => {
       </section>
 
       <section className="rounded-xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm sm:p-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Datos para transferencias</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Datos para transferencias</h2>
         <p className="mb-4 text-sm text-aurora-navy/60">
           Se muestran al cliente cuando elige pagar por transferencia. Podés cargar datos de prueba.
         </p>

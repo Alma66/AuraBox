@@ -79,7 +79,7 @@ const SettingsSection: React.FC<SettingsSectionProps> = ({ acceptsNewsletter, on
 
   return (
     <div className="space-y-6">
-      <h2 className="font-display text-2xl font-bold text-aurora-navy mb-2">Configuración</h2>
+      <h2 className="font-display text-2xl font-medium text-aurora-navy mb-2">Configuración</h2>
 
       <div className="bg-white p-6 rounded-2xl border border-aurora-navy/10">
         <h3 className="font-display text-lg font-semibold text-aurora-navy mb-4">Notificaciones</h3>

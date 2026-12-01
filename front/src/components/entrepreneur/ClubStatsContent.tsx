@@ -28,7 +28,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Resumen General</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Resumen General</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div className="border border-aurora-navy/10 rounded-xl p-5 bg-white shadow-aurora-sm">
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Suscriptores activos</p>
@@ -78,7 +78,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Evolución de Suscriptores</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Evolución de Suscriptores</h2>
         <div>
           <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Suscriptores activos por mes (12 meses)</h3>
           <ResponsiveContainer width="100%" height={260}>
@@ -154,7 +154,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Logística y Envíos</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Logística y Envíos</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className={`${semaforoBg} text-white rounded-xl p-5`}>
             <p className="text-xs uppercase tracking-wide mb-1 opacity-80">Tasa de éxito de envíos</p>
@@ -231,7 +231,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Reputación</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Reputación</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="border border-aurora-navy/10 rounded-xl p-5 bg-white shadow-aurora-sm">
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Rating promedio</p>
@@ -294,7 +294,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-bold text-aurora-navy">Planes y Suscripciones</h2>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Planes y Suscripciones</h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución por plan</h3>

@@ -325,7 +325,7 @@ const LegalCompliancePage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-aurora-navy/50">Estado de tu club</p>
-            <h2 className="font-display text-xl font-bold text-aurora-navy">{data.club.name}</h2>
+            <h2 className="font-display text-xl font-medium text-aurora-navy">{data.club.name}</h2>
           </div>
           <span className={`rounded-full px-3 py-1 text-sm font-semibold ${status.badge}`}>{status.label}</span>
         </div>
@@ -343,7 +343,7 @@ const LegalCompliancePage: React.FC = () => {
       <section>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-bold text-aurora-navy">Matrículas y habilitaciones</h2>
+            <h2 className="font-display text-lg font-medium text-aurora-navy">Matrículas y habilitaciones</h2>
             <p className="text-sm text-aurora-navy/60">Las que necesita tu rubro para operar en AuraBox.</p>
           </div>
           {data.summary && data.summary.required > 0 && (
