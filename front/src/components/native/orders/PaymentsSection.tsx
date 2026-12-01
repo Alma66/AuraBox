@@ -96,7 +96,7 @@ const PaymentsSection: React.FC<{ userId: number }> = ({ userId }) => {
     return (
       <div role="alert" className="py-12 text-center">
         <p className="text-5xl" aria-hidden="true">📡</p>
-        <h2 className="mt-4 font-display text-xl font-bold text-aurora-navy">No pudimos cargar tus pagos</h2>
+        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">No pudimos cargar tus pagos</h2>
         <p className="mt-1 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
@@ -116,7 +116,7 @@ const PaymentsSection: React.FC<{ userId: number }> = ({ userId }) => {
     return (
       <div className="py-12 text-center">
         <p className="text-5xl" aria-hidden="true">🧾</p>
-        <h2 className="mt-4 font-display text-xl font-bold text-aurora-navy">Todavía no tenés pagos</h2>
+        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">Todavía no tenés pagos</h2>
         <p className="mt-1 text-sm text-aurora-navy/60">Tus compras van a aparecer acá.</p>
         <button type="button" onClick={() => navigate('/explore')} className="btn-primary mt-5">
           Explorar clubes
@@ -129,7 +129,7 @@ const PaymentsSection: React.FC<{ userId: number }> = ({ userId }) => {
     <div>
       <div className="mb-4 rounded-3xl bg-gradient-to-br from-aurora-navy to-aurora-navyLight p-5 text-white shadow-aurora-sm">
         <p className="text-xs font-semibold uppercase tracking-wide text-white/65">Total pagado</p>
-        <p className="mt-1 font-display text-3xl font-bold">{formatMoney(totalPaid)}</p>
+        <p className="mt-1 font-display text-3xl font-medium">{formatMoney(totalPaid)}</p>
         <p className="mt-1 text-xs text-white/65">
           {payments.length} {payments.length === 1 ? 'pago registrado' : 'pagos registrados'}
         </p>
@@ -155,7 +155,7 @@ const PaymentsSection: React.FC<{ userId: number }> = ({ userId }) => {
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="font-display text-lg font-bold text-aurora-navy">{formatMoney(Number(payment.totalAmountPaid))}</p>
+                <p className="font-display text-lg font-medium text-aurora-navy">{formatMoney(Number(payment.totalAmountPaid))}</p>
                 <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${PILL_COLORS[payment.paymentStatus]}`}>
                   {cashPending ? 'A pagar al recibir' : payment.paymentStatus}
                 </span>

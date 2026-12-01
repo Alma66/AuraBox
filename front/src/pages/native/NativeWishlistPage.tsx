@@ -138,7 +138,7 @@ const NativeWishlistPage: React.FC = () => {
     return (
       <div role="alert" className="px-6 py-16 text-center">
         <p className="text-5xl" aria-hidden="true">📡</p>
-        <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">No pudimos cargar tus favoritos</h1>
+        <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">No pudimos cargar tus favoritos</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
@@ -162,7 +162,7 @@ const NativeWishlistPage: React.FC = () => {
             <path strokeLinecap="round" strokeLinejoin="round" d={HEART_PATH} />
           </svg>
         </div>
-        <h1 className="mt-6 font-display text-2xl font-bold text-aurora-navy">Todavía no tenés favoritos</h1>
+        <h1 className="mt-6 font-display text-2xl font-medium text-aurora-navy">Todavía no tenés favoritos</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Tocá el corazón en los planes que te gusten y los vas a encontrar acá.</p>
         <button type="button" onClick={() => navigate('/explore')} className="btn-primary mt-6">
           Explorar clubes
@@ -250,13 +250,13 @@ const NativeWishlistPage: React.FC = () => {
                   </Link>
                   <Link
                     to={`/club/${entry.club.id}/plan/${entry.plan.planId}`}
-                    className="truncate pr-10 font-display text-lg font-bold leading-tight text-aurora-navy"
+                    className="truncate pr-10 font-display text-lg font-medium leading-tight text-aurora-navy"
                   >
                     {entry.plan.name}
                   </Link>
                   <p className="text-xs text-aurora-navy/55">{entry.plan.deliveryFrequency}</p>
                   <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-                    <p className="font-display text-lg font-bold text-aurora-navy">{formatMoney(entry.plan.price)}</p>
+                    <p className="font-display text-lg font-medium text-aurora-navy">{formatMoney(entry.plan.price)}</p>
                     <button
                       type="button"
                       onClick={() => handleAddToCart(entry)}

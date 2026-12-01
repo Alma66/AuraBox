@@ -111,7 +111,7 @@ const NativeCartPage: React.FC = () => {
     return (
       <div role="alert" className="px-6 py-16 text-center">
         <p className="text-5xl" aria-hidden="true">📡</p>
-        <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">No pudimos cargar tu carrito</h1>
+        <h1 className="mt-4 font-display text-2xl font-mediumum text-aurora-navy">No pudimos cargar tu carrito</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
@@ -133,7 +133,7 @@ const NativeCartPage: React.FC = () => {
         <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white text-5xl shadow-aurora-sm" aria-hidden="true">
           🛒
         </div>
-        <h1 className="mt-6 font-display text-2xl font-bold text-aurora-navy">Tu carrito está vacío</h1>
+        <h1 className="mt-6 font-display text-2xl font-mediumum text-aurora-navy">Tu carrito está vacío</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Encontrá un club que te guste y sumá tu primera caja.</p>
         <div className="mt-6 flex flex-col items-center gap-3">
           <button
@@ -164,7 +164,7 @@ const NativeCartPage: React.FC = () => {
   return (
     <div className="px-4 pb-44 pt-6">
       <div className="mb-5 flex items-end justify-between">
-        <h1 className="font-display text-3xl font-bold text-aurora-navy">Mi carrito</h1>
+        <h1 className="font-display text-3xl font-mediumum text-aurora-navy">Mi carrito</h1>
         <span className="text-sm font-semibold text-aurora-navy/55">
           {items.length} {items.length === 1 ? 'plan' : 'planes'}
         </span>
@@ -203,9 +203,9 @@ const NativeCartPage: React.FC = () => {
                   <Link to={`/club/${item.club.id}`} className="block truncate text-xs font-bold uppercase tracking-wide text-aurora-terracotta">
                     {item.club.name}
                   </Link>
-                  <h2 className="truncate font-display text-lg font-bold leading-tight text-aurora-navy">{item.plan.name}</h2>
+                  <h2 className="truncate font-display text-lg font-mediumum leading-tight text-aurora-navy">{item.plan.name}</h2>
                   <p className="text-xs text-aurora-navy/55">{item.plan.deliveryFrequency}</p>
-                  <p className="mt-1 font-display text-xl font-bold text-aurora-navy">{formatMoney(item.plan.price)}</p>
+                  <p className="mt-1 font-display text-xl font-mediumum text-aurora-navy">{formatMoney(item.plan.price)}</p>
                 </div>
                 <button
                   type="button"
@@ -254,7 +254,7 @@ const NativeCartPage: React.FC = () => {
         <div className="flex items-center gap-4 pb-3">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-aurora-navy/55">Total estimado</p>
-            <p className="truncate font-display text-2xl font-bold text-aurora-navy">{formatMoney(total)}</p>
+            <p className="truncate font-display text-2xl font-mediumum text-aurora-navy">{formatMoney(total)}</p>
             {savings > 0 && (
               <p className="truncate text-xs font-semibold text-green-700">Ahorrás hasta {formatMoney(savings)} al pagar</p>
             )}

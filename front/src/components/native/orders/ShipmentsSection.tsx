@@ -130,7 +130,7 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
     return (
       <div role="alert" className="py-12 text-center">
         <p className="text-5xl" aria-hidden="true">📡</p>
-        <h2 className="mt-4 font-display text-xl font-bold text-aurora-navy">No pudimos cargar tus envíos</h2>
+        <h2 className="mt-4 font-display text-xl font-mediumum text-aurora-navy">No pudimos cargar tus envíos</h2>
         <p className="mt-1 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
@@ -150,7 +150,7 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
     return (
       <div className="py-12 text-center">
         <p className="text-5xl" aria-hidden="true">📦</p>
-        <h2 className="mt-4 font-display text-xl font-bold text-aurora-navy">Todavía no tenés envíos</h2>
+        <h2 className="mt-4 font-display text-xl font-mediumum text-aurora-navy">Todavía no tenés envíos</h2>
         <p className="mt-1 text-sm text-aurora-navy/60">Cuando el club despache tu caja, vas a poder seguirla acá.</p>
         <button type="button" onClick={() => navigate('/explore')} className="btn-primary mt-5">
           Explorar clubes
@@ -176,7 +176,7 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
                 <SafeImage src={club?.logoUrl} alt={club?.name || 'Club'} className="h-full w-full object-cover" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-lg font-bold leading-tight text-aurora-navy">{club?.name || 'Club'}</p>
+                <p className="truncate font-display text-lg font-mediumum leading-tight text-aurora-navy">{club?.name || 'Club'}</p>
                 <p className="text-xs text-aurora-navy/55">Caja de {formatBoxMonth(shipment.boxMonthYear)}</p>
               </div>
               <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${PILL_COLORS[shipment.shipmentStatus]}`}>

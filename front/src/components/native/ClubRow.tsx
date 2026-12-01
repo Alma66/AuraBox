@@ -27,7 +27,7 @@ const ClubRow: React.FC<ClubRowProps> = ({ id, name, slogan, logoUrl, rating, re
       <SafeImage src={logoUrl} alt={name} className="h-full w-full object-contain p-1.5" />
     </div>
     <div className="min-w-0 flex-1">
-      <h3 className="truncate font-display text-lg font-bold leading-tight text-aurora-navy">{name}</h3>
+      <h3 className="truncate font-display text-lg font-medium leading-tight text-aurora-navy">{name}</h3>
       <p className="mt-0.5 line-clamp-2 text-sm italic text-aurora-navy/55">{slogan || ''}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="badge-gold">

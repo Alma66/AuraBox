@@ -157,11 +157,11 @@ const NativeAccountPage: React.FC = () => {
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-aurora-navy via-aurora-navy to-aurora-navyLight p-5 text-white shadow-aurora">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-aurora-terracotta/30 blur-2xl" />
         <div className="relative flex items-center gap-4">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-aurora-terracotta font-display text-2xl font-bold shadow-aurora-sm">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-aurora-terracotta font-display text-2xl font-mediumum shadow-aurora-sm">
             {initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-display text-2xl font-bold leading-tight">
+            <p className="truncate font-display text-2xl font-mediumum leading-tight">
               {firstName} {lastName}
             </p>
             <p className="truncate text-sm text-white/70">{email}</p>

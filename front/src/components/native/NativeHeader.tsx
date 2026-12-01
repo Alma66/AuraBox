@@ -46,10 +46,10 @@ const NativeHeader: React.FC<NativeHeaderProps> = ({ isCustomer }) => {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-aurora-cream p-1">
                 <img src="/aurabox-mark.svg" alt="" className="h-full w-full" />
               </span>
-              <span className="font-display text-xl font-bold tracking-tight">AuraBox</span>
+              <span className="font-display text-xl font-medium tracking-tight">AuraBox</span>
             </Link>
           ) : (
-            <h1 className={`min-w-0 flex-1 truncate font-display text-lg font-bold ${atRoot ? 'pl-3' : 'pl-1'}`}>{title}</h1>
+            <h1 className={`min-w-0 flex-1 truncate font-display text-lg font-medium ${atRoot ? 'pl-3' : 'pl-1'}`}>{title}</h1>
           )}
 
           <div className="ml-auto flex items-center">

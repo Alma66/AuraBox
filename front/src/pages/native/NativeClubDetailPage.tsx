@@ -49,7 +49,7 @@ const EMPTY_LEGAL: LegalContent = { termsAndConditions: [], privacyAndSecurityPo
 const SectionHeading: React.FC<{ eyebrow: string; title: string }> = ({ eyebrow, title }) => (
   <div className="mb-4">
     <span className="section-eyebrow !mb-1 !text-xs">{eyebrow}</span>
-    <h2 className="font-display text-2xl font-bold leading-tight text-aurora-navy">{title}</h2>
+    <h2 className="font-display text-2xl font-medium leading-tight text-aurora-navy">{title}</h2>
   </div>
 );
 
@@ -180,7 +180,7 @@ const NativeClubDetailPage: React.FC = () => {
     return (
       <div role="alert" className="px-6 py-16 text-center">
         <p className="text-5xl" aria-hidden="true">{notFound ? '🔎' : '📡'}</p>
-        <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">
+        <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">
           {notFound ? 'Club no encontrado' : 'No pudimos cargar el club'}
         </h1>
         <p className="mt-2 text-sm text-aurora-navy/60">
@@ -270,7 +270,7 @@ const NativeClubDetailPage: React.FC = () => {
         </div>
 
         <div className="mt-4">
-          <h1 className="font-display text-3xl font-bold leading-tight text-aurora-navy">{club.name}</h1>
+          <h1 className="font-display text-3xl font-medium leading-tight text-aurora-navy">{club.name}</h1>
           {club.slogan && <p className="mt-1 text-[15px] italic text-aurora-navy/60">{club.slogan}</p>}
           {ratingCount > 0 && (
             <div className="mt-3 flex items-center gap-2">
@@ -336,7 +336,7 @@ const NativeClubDetailPage: React.FC = () => {
                   <div className="h-full w-full bg-gradient-to-br from-aurora-navy to-aurora-terracotta" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-aurora-navyDark/75 via-aurora-navyDark/10 to-transparent" />
-                <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between font-display text-lg font-bold text-white">
+                <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between font-display text-lg font-medium text-white">
                   Conocé nuestra historia
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />

@@ -72,7 +72,7 @@ const SectionTitle: React.FC<SectionTitleProps> = ({ eyebrow, title, actionTo, a
   <div className="mb-4 flex items-end justify-between gap-3">
     <div>
       <span className="section-eyebrow !mb-1 !text-xs">{eyebrow}</span>
-      <h2 className="font-display text-2xl font-bold leading-tight text-aurora-navy">{title}</h2>
+      <h2 className="font-display text-2xl font-medium leading-tight text-aurora-navy">{title}</h2>
     </div>
     {actionTo && (
       <Link
@@ -182,7 +182,7 @@ const NativeHomePage: React.FC = () => {
           <p className="animate-fadeInUp text-sm font-semibold text-aurora-goldLight" style={enter(0)}>
             {greeting}
           </p>
-          <h1 className="mt-2 animate-fadeInUp font-display text-[2rem] font-bold leading-[1.1]" style={enter(100)}>
+          <h1 className="mt-2 animate-fadeInUp font-display text-[2rem] font-normal leading-[1.1]" style={enter(100)}>
             Cada mes, una <span className="text-gradient-aurora">sorpresa</span> en tu puerta
           </h1>
           <p className="mt-3 animate-fadeInUp text-[15px] leading-relaxed text-white/75" style={enter(200)}>
@@ -310,7 +310,7 @@ const NativeHomePage: React.FC = () => {
                 <span className="absolute -left-[3.3rem] flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow-aurora-sm ring-2 ring-aurora-gold/40">
                   {step.icon}
                 </span>
-                <h3 className="font-display text-lg font-bold text-aurora-navy">
+                <h3 className="font-display text-lg font-medium text-aurora-navy">
                   <span className="mr-1.5 text-aurora-terracotta">{index + 1}.</span>
                   {step.title}
                 </h3>
@@ -333,7 +333,7 @@ const NativeHomePage: React.FC = () => {
                 </div>
                 <blockquote className="selectable text-[15px] leading-relaxed text-aurora-ink/80">“{item.quote}”</blockquote>
                 <figcaption className="mt-5 flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-aurora-terracotta to-aurora-gold font-display text-lg font-bold text-white">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-aurora-terracotta to-aurora-gold font-display text-lg font-medium text-white">
                     {item.author.charAt(0)}
                   </span>
                   <span className="min-w-0">

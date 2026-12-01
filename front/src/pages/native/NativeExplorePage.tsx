@@ -303,7 +303,7 @@ const NativeExplorePage: React.FC = () => {
         {failed ? (
           <div role="alert" className="rounded-3xl bg-white p-8 text-center shadow-aurora-sm ring-1 ring-aurora-navy/5">
             <p className="text-4xl" aria-hidden="true">📡</p>
-            <p className="mt-3 font-display text-lg font-bold text-aurora-navy">No pudimos cargar los clubes</p>
+            <p className="mt-3 font-display text-lg font-medium text-aurora-navy">No pudimos cargar los clubes</p>
             <p className="mt-1 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
             <button
               type="button"
@@ -325,7 +325,7 @@ const NativeExplorePage: React.FC = () => {
         ) : sortedClubs.length === 0 ? (
           <div className="rounded-3xl bg-white p-8 text-center shadow-aurora-sm ring-1 ring-aurora-navy/5">
             <p className="text-5xl" aria-hidden="true">🔍</p>
-            <p className="mt-3 font-display text-lg font-bold text-aurora-navy">No encontramos clubes con eso</p>
+            <p className="mt-3 font-display text-lg font-medium text-aurora-navy">No encontramos clubes con eso</p>
             <p className="mt-1 text-sm text-aurora-navy/60">Probá con otra búsqueda o sacá algún filtro.</p>
             {anyFilterActive && (
               <button type="button" onClick={clearAll} className="btn-secondary mt-5 !px-6 !py-2.5 !text-sm">

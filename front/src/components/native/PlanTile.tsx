@@ -83,12 +83,12 @@ const PlanTile: React.FC<PlanTileProps> = ({ clubId, plan, favorite, canFavorite
           )}
         </div>
         <div className="p-4">
-          <h3 className="font-display text-xl font-bold leading-tight text-aurora-navy">{plan.name}</h3>
+          <h3 className="font-display text-xl font-medium leading-tight text-aurora-navy">{plan.name}</h3>
           {plan.deliveryFrequency && <p className="mt-0.5 text-sm font-semibold text-aurora-terracotta">{plan.deliveryFrequency}</p>}
           {plan.description && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-aurora-navy/65">{plan.description}</p>}
           <div className="mt-3 flex items-end justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-display text-2xl font-bold text-aurora-navy">{formatMoney(plan.price)}</p>
+              <p className="font-display text-2xl font-medium text-aurora-navy">{formatMoney(plan.price)}</p>
               {cash > 0 && (
                 <p className="text-xs font-semibold text-green-700">
                   Efectivo -{cash}%: {formatMoney(plan.price * (1 - cash / 100))}

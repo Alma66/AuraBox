@@ -15,7 +15,7 @@ const NativeRoleNotice: React.FC<NativeRoleNoticeProps> = ({ role, onLogout }) =
         <span className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-white p-3 shadow-aurora-sm">
           <img src="/aurabox-mark.svg" alt="AuraBox" className="h-full w-full" />
         </span>
-        <h1 className="font-display text-2xl font-bold text-aurora-navy">
+        <h1 className="font-display text-2xl font-medium text-aurora-navy">
           {isAdmin ? 'La administración está en la web' : 'Tu panel está en la web'}
         </h1>
         <p className="mt-3 max-w-sm text-base leading-relaxed text-aurora-ink/75">

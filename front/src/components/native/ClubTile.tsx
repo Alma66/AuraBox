@@ -32,7 +32,7 @@ const ClubTile: React.FC<ClubTileProps> = ({ id, name, slogan, logoUrl, averageR
         <div className="relative z-10 -mt-10 mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-white shadow-aurora-sm">
           <SafeImage src={logoUrl} alt={name} className="h-full w-full object-contain p-1" />
         </div>
-        <h3 className="truncate font-display text-lg font-bold text-aurora-navy">{name}</h3>
+        <h3 className="truncate font-display text-lg font-medium text-aurora-navy">{name}</h3>
         <p className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-sm italic text-aurora-navy/55">{slogan || ''}</p>
         <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-aurora-terracotta">
           Ver club

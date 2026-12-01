@@ -187,7 +187,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
     return (
       <div role="alert" className="py-12 text-center">
         <p className="text-5xl" aria-hidden="true">📡</p>
-        <h2 className="mt-4 font-display text-xl font-bold text-aurora-navy">No pudimos cargar tus suscripciones</h2>
+        <h2 className="mt-4 font-display text-xl font-mediumumumum text-aurora-navy">No pudimos cargar tus suscripciones</h2>
         <p className="mt-1 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
@@ -207,7 +207,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
     return (
       <div className="py-12 text-center">
         <p className="text-5xl" aria-hidden="true">✨</p>
-        <h2 className="mt-4 font-display text-xl font-bold text-aurora-navy">Todavía no tenés suscripciones</h2>
+        <h2 className="mt-4 font-display text-xl font-mediumumumum text-aurora-navy">Todavía no tenés suscripciones</h2>
         <p className="mt-1 text-sm text-aurora-navy/60">Explorá clubes y elegí la caja que más te guste.</p>
         <button type="button" onClick={() => navigate('/explore')} className="btn-primary mt-5">
           Explorar clubes
@@ -275,7 +275,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold uppercase tracking-wide text-aurora-terracotta">{club?.name || 'Club'}</p>
-                  <h2 className="truncate font-display text-lg font-bold leading-tight text-aurora-navy">{planName}</h2>
+                  <h2 className="truncate font-display text-lg font-mediumumumum leading-tight text-aurora-navy">{planName}</h2>
                   <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${PILL_COLORS[subscription.subscriptionStatus]}`}>
                     {STATUS_LABELS[subscription.subscriptionStatus]}
                   </span>

@@ -52,7 +52,7 @@ const inputClass = (error?: string) =>
 const EntrepreneurWebNotice: React.FC = () => (
   <div className="px-6 py-16 text-center">
     <p className="text-6xl" aria-hidden="true">💻</p>
-    <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">El registro de emprendedores es desde la web</h1>
+    <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">El registro de emprendedores es desde la web</h1>
     <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-aurora-navy/65">
       Para crear tu emprendimiento y administrar tus planes, ingresá desde una computadora. Esta app está pensada para quienes compran y
       disfrutan sus cajas.

@@ -26,7 +26,7 @@ const extractMessage = (error: any, fallback: string): string => {
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <Reveal>
-    <h2 className="mb-3 font-display text-xl font-bold text-aurora-navy">{title}</h2>
+    <h2 className="mb-3 font-display text-xl font-medium text-aurora-navy">{title}</h2>
     {children}
   </Reveal>
 );
@@ -350,7 +350,7 @@ const NativePlanDetailPage: React.FC = () => {
     return (
       <div role="alert" className="px-6 py-16 text-center">
         <p className="text-5xl" aria-hidden="true">📡</p>
-        <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">No pudimos cargar el plan</h1>
+        <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">No pudimos cargar el plan</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
@@ -370,7 +370,7 @@ const NativePlanDetailPage: React.FC = () => {
     return (
       <div className="px-6 py-16 text-center">
         <p className="text-5xl" aria-hidden="true">🔎</p>
-        <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">Plan no encontrado</h1>
+        <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">Plan no encontrado</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Puede que ya no esté disponible.</p>
         <Link to={`/club/${clubId}`} className="btn-primary mt-6">
           Volver al club
@@ -434,7 +434,7 @@ const NativePlanDetailPage: React.FC = () => {
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
           </svg>
         </Link>
-        <h1 className="mt-1 font-display text-3xl font-bold leading-tight text-aurora-navy">{plan.name}</h1>
+        <h1 className="mt-1 font-display text-3xl font-medium leading-tight text-aurora-navy">{plan.name}</h1>
         {plan.deliveryFrequency && (
           <span className="mt-2 inline-flex rounded-full bg-aurora-gold/15 px-3 py-1 text-xs font-bold text-aurora-terracottaDark">
             {plan.deliveryFrequency}
@@ -451,7 +451,7 @@ const NativePlanDetailPage: React.FC = () => {
         )}
 
         <div className="mt-5 rounded-3xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
-          <p className="font-display text-4xl font-bold text-aurora-navy">{formatMoney(plan.price)}</p>
+          <p className="font-display text-4xl font-medium text-aurora-navy">{formatMoney(plan.price)}</p>
           {cash > 0 && (
             <p className="mt-1 text-sm font-semibold text-green-700">
               Efectivo -{cash}%: {formatMoney(plan.price * (1 - cash / 100))}
@@ -509,7 +509,7 @@ const NativePlanDetailPage: React.FC = () => {
           {best > 0 && (
             <Reveal>
               <div className="rounded-3xl bg-aurora-gold/15 p-5 ring-1 ring-aurora-gold/30">
-                <p className="font-display text-lg font-bold text-aurora-terracottaDark">Descuentos disponibles</p>
+                <p className="font-display text-lg font-medium text-aurora-terracottaDark">Descuentos disponibles</p>
                 {transfer > 0 && <p className="mt-1 text-sm text-aurora-terracottaDark">{transfer}% pagando por transferencia</p>}
                 {cash > 0 && <p className="mt-0.5 text-sm text-aurora-terracottaDark">{cash}% pagando en efectivo</p>}
               </div>
@@ -627,7 +627,7 @@ const NativePlanDetailPage: React.FC = () => {
           <div className="flex items-center gap-3 pb-3">
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs text-aurora-navy/55">{plan.deliveryFrequency || 'Suscripción'}</p>
-              <p className="truncate font-display text-xl font-bold text-aurora-navy">{formatMoney(plan.price)}</p>
+              <p className="truncate font-display text-xl font-medium text-aurora-navy">{formatMoney(plan.price)}</p>
             </div>
             <button
               type="button"

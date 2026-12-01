@@ -178,7 +178,7 @@ const NativeReviewsPage: React.FC = () => {
     return (
       <div role="alert" className="px-6 py-16 text-center">
         <p className="text-5xl" aria-hidden="true">📡</p>
-        <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">No pudimos cargar tus reseñas</h1>
+        <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">No pudimos cargar tus reseñas</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
@@ -198,7 +198,7 @@ const NativeReviewsPage: React.FC = () => {
     return (
       <div className="px-6 py-16 text-center">
         <p className="text-6xl" aria-hidden="true">⭐</p>
-        <h1 className="mt-4 font-display text-2xl font-bold text-aurora-navy">Todavía no dejaste reseñas</h1>
+        <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">Todavía no dejaste reseñas</h1>
         <p className="mt-2 text-sm text-aurora-navy/60">Contale a la comunidad cómo fue tu experiencia con los clubes que probaste.</p>
         <button type="button" onClick={() => navigate('/customer/subscriptions')} className="btn-primary mt-6">
           Ver mis suscripciones
@@ -227,7 +227,7 @@ const NativeReviewsPage: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-display text-lg font-bold leading-tight text-aurora-navy">{club?.name || 'Club'}</p>
+                  <p className="truncate font-display text-lg font-medium leading-tight text-aurora-navy">{club?.name || 'Club'}</p>
                   <p className="text-xs text-aurora-navy/50">
                     {new Date(review.reviewDate).toLocaleDateString('es-AR', { year: 'numeric', month: 'long', day: 'numeric' })}
                   </p>

@@ -12,7 +12,7 @@ const AuthHero: React.FC<AuthHeroProps> = ({ title, subtitle }) => (
     <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-aurora-cream p-2 shadow-aurora">
       <img src="/aurabox-mark.svg" alt="" className="h-full w-full" />
     </span>
-    <h1 className="relative mt-4 font-display text-3xl font-bold leading-tight">{title}</h1>
+    <h1 className="relative mt-4 font-display text-3xl font-normal leading-tight">{title}</h1>
     <p className="relative mt-1 text-sm text-white/70">{subtitle}</p>
   </div>
 );

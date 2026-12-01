@@ -40,7 +40,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ open, title, onClose, childre
       >
         <div className="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-aurora-navy/15" />
         <div className="flex items-center justify-between px-5 pb-2 pt-3">
-          <h2 className="font-display text-xl font-bold text-aurora-navy">{title}</h2>
+          <h2 className="font-display text-xl font-medium text-aurora-navy">{title}</h2>
           <button
             type="button"
             onClick={onClose}
