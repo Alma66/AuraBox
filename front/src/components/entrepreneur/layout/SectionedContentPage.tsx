@@ -69,7 +69,7 @@ const SectionedContentPage: React.FC<SectionedContentPageProps> = ({ clubId, gro
 
   return (
     <div className="space-y-5 px-4 py-6 lg:px-8">
-      <div role="tablist" aria-label="Secciones" className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+      <div role="tablist" data-tour="page-tabs" aria-label="Secciones" className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
         {groups.map((item) => {
           const isActive = item.id === group.id;
           return (

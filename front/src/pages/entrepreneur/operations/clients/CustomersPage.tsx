@@ -168,7 +168,7 @@ const CustomersPage: React.FC = () => {
 
   return (
     <div className="space-y-5 px-4 py-6 lg:px-8">
-      <div role="tablist" aria-label="Vistas de clientes" className="inline-flex gap-1 rounded-full bg-white p-1.5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+      <div role="tablist" data-tour="page-tabs" aria-label="Vistas de clientes" className="inline-flex gap-1 rounded-full bg-white p-1.5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
         <button
           type="button"
           role="tab"

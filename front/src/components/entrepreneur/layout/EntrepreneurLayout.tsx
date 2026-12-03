@@ -4,6 +4,7 @@ import api, { getResponseData } from '../../../api/config';
 import { useAuth } from '../../../App';
 import Icon from './Icon';
 import CommandPalette from './CommandPalette';
+import GuidedTour from '../tour/GuidedTour';
 import { ENTREPRENEUR_SECTIONS, resolveActiveNav, sectionHref } from '../../../config/entrepreneurNav';
 
 interface EntrepreneurLayoutProps {
@@ -43,6 +44,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
   const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [tourSignal, setTourSignal] = useState(0);
   const [club, setClub] = useState<ClubInfo | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -112,6 +114,12 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
+  const startTour = () => {
+    setUserMenuOpen(false);
+    setMoreOpen(false);
+    setTourSignal((current) => current + 1);
+  };
+
   const handleLogout = () => {
     onLogout();
     navigate('/');
@@ -140,6 +148,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
   return (
     <div className="min-h-screen bg-aurora-cream">
       <aside
+        data-tour="sidebar"
         className={`fixed inset-y-0 left-0 z-40 hidden flex-col bg-aurora-navy text-aurora-cream transition-[width] duration-200 lg:flex ${
           collapsed ? 'w-[76px]' : 'w-64'
         }`}
@@ -175,6 +184,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
               <Link
                 key={section.id}
                 to={sectionHref(section, clubId)}
+                data-tour={`nav-${section.id}`}
                 title={collapsed ? section.label : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 className={sidebarItemClass(isActive)}
@@ -213,6 +223,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
           <div className="flex items-center gap-2">
             <button
               type="button"
+              data-tour="search"
               onClick={() => setPaletteOpen(true)}
               aria-label="Buscar en el panel"
               className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border border-aurora-navy/15 bg-white px-3 text-sm text-aurora-navy/60 transition-colors hover:border-aurora-navy/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-terracotta md:min-w-0"
@@ -224,6 +235,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
             <div className="relative" ref={userMenuRef}>
               <button
                 type="button"
+                data-tour="user-menu"
                 onClick={() => setUserMenuOpen((current) => !current)}
                 aria-haspopup="true"
                 aria-expanded={userMenuOpen}
@@ -248,6 +260,14 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
                     <Icon name="user" className="h-4 w-4" />
                     Mi perfil
                   </Link>
+                  <button
+                    type="button"
+                    onClick={startTour}
+                    className="flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-sm text-aurora-navy/80 hover:bg-aurora-cream"
+                  >
+                    <Icon name="help" className="h-4 w-4" />
+                    Ver tutorial
+                  </button>
                   <Link
                     to="/faq"
                     className="flex min-h-[44px] items-center gap-3 px-4 text-sm text-aurora-navy/80 hover:bg-aurora-cream"
@@ -309,6 +329,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
 
       <nav
         aria-label="Navegación principal"
+        data-tour="sidebar"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-aurora-navy/10 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
@@ -318,6 +339,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
               <li key={section.id}>
                 <Link
                   to={sectionHref(section, clubId)}
+                  data-tour={`nav-${section.id}`}
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
                     isActive ? 'text-aurora-terracotta' : 'text-aurora-navy/60'
@@ -382,6 +404,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
                   <Link
                     key={section.id}
                     to={sectionHref(section, clubId)}
+                    data-tour={`nav-${section.id}`}
                     className={`flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center text-xs font-semibold ${
                       isActive
                         ? 'border-aurora-terracotta bg-aurora-terracotta/10 text-aurora-terracotta'
@@ -399,6 +422,14 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
                 <Icon name="user" className="h-5 w-5" />
                 Mi perfil
               </Link>
+              <button
+                type="button"
+                onClick={startTour}
+                className="flex min-h-[48px] w-full items-center gap-3 px-4 text-left text-sm font-semibold text-aurora-navy"
+              >
+                <Icon name="help" className="h-5 w-5" />
+                Ver tutorial
+              </button>
               <Link to="/faq" className="flex min-h-[48px] items-center gap-3 px-4 text-sm font-semibold text-aurora-navy">
                 <Icon name="help" className="h-5 w-5" />
                 Ayuda
@@ -417,6 +448,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
       )}
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} clubId={clubId} />
+      <GuidedTour clubId={clubId} userId={user?.id} startSignal={tourSignal} />
     </div>
   );
 };

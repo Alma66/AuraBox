@@ -23,6 +23,7 @@ const FloatingButtons: React.FC = () => {
 
           <button
             type="button"
+            data-tour="assistant"
             onClick={() => setChatOpen(true)}
             className="floating-button group relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-aurora-terracotta to-aurora-coral text-white shadow-aurora-glow transition-all duration-300 hover:scale-110 active:scale-95"
             aria-label="Abrir asistente virtual"

@@ -21,6 +21,7 @@ const SimpleTabsPage: React.FC<SimpleTabsPageProps> = ({ label, tabs }) => {
       <div className="px-4 pt-6 lg:px-8">
         <div
           role="tablist"
+          data-tour="page-tabs"
           aria-label={label}
           className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-aurora-sm ring-1 ring-aurora-navy/5"
         >

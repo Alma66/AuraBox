@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import api, { getResponseData } from '../../../../api/config';
@@ -62,7 +63,7 @@ const ShipmentsPage: React.FC = () => {
   return (
     <div className="space-y-5 px-4 py-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Vistas de envíos" className="flex gap-1 rounded-full bg-white p-1.5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+        <div role="tablist" data-tour="page-tabs" aria-label="Vistas de envíos" className="flex gap-1 rounded-full bg-white p-1.5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
           <button type="button" role="tab" aria-selected={tab === 'assign'} onClick={() => selectTab('assign')} className={tabClass(tab === 'assign')}>
             Por asignar
             {pendingCount > 0 && (
