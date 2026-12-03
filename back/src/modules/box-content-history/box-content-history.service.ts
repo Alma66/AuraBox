@@ -3,6 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateBoxContentHistoryDto } from './dto/create-box-content-history.dto';
 import { UpdateBoxContentHistoryDto } from './dto/update-box-content-history.dto';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { WishlistAlertsService } from '../favorites/wishlist-alerts.service';
 
 type RequestUser = { id: number; role: string };
 
@@ -19,6 +20,7 @@ export class BoxContentHistoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cloudinary: CloudinaryService,
+    private readonly wishlistAlerts: WishlistAlertsService,
   ) {}
 
   private async assertOwnership(idSubscriptionTypes: number, requesterId?: number, requesterRole?: string) {
@@ -86,6 +88,13 @@ export class BoxContentHistoryService {
         requiresCleaning: dto.requiresCleaning ?? false,
         cleaningInstructions: dto.cleaningInstructions ?? null,
       },
+    });
+    void this.wishlistAlerts.onBoxPublished({
+      idSubscriptionTypes: created.idSubscriptionTypes,
+      boxId: created.id,
+      productName: created.productName,
+      deliveryMonthYear: created.deliveryMonthYear,
+      publicationDate: created.publicationDate,
     });
     return sanitize(created);
   }

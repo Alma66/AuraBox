@@ -6,6 +6,7 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { AURABOX_COMMISSION } from '../payments/payments.constants';
 import { priceFor } from '../../common/utils/billing';
 import { Prisma, Frequency } from '@prisma/client';
+import { WishlistAlertsService } from '../favorites/wishlist-alerts.service';
 
 type RequestUser = { id: number; role: string };
 
@@ -30,6 +31,7 @@ export class SubscriptionTypesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cloudinary: CloudinaryService,
+    private readonly wishlistAlerts: WishlistAlertsService,
   ) {}
 
   private async assertEntrepreneurOwnsClub(entrepreneurId: number, clubId: number) {
@@ -215,6 +217,7 @@ export class SubscriptionTypesService {
     if (dto.imageUrl !== undefined && requesterRole === 'admin') data.imageUrl = dto.imageUrl;
 
     const updated = await this.prisma.subscription_Types.update({ where: { id }, data });
+    void this.wishlistAlerts.onPlanChanged(existing, updated);
     return sanitize(updated);
   }
 

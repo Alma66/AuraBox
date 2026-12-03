@@ -11,6 +11,7 @@ import {
 const TYPE_STYLES: Record<string, { label: string; chip: string }> = {
   renewal: { label: 'Renovación', chip: 'bg-aurora-gold/30 text-aurora-navyDark' },
   shipment: { label: 'Envío', chip: 'bg-aurora-navy/10 text-aurora-navy' },
+  wishlist: { label: 'Wishlist', chip: 'bg-aurora-terracotta/15 text-aurora-terracotta' },
 };
 
 const NotificationsPage: React.FC = () => {
