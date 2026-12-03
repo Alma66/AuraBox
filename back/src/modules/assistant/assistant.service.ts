@@ -12,16 +12,26 @@ import {
   buildExtractionPrompt,
 } from './assistant.prompt';
 import { ClubCard, ClubSearchFilters, ClubSearchService } from './club-search.service';
+import { ClubSnapshotService } from './club-snapshot.service';
+import { ENTREPRENEUR_TOPICS } from './knowledge/entrepreneur.knowledge';
+import { selectTopics } from './knowledge/retrieval';
 
 const DEFAULT_BASE_URL = 'https://api.deepseek.com';
 const DEFAULT_MODEL = 'deepseek-flash';
 const MAX_HISTORY = 6;
-const MAX_REPLY_CHARS_ENTREPRENEUR = 2400;
+const MAX_REPLY_CHARS = 1500;
+const MAX_REPLY_CHARS_ENTREPRENEUR = 2800;
 const REQUEST_TIMEOUT_MS = 20000;
 const FALLBACK_REPLY = 'No pude armar una respuesta útil. ¿Podés reformular tu consulta sobre AuraBox?';
 const FREQUENCIES = Object.values(Frequency) as string[];
 
-export type ChatAudience = 'customer' | 'entrepreneur';
+export type ChatDetail = 'brief' | 'detailed';
+
+export interface ChatContext {
+  role: string | null;
+  userId: number | null;
+  path: string | null;
+}
 
 export interface ChatResult {
   reply: string;
@@ -53,7 +63,10 @@ export class AssistantService {
   private dailyKey = '';
   private dailyCount = 0;
 
-  constructor(private readonly clubSearch: ClubSearchService) {}
+  constructor(
+    private readonly clubSearch: ClubSearchService,
+    private readonly clubSnapshot: ClubSnapshotService,
+  ) {}
 
   private takeDailySlot(): boolean {
     const today = new Date().toISOString().slice(0, 10);
@@ -191,8 +204,7 @@ export class AssistantService {
   async chat(
     history: ChatMessageDto[],
     detail: ChatDetail = 'brief',
-    audience: ChatAudience = 'customer',
-    clubId: number | null = null,
+    context: ChatContext = { role: null, userId: null, path: null },
   ): Promise<ChatResult> {
     const recent = history.slice(-MAX_HISTORY);
     const last = recent[recent.length - 1];
@@ -213,7 +225,7 @@ export class AssistantService {
       throw new ServiceUnavailableException('El asistente alcanzó su límite diario. Probá de nuevo mañana.');
     }
 
-    const isEntrepreneur = audience === 'entrepreneur';
+    const isEntrepreneur = context.role === 'entrepreneur' && context.userId !== null;
 
     if (!isEntrepreneur && looksLikeClubSearch(last.content)) {
       const searchResult = await this.tryClubSearch(last.content);
@@ -227,17 +239,28 @@ export class AssistantService {
       : detail === 'detailed'
         ? STYLE_DETAILED
         : STYLE_BRIEF;
-    const systemPrompt = isEntrepreneur ? buildEntrepreneurPrompt(clubId) : SYSTEM_PROMPT;
+
+    let systemPrompt = SYSTEM_PROMPT;
+    if (isEntrepreneur) {
+      const snapshot = await this.clubSnapshot.forEntrepreneur(context.userId as number);
+      const recentUserText = cleanHistory
+        .filter((message) => message.role === 'user')
+        .slice(-3)
+        .map((message) => message.content)
+        .join(' ');
+      const topics = selectTopics(ENTREPRENEUR_TOPICS, recentUserText, context.path);
+      systemPrompt = buildEntrepreneurPrompt({ snapshot, topics, path: context.path });
+    }
+
     const raw = await this.complete(
       [
         { role: 'system', content: `${systemPrompt}\n\n${style}` },
         ...cleanHistory.map((message) => ({ role: message.role, content: message.content })),
       ],
-      { maxTokens: detail === 'detailed' ? (isEntrepreneur ? 1000 : 700) : isEntrepreneur ? 550 : 400, temperature: 0.3 },
+      { maxTokens: detail === 'detailed' ? (isEntrepreneur ? 1200 : 700) : isEntrepreneur ? 650 : 400, temperature: 0.3 },
     );
 
     const text = raw.trim().slice(0, isEntrepreneur ? MAX_REPLY_CHARS_ENTREPRENEUR : MAX_REPLY_CHARS);
-    
     if (!text || containsProfanity(text)) return { reply: FALLBACK_REPLY, blocked: false };
     return { reply: text, blocked: false };
   }

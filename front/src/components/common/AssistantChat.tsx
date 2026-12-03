@@ -117,10 +117,10 @@ const getEntrepreneurSuggestions = (path: string): string[] => {
     ];
   }
   return [
+    '¿Qué me falta para empezar a vender?',
     '¿Por dónde empiezo con mi club?',
     '¿Qué hace cada sección del panel?',
     '¿Cómo se aprueba mi club?',
-    '¿Qué tengo que hacer primero?',
   ];
 };
 
@@ -260,9 +260,8 @@ const ClubResultCard: React.FC<{ club: ClubCard; onNavigate: () => void }> = ({ 
 
 const AssistantChat: React.FC<AssistantChatProps> = ({ open, onClose }) => {
   const location = useLocation();
-  const { user, userRole } = useAuth();
+  const { userRole } = useAuth();
   const isEntrepreneur = userRole === 'entrepreneur';
-  const clubIdNumber = Number(user?.managedClubId);
   const [messages, setMessages] = useState<ChatMessage[]>(loadMessages);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -306,9 +305,7 @@ const AssistantChat: React.FC<AssistantChatProps> = ({ open, onClose }) => {
       const response = await api.post('/assistant/chat', {
         messages: nextMessages.slice(-8).map((message) => ({ role: message.role, content: message.content })),
         detail,
-        ...(isEntrepreneur
-          ? { audience: 'entrepreneur', ...(Number.isInteger(clubIdNumber) && clubIdNumber > 0 ? { clubId: clubIdNumber } : {}) }
-          : {}),
+        path: `${location.pathname}${location.search}`.replace(/[^a-zA-Z0-9\-_/?=&#%.]/g, '').slice(0, 200),
       });
       const data = getResponseData(response) as { reply: string; blocked?: boolean; clubs?: ClubCard[] };
       setMessages((prev) => [

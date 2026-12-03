@@ -4,9 +4,8 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
-  IsInt,
   IsOptional,
-  Min,
+  Matches,
   IsString,
   MaxLength,
   MinLength,
@@ -37,12 +36,8 @@ export class ChatRequestDto {
   detail?: 'brief' | 'detailed';
 
   @IsOptional()
-  @IsIn(['customer', 'entrepreneur'])
-  audience?: 'customer' | 'entrepreneur';
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  clubId?: number;
+  @IsString()
+  @MaxLength(200)
+  @Matches(/^\/[a-zA-Z0-9\-_/?=&#%.]*$/)
+  path?: string;
 }

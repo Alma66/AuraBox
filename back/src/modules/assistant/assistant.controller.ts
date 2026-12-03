@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Req, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AssistantService } from './assistant.service';
 import { ChatRequestDto } from './dto/chat.dto';
@@ -15,7 +15,12 @@ export class AssistantController {
   @HttpCode(200)
   @Throttle({ default: { limit: 12, ttl: 60000 } })
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  async chat(@Body() dto: ChatRequestDto) {
-    return this.assistantService.chat(dto.messages, dto.detail ?? 'brief', dto.audience ?? 'customer', dto.clubId ?? null);
+  async chat(@Body() dto: ChatRequestDto, @Req() req: any) {
+    const user = req?.user as { id?: number; role?: string } | null | undefined;
+    return this.assistantService.chat(dto.messages, dto.detail ?? 'brief', {
+      role: user?.role ?? null,
+      userId: typeof user?.id === 'number' ? user.id : null,
+      path: dto.path ?? null,
+    });
   }
 }
