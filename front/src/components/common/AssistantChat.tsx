@@ -40,10 +40,13 @@ const priceFormatter = new Intl.NumberFormat('es-AR', {
   maximumFractionDigits: 0,
 });
 
+const GREETING =
+  '¡Hola! 👋 Soy el asistente virtual de AuraBox. Puedo ayudarte con suscripciones, pagos, envíos y tu cuenta, y también a encontrar un club. ¿Qué necesitás?';
+
 const GREETING_ENTREPRENEUR =
   '¡Hola! 👋 Soy tu asistente de AuraBox. Te explico para qué sirve cada parte del panel, dónde está cada cosa y por dónde empezar. No hay preguntas tontas: ¿qué querés saber?';
 
-const getEntrepreneurSuggestions = (path: string): string[] => {
+  const getEntrepreneurSuggestions = (path: string): string[] => {
   if (path.includes('/inventory')) {
     return [
       '¿Para qué sirve el inventario?',
