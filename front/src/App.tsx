@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, createContext, useContext } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, createContext, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -17,76 +17,6 @@ import NativeRoleNotice from './components/native/NativeRoleNotice';
 import EntrepreneurLayout from './components/entrepreneur/layout/EntrepreneurLayout';
 import AdminLayout from './components/admin/layout/AdminLayout';
 
-import HomePage from './pages/HomePage';
-import ExploreClubsPage from './pages/ExploreClubsPage';
-import FAQPage from './pages/FAQPage';
-import AboutUsPage from './pages/AboutUsPage';
-import ContactPage from './pages/ContactPage';
-import NotificationsPage from './pages/NotificationsPage';
-import CheckoutResultPage from './pages/client/CheckoutResultPage';
-import ClubReviewsPage from './pages/ClubReviewsPage';
-import PlatformRulesPage from './pages/PlatformRulesPage';
-import SubscriptionPlanDetailPage from './pages/SubscriptionPlanDetailPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import CompleteProfilePage from './pages/CompleteProfilePage';
-import CompleteClubPage from './pages/CompleteClubPage';
-import WorkWithUsPage from './pages/WorkWithUsPage';
-import JobApplicationPage from './pages/JobApplicationPage';
-import NewsletterUnsubscribePage from './pages/NewsletterUnsubscribePage';
-
-import NativeHomePage from './pages/native/NativeHomePage';
-import NativeExplorePage from './pages/native/NativeExplorePage';
-import NativeClubDetailPage from './pages/native/NativeClubDetailPage';
-import NativePlanDetailPage from './pages/native/NativePlanDetailPage';
-import NativeCartPage from './pages/native/NativeCartPage';
-import NativeOrdersPage from './pages/native/NativeOrdersPage';
-import NativeAccountPage from './pages/native/NativeAccountPage';
-import NativeAccountSectionPage from './pages/native/NativeAccountSectionPage';
-import NativeWishlistPage from './pages/native/NativeWishlistPage';
-import NativeReviewsPage from './pages/native/NativeReviewsPage';
-import NativeLoginPage from './pages/native/NativeLoginPage';
-import NativeRegisterPage from './pages/native/NativeRegisterPage';
-import NativeCompleteProfilePage from './pages/native/NativeCompleteProfilePage';
-
-import UserProfilePage from './pages/client/UserProfilePage';
-import UserSubscriptionsPage from './pages/client/UserSubscriptionsPage';
-import OrderHistoryPage from './pages/client/OrderHistoryPage';
-import WishlistPage from './pages/client/WishlistPage';
-import CartPage from './pages/client/CartPage';
-import CheckoutPage from './pages/client/CheckoutPage';
-import MisReviewsPage from './pages/client/MisReviewsPage';
-
-import ClubDetailPage from './pages/entrepreneur/club/myClub/ClubDetailPage';
-import HistoryPage from './pages/entrepreneur/club/myClub/HistoryPage';
-import TermsAndConditionsPage from './pages/entrepreneur/club/legal/TermsAndConditionsPage';
-import PrivacyAndSecurityPolicyPage from './pages/entrepreneur/club/legal/PrivacyAndSecurityPolicyPage';
-
-import EntrepreneurDashboardPage from './pages/entrepreneur/EntrepreneurDashboardPage';
-import EntrepreneurProfilePage from './pages/entrepreneur/EntrepreneurProfilePage';
-import MyClubPage from './pages/entrepreneur/club/myClub/MyClubPage';
-import PlansAndBoxesPage from './pages/entrepreneur/club/myClub/PlansAndBoxesPage';
-import SubscriptionDetailForEntrepreneurPage from './pages/entrepreneur/club/myClub/SubscriptionDetailForEntrepreneurPage';
-import CustomersPage from './pages/entrepreneur/operations/clients/CustomersPage';
-import ShipmentsPage from './pages/entrepreneur/operations/logistics/ShipmentsPage';
-import MarketingPage from './pages/entrepreneur/marketing_and_communication/MarketingPage';
-import CommunityPage from './pages/entrepreneur/marketing_and_communication/CommunityPage';
-import AnalyticsPage from './pages/entrepreneur/administration_tools/AnalyticsPage';
-import SettingsPage from './pages/entrepreneur/administration_tools/SettingsPage';
-import FinancePage from './pages/entrepreneur/management_and_finance/FinancePage';
-import InventoryPage from './pages/entrepreneur/management_and_finance/InventoryPage';
-
-import AdminSiteContentPage from './pages/admin/AdminSiteContentPage';
-import AdminInboxPage from './pages/admin/AdminInboxPage';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminClubsPage from './pages/admin/AdminClubsPage';
-import AdminLicensesPage from './pages/admin/AdminLicensesPage';
-import AdminUsersPage from './pages/admin/AdminUsersPage';
-import AdminPaymentsPage from './pages/admin/AdminPaymentsPage';
-import AdminReviewsPage from './pages/admin/AdminReviewsPage';
-import AdminRulesPage from './pages/admin/AdminRulesPage';
-import AdminAdminsPage from './pages/admin/AdminAdminsPage';
-
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
@@ -95,6 +25,78 @@ interface AuthContextType {
   login: (user: User) => Promise<User>;
   logout: () => void;
 }
+
+const HomePage = lazy(() => import('./pages/HomePage'));
+const ExploreClubsPage = lazy(() => import('./pages/ExploreClubsPage'));
+const FAQPage = lazy(() => import('./pages/FAQPage'));
+const AboutUsPage = lazy(() => import('./pages/AboutUsPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const CheckoutResultPage = lazy(() => import('./pages/client/CheckoutResultPage'));
+const ClubReviewsPage = lazy(() => import('./pages/ClubReviewsPage'));
+const PlatformRulesPage = lazy(() => import('./pages/PlatformRulesPage'));
+const SubscriptionPlanDetailPage = lazy(() => import('./pages/SubscriptionPlanDetailPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const CompleteProfilePage = lazy(() => import('./pages/CompleteProfilePage'));
+const CompleteClubPage = lazy(() => import('./pages/CompleteClubPage'));
+const WorkWithUsPage = lazy(() => import('./pages/WorkWithUsPage'));
+const JobApplicationPage = lazy(() => import('./pages/JobApplicationPage'));
+const NewsletterUnsubscribePage = lazy(() => import('./pages/NewsletterUnsubscribePage'));
+const NativeHomePage = lazy(() => import('./pages/native/NativeHomePage'));
+const NativeExplorePage = lazy(() => import('./pages/native/NativeExplorePage'));
+const NativeClubDetailPage = lazy(() => import('./pages/native/NativeClubDetailPage'));
+const NativePlanDetailPage = lazy(() => import('./pages/native/NativePlanDetailPage'));
+const NativeCartPage = lazy(() => import('./pages/native/NativeCartPage'));
+const NativeOrdersPage = lazy(() => import('./pages/native/NativeOrdersPage'));
+const NativeAccountPage = lazy(() => import('./pages/native/NativeAccountPage'));
+const NativeAccountSectionPage = lazy(() => import('./pages/native/NativeAccountSectionPage'));
+const NativeWishlistPage = lazy(() => import('./pages/native/NativeWishlistPage'));
+const NativeReviewsPage = lazy(() => import('./pages/native/NativeReviewsPage'));
+const NativeLoginPage = lazy(() => import('./pages/native/NativeLoginPage'));
+const NativeRegisterPage = lazy(() => import('./pages/native/NativeRegisterPage'));
+const NativeCompleteProfilePage = lazy(() => import('./pages/native/NativeCompleteProfilePage'));
+const UserProfilePage = lazy(() => import('./pages/client/UserProfilePage'));
+const UserSubscriptionsPage = lazy(() => import('./pages/client/UserSubscriptionsPage'));
+const OrderHistoryPage = lazy(() => import('./pages/client/OrderHistoryPage'));
+const WishlistPage = lazy(() => import('./pages/client/WishlistPage'));
+const CartPage = lazy(() => import('./pages/client/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/client/CheckoutPage'));
+const MisReviewsPage = lazy(() => import('./pages/client/MisReviewsPage'));
+const ClubDetailPage = lazy(() => import('./pages/entrepreneur/club/myClub/ClubDetailPage'));
+const HistoryPage = lazy(() => import('./pages/entrepreneur/club/myClub/HistoryPage'));
+const TermsAndConditionsPage = lazy(() => import('./pages/entrepreneur/club/legal/TermsAndConditionsPage'));
+const PrivacyAndSecurityPolicyPage = lazy(() => import('./pages/entrepreneur/club/legal/PrivacyAndSecurityPolicyPage'));
+const EntrepreneurDashboardPage = lazy(() => import('./pages/entrepreneur/EntrepreneurDashboardPage'));
+const EntrepreneurProfilePage = lazy(() => import('./pages/entrepreneur/EntrepreneurProfilePage'));
+const MyClubPage = lazy(() => import('./pages/entrepreneur/club/myClub/MyClubPage'));
+const PlansAndBoxesPage = lazy(() => import('./pages/entrepreneur/club/myClub/PlansAndBoxesPage'));
+const SubscriptionDetailForEntrepreneurPage = lazy(() => import('./pages/entrepreneur/club/myClub/SubscriptionDetailForEntrepreneurPage'));
+const CustomersPage = lazy(() => import('./pages/entrepreneur/operations/clients/CustomersPage'));
+const ShipmentsPage = lazy(() => import('./pages/entrepreneur/operations/logistics/ShipmentsPage'));
+const MarketingPage = lazy(() => import('./pages/entrepreneur/marketing_and_communication/MarketingPage'));
+const CommunityPage = lazy(() => import('./pages/entrepreneur/marketing_and_communication/CommunityPage'));
+const AnalyticsPage = lazy(() => import('./pages/entrepreneur/administration_tools/AnalyticsPage'));
+const SettingsPage = lazy(() => import('./pages/entrepreneur/administration_tools/SettingsPage'));
+const FinancePage = lazy(() => import('./pages/entrepreneur/management_and_finance/FinancePage'));
+const InventoryPage = lazy(() => import('./pages/entrepreneur/management_and_finance/InventoryPage'));
+const AdminSiteContentPage = lazy(() => import('./pages/admin/AdminSiteContentPage'));
+const AdminInboxPage = lazy(() => import('./pages/admin/AdminInboxPage'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminClubsPage = lazy(() => import('./pages/admin/AdminClubsPage'));
+const AdminLicensesPage = lazy(() => import('./pages/admin/AdminLicensesPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
+const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
+const AdminRulesPage = lazy(() => import('./pages/admin/AdminRulesPage'));
+const AdminAdminsPage = lazy(() => import('./pages/admin/AdminAdminsPage'));
+
+const PageFallback: React.FC = () => (
+  <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-live="polite">
+    <div className="h-10 w-10 animate-spin rounded-full border-4 border-aurora-navy/10 border-t-aurora-terracotta" />
+    <span className="sr-only">Cargando…</span>
+  </div>
+);
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -254,131 +256,133 @@ const AppContent: React.FC = () => {
   const isAdminPanel = isAuthenticated && userRole === 'admin' && pathname.startsWith('/admin');
 
   const routes = (
-    <Routes>
-      <Route
-        path="/"
-        element={isPanel ? <Navigate to="/entrepreneur/dashboard" replace /> : isNativeApp() ? <NativeHomePage /> : <HomePage />}
-      />
-      <Route path="/explore" element={isNativeApp() ? <NativeExplorePage /> : <ExploreClubsPage />} />
-      <Route path="/faq" element={<FAQPage />} />
-      <Route path="/about-us" element={<AboutUsPage />} />
-      <Route path="/contact" element={<ContactPage />} />
-      <Route path="/platform-rules" element={<PlatformRulesPage />} />
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route
+          path="/"
+          element={isPanel ? <Navigate to="/entrepreneur/dashboard" replace /> : isNativeApp() ? <NativeHomePage /> : <HomePage />}
+        />
+        <Route path="/explore" element={isNativeApp() ? <NativeExplorePage /> : <ExploreClubsPage />} />
+        <Route path="/faq" element={<FAQPage />} />
+        <Route path="/about-us" element={<AboutUsPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/platform-rules" element={<PlatformRulesPage />} />
 
-      <Route path="/club/:clubId" element={isNativeApp() ? <NativeClubDetailPage /> : <ClubDetailPage />} />
-      <Route path="/club/:clubId/history" element={<HistoryPage />} />
-      <Route path="/club/:clubId/terms-and-conditions" element={<TermsAndConditionsPage />} />
-      <Route path="/club/:clubId/privacy-and-security" element={<PrivacyAndSecurityPolicyPage />} />
-      <Route
-        path="/club/:clubId/plan/:planId"
-        element={isNativeApp() ? <NativePlanDetailPage /> : <SubscriptionPlanDetailPage />}
-      />
-      <Route path="/club/:clubId/reviews" element={<ClubReviewsPage />} />
-      <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
+        <Route path="/club/:clubId" element={isNativeApp() ? <NativeClubDetailPage /> : <ClubDetailPage />} />
+        <Route path="/club/:clubId/history" element={<HistoryPage />} />
+        <Route path="/club/:clubId/terms-and-conditions" element={<TermsAndConditionsPage />} />
+        <Route path="/club/:clubId/privacy-and-security" element={<PrivacyAndSecurityPolicyPage />} />
+        <Route
+          path="/club/:clubId/plan/:planId"
+          element={isNativeApp() ? <NativePlanDetailPage /> : <SubscriptionPlanDetailPage />}
+        />
+        <Route path="/club/:clubId/reviews" element={<ClubReviewsPage />} />
+        <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
 
-      <Route path="/login" element={isNativeApp() ? <NativeLoginPage onLogin={login} /> : <LoginPage onLogin={login} />} />
-      <Route path="/logout" element={<Logout />} />
-      <Route
-        path="/register"
-        element={isNativeApp() ? <NativeRegisterPage accountType="customer" /> : <RegisterPage accountType="customer" />}
-      />
-      <Route
-        path="/register/entrepreneur"
-        element={isNativeApp() ? <NativeRegisterPage accountType="entrepreneur" /> : <RegisterPage accountType="entrepreneur" />}
-      />
-      <Route path="/work-with-us" element={<WorkWithUsPage />} />
-      <Route path="/work-with-us/job-application" element={<JobApplicationPage />} />
-      <Route
-        path="/register/complete-profile"
-        element={isNativeApp() ? <NativeCompleteProfilePage /> : <CompleteProfilePage />}
-      />
-      <Route path="/register/complete-club" element={<CompleteClubPage />} />
+        <Route path="/login" element={isNativeApp() ? <NativeLoginPage onLogin={login} /> : <LoginPage onLogin={login} />} />
+        <Route path="/logout" element={<Logout />} />
+        <Route
+          path="/register"
+          element={isNativeApp() ? <NativeRegisterPage accountType="customer" /> : <RegisterPage accountType="customer" />}
+        />
+        <Route
+          path="/register/entrepreneur"
+          element={isNativeApp() ? <NativeRegisterPage accountType="entrepreneur" /> : <RegisterPage accountType="entrepreneur" />}
+        />
+        <Route path="/work-with-us" element={<WorkWithUsPage />} />
+        <Route path="/work-with-us/job-application" element={<JobApplicationPage />} />
+        <Route
+          path="/register/complete-profile"
+          element={isNativeApp() ? <NativeCompleteProfilePage /> : <CompleteProfilePage />}
+        />
+        <Route path="/register/complete-club" element={<CompleteClubPage />} />
 
-      <Route path="/customer/profile" element={pr(['customer'], isNativeApp() ? <NativeAccountPage /> : <UserProfilePage />)} />
-      <Route
-        path="/customer/account/:section"
-        element={pr(['customer'], isNativeApp() ? <NativeAccountSectionPage /> : <Navigate to="/customer/profile" replace />)}
-      />
-      <Route
-        path="/customer/subscriptions"
-        element={pr(['customer'], isNativeApp() ? <NativeOrdersPage /> : <UserSubscriptionsPage />)}
-      />
-      <Route path="/customer/orders" element={pr(['customer'], isNativeApp() ? <NativeOrdersPage /> : <OrderHistoryPage />)} />
-      <Route path="/customer/reviews" element={pr(['customer'], isNativeApp() ? <NativeReviewsPage /> : <MisReviewsPage />)} />
-      <Route path="/customer/notifications" element={pr(['customer'], <NotificationsPage />)} />
-      <Route path="/customer/wishlist" element={pr(['customer'], isNativeApp() ? <NativeWishlistPage /> : <WishlistPage />)} />
-      <Route path="/cart" element={pr(['customer'], isNativeApp() ? <NativeCartPage /> : <CartPage />)} />
-      <Route path="/checkout" element={pr(['customer'], <CheckoutPage />)} />
-      <Route path="/checkout/result" element={pr(['customer'], <CheckoutResultPage />)} />
-      
-      <Route path="/entrepreneur/dashboard" element={pr(['entrepreneur'], <EntrepreneurDashboardPage />)} />
-      <Route path="/entrepreneur/profile" element={pr(['entrepreneur'], <EntrepreneurProfilePage />)} />
+        <Route path="/customer/profile" element={pr(['customer'], isNativeApp() ? <NativeAccountPage /> : <UserProfilePage />)} />
+        <Route
+          path="/customer/account/:section"
+          element={pr(['customer'], isNativeApp() ? <NativeAccountSectionPage /> : <Navigate to="/customer/profile" replace />)}
+        />
+        <Route
+          path="/customer/subscriptions"
+          element={pr(['customer'], isNativeApp() ? <NativeOrdersPage /> : <UserSubscriptionsPage />)}
+        />
+        <Route path="/customer/orders" element={pr(['customer'], isNativeApp() ? <NativeOrdersPage /> : <OrderHistoryPage />)} />
+        <Route path="/customer/reviews" element={pr(['customer'], isNativeApp() ? <NativeReviewsPage /> : <MisReviewsPage />)} />
+        <Route path="/customer/notifications" element={pr(['customer'], <NotificationsPage />)} />
+        <Route path="/customer/wishlist" element={pr(['customer'], isNativeApp() ? <NativeWishlistPage /> : <WishlistPage />)} />
+        <Route path="/cart" element={pr(['customer'], isNativeApp() ? <NativeCartPage /> : <CartPage />)} />
+        <Route path="/checkout" element={pr(['customer'], <CheckoutPage />)} />
+        <Route path="/checkout/result" element={pr(['customer'], <CheckoutResultPage />)} />
+        
+        <Route path="/entrepreneur/dashboard" element={pr(['entrepreneur'], <EntrepreneurDashboardPage />)} />
+        <Route path="/entrepreneur/profile" element={pr(['entrepreneur'], <EntrepreneurProfilePage />)} />
 
-      <Route path="/entrepreneur/club/:clubId/my-club" element={pr(['entrepreneur'], <MyClubPage />)} />
-      <Route path="/entrepreneur/club/:clubId/gestionar-imagenes" element={pr(['entrepreneur'], <MyClubRedirect tab="media" />)} />
+        <Route path="/entrepreneur/club/:clubId/my-club" element={pr(['entrepreneur'], <MyClubPage />)} />
+        <Route path="/entrepreneur/club/:clubId/gestionar-imagenes" element={pr(['entrepreneur'], <MyClubRedirect tab="media" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/plans" element={pr(['entrepreneur'], <PlansAndBoxesPage />)} />
-      <Route path="/entrepreneur/club/:clubId/edit-subscriptions" element={pr(['entrepreneur'], <PlansRedirect tab="plans" />)} />
-      <Route path="/entrepreneur/club/:clubId/subscription-boxes" element={pr(['entrepreneur'], <PlansRedirect tab="boxes" />)} />
-      <Route path="/entrepreneur/club/:clubId/subscription-boxes/:subscriptionTypeId" element={pr(['entrepreneur'], <PlansRedirect tab="boxes" />)} />
+        <Route path="/entrepreneur/club/:clubId/plans" element={pr(['entrepreneur'], <PlansAndBoxesPage />)} />
+        <Route path="/entrepreneur/club/:clubId/edit-subscriptions" element={pr(['entrepreneur'], <PlansRedirect tab="plans" />)} />
+        <Route path="/entrepreneur/club/:clubId/subscription-boxes" element={pr(['entrepreneur'], <PlansRedirect tab="boxes" />)} />
+        <Route path="/entrepreneur/club/:clubId/subscription-boxes/:subscriptionTypeId" element={pr(['entrepreneur'], <PlansRedirect tab="boxes" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/customers" element={pr(['entrepreneur'], <CustomersPage />)} />
-      <Route path="/entrepreneur/club/:clubId/active-subscriptions" element={pr(['entrepreneur'], <CustomersRedirect tab="subscriptions" />)} />
-      <Route path="/entrepreneur/club/:clubId/manage-customers" element={pr(['entrepreneur'], <CustomersRedirect tab="directory" />)} />
-      <Route path="/entrepreneur/club/:clubId/customer-history" element={pr(['entrepreneur'], <CustomersRedirect tab="directory" />)} />
-      <Route path="/entrepreneur/club/:clubId/customer-history/:customerId" element={pr(['entrepreneur'], <CustomersRedirect tab="directory" />)} />
-      <Route path="/entrepreneur/club/:clubId/subscription/:subscriptionId" element={pr(['entrepreneur'], <SubscriptionDetailForEntrepreneurPage />)} />
+        <Route path="/entrepreneur/club/:clubId/customers" element={pr(['entrepreneur'], <CustomersPage />)} />
+        <Route path="/entrepreneur/club/:clubId/active-subscriptions" element={pr(['entrepreneur'], <CustomersRedirect tab="subscriptions" />)} />
+        <Route path="/entrepreneur/club/:clubId/manage-customers" element={pr(['entrepreneur'], <CustomersRedirect tab="directory" />)} />
+        <Route path="/entrepreneur/club/:clubId/customer-history" element={pr(['entrepreneur'], <CustomersRedirect tab="directory" />)} />
+        <Route path="/entrepreneur/club/:clubId/customer-history/:customerId" element={pr(['entrepreneur'], <CustomersRedirect tab="directory" />)} />
+        <Route path="/entrepreneur/club/:clubId/subscription/:subscriptionId" element={pr(['entrepreneur'], <SubscriptionDetailForEntrepreneurPage />)} />
 
-      <Route path="/entrepreneur/club/:clubId/shipments" element={pr(['entrepreneur'], <ShipmentsPage />)} />
-      <Route path="/entrepreneur/club/:clubId/assign-deliveries" element={pr(['entrepreneur'], <ShipmentsRedirect search="?tab=assign" />)} />
-      <Route path="/entrepreneur/club/:clubId/view-deliveries" element={pr(['entrepreneur'], <ShipmentsRedirect search="?tab=list&view=recent" />)} />
-      <Route path="/entrepreneur/club/:clubId/delivery-history" element={pr(['entrepreneur'], <ShipmentsRedirect search="?tab=list&view=history" />)} />
-      <Route path="/entrepreneur/club/:clubId/manage-riders" element={pr(['entrepreneur'], <ShipmentsRedirect search="?riders=1" />)} />
+        <Route path="/entrepreneur/club/:clubId/shipments" element={pr(['entrepreneur'], <ShipmentsPage />)} />
+        <Route path="/entrepreneur/club/:clubId/assign-deliveries" element={pr(['entrepreneur'], <ShipmentsRedirect search="?tab=assign" />)} />
+        <Route path="/entrepreneur/club/:clubId/view-deliveries" element={pr(['entrepreneur'], <ShipmentsRedirect search="?tab=list&view=recent" />)} />
+        <Route path="/entrepreneur/club/:clubId/delivery-history" element={pr(['entrepreneur'], <ShipmentsRedirect search="?tab=list&view=history" />)} />
+        <Route path="/entrepreneur/club/:clubId/manage-riders" element={pr(['entrepreneur'], <ShipmentsRedirect search="?riders=1" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/inventory" element={pr(['entrepreneur'], <InventoryPage />)} />
-      <Route path="/entrepreneur/club/:clubId/inventory/stock" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=stock" />)} />
-      <Route path="/entrepreneur/club/:clubId/inventory/proveedores" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=suppliers" />)} />
-      <Route path="/entrepreneur/club/:clubId/inventory/pedidos" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=orders" />)} />
-      <Route path="/entrepreneur/club/:clubId/inventory/categorias" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=categories" />)} />
+        <Route path="/entrepreneur/club/:clubId/inventory" element={pr(['entrepreneur'], <InventoryPage />)} />
+        <Route path="/entrepreneur/club/:clubId/inventory/stock" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=stock" />)} />
+        <Route path="/entrepreneur/club/:clubId/inventory/proveedores" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=suppliers" />)} />
+        <Route path="/entrepreneur/club/:clubId/inventory/pedidos" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=orders" />)} />
+        <Route path="/entrepreneur/club/:clubId/inventory/categorias" element={pr(['entrepreneur'], <ClubRedirect to="inventory" search="?tab=categories" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/finance" element={pr(['entrepreneur'], <FinancePage />)} />
-      <Route path="/entrepreneur/club/:clubId/finance/movimientos" element={pr(['entrepreneur'], <ClubRedirect to="finance" search="?tab=movements" />)} />
-      <Route path="/entrepreneur/club/:clubId/finance/rentabilidad" element={pr(['entrepreneur'], <ClubRedirect to="finance" search="?tab=profitability" />)} />
+        <Route path="/entrepreneur/club/:clubId/finance" element={pr(['entrepreneur'], <FinancePage />)} />
+        <Route path="/entrepreneur/club/:clubId/finance/movimientos" element={pr(['entrepreneur'], <ClubRedirect to="finance" search="?tab=movements" />)} />
+        <Route path="/entrepreneur/club/:clubId/finance/rentabilidad" element={pr(['entrepreneur'], <ClubRedirect to="finance" search="?tab=profitability" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/analytics" element={pr(['entrepreneur'], <AnalyticsPage />)} />
-      <Route path="/entrepreneur/club/:clubId/stats" element={pr(['entrepreneur'], <ClubRedirect to="analytics" search="?group=stats" />)} />
-      <Route path="/entrepreneur/club/:clubId/sales-reports" element={pr(['entrepreneur'], <ClubRedirect to="analytics" search="?group=sales" />)} />
-      <Route path="/entrepreneur/club/:clubId/feedback-trends" element={pr(['entrepreneur'], <ClubRedirect to="analytics" search="?group=feedback" />)} />
+        <Route path="/entrepreneur/club/:clubId/analytics" element={pr(['entrepreneur'], <AnalyticsPage />)} />
+        <Route path="/entrepreneur/club/:clubId/stats" element={pr(['entrepreneur'], <ClubRedirect to="analytics" search="?group=stats" />)} />
+        <Route path="/entrepreneur/club/:clubId/sales-reports" element={pr(['entrepreneur'], <ClubRedirect to="analytics" search="?group=sales" />)} />
+        <Route path="/entrepreneur/club/:clubId/feedback-trends" element={pr(['entrepreneur'], <ClubRedirect to="analytics" search="?group=feedback" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/marketing" element={pr(['entrepreneur'], <MarketingPage />)} />
-      <Route path="/entrepreneur/club/:clubId/administrar-promociones" element={pr(['entrepreneur'], <ClubRedirect to="marketing" search="?group=promotions" />)} />
-      <Route path="/entrepreneur/club/:clubId/enviar-newsletters" element={pr(['entrepreneur'], <ClubRedirect to="marketing" search="?group=newsletters" />)} />
+        <Route path="/entrepreneur/club/:clubId/marketing" element={pr(['entrepreneur'], <MarketingPage />)} />
+        <Route path="/entrepreneur/club/:clubId/administrar-promociones" element={pr(['entrepreneur'], <ClubRedirect to="marketing" search="?group=promotions" />)} />
+        <Route path="/entrepreneur/club/:clubId/enviar-newsletters" element={pr(['entrepreneur'], <ClubRedirect to="marketing" search="?group=newsletters" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/community" element={pr(['entrepreneur'], <CommunityPage />)} />
-      <Route path="/entrepreneur/club/:clubId/moderate-reviews" element={pr(['entrepreneur'], <ClubRedirect to="community" search="?group=reviews" />)} />
-      <Route path="/entrepreneur/club/:clubId/customer-support" element={pr(['entrepreneur'], <ClubRedirect to="community" search="?group=support" />)} />
+        <Route path="/entrepreneur/club/:clubId/community" element={pr(['entrepreneur'], <CommunityPage />)} />
+        <Route path="/entrepreneur/club/:clubId/moderate-reviews" element={pr(['entrepreneur'], <ClubRedirect to="community" search="?group=reviews" />)} />
+        <Route path="/entrepreneur/club/:clubId/customer-support" element={pr(['entrepreneur'], <ClubRedirect to="community" search="?group=support" />)} />
 
-      <Route path="/entrepreneur/club/:clubId/settings" element={pr(['entrepreneur'], <SettingsPage />)} />
-      <Route path="/entrepreneur/club/:clubId/general-settings" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=general" />)} />
-      <Route path="/entrepreneur/club/:clubId/edit-legal-info" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=legal" />)} />
-      <Route path="/entrepreneur/club/:clubId/edit-legal-info/:section" element={pr(['entrepreneur'], <LegalSectionRedirect />)} />
-      <Route path="/entrepreneur/club/:clubId/legal-compliance" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=compliance" />)} />
-      <Route path="/entrepreneur/club/:clubId/manage-users-roles" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=team" />)} />
+        <Route path="/entrepreneur/club/:clubId/settings" element={pr(['entrepreneur'], <SettingsPage />)} />
+        <Route path="/entrepreneur/club/:clubId/general-settings" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=general" />)} />
+        <Route path="/entrepreneur/club/:clubId/edit-legal-info" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=legal" />)} />
+        <Route path="/entrepreneur/club/:clubId/edit-legal-info/:section" element={pr(['entrepreneur'], <LegalSectionRedirect />)} />
+        <Route path="/entrepreneur/club/:clubId/legal-compliance" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=compliance" />)} />
+        <Route path="/entrepreneur/club/:clubId/manage-users-roles" element={pr(['entrepreneur'], <ClubRedirect to="settings" search="?tab=team" />)} />
 
-      <Route path="/admin/content" element={pr(['admin'], <AdminSiteContentPage />)} />
-      <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-      <Route path="/admin/dashboard" element={pr(['admin'], <AdminDashboardPage />)} />
-      <Route path="/admin/inbox" element={pr(['admin'], <AdminInboxPage />)} />
-      <Route path="/admin/clubs" element={pr(['admin'], <AdminClubsPage />)} />
-      <Route path="/admin/licenses" element={pr(['admin'], <AdminLicensesPage />)} />
-      <Route path="/admin/users" element={pr(['admin'], <AdminUsersPage />)} />
-      <Route path="/admin/payments" element={pr(['admin'], <AdminPaymentsPage />)} />
-      <Route path="/admin/reviews" element={pr(['admin'], <AdminReviewsPage />)} />
-      <Route path="/admin/rules" element={pr(['admin'], <AdminRulesPage />)} />
-      <Route path="/admin/admins" element={pr(['admin'], <AdminAdminsPage />)} />
+        <Route path="/admin/content" element={pr(['admin'], <AdminSiteContentPage />)} />
+        <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/admin/dashboard" element={pr(['admin'], <AdminDashboardPage />)} />
+        <Route path="/admin/inbox" element={pr(['admin'], <AdminInboxPage />)} />
+        <Route path="/admin/clubs" element={pr(['admin'], <AdminClubsPage />)} />
+        <Route path="/admin/licenses" element={pr(['admin'], <AdminLicensesPage />)} />
+        <Route path="/admin/users" element={pr(['admin'], <AdminUsersPage />)} />
+        <Route path="/admin/payments" element={pr(['admin'], <AdminPaymentsPage />)} />
+        <Route path="/admin/reviews" element={pr(['admin'], <AdminReviewsPage />)} />
+        <Route path="/admin/rules" element={pr(['admin'], <AdminRulesPage />)} />
+        <Route path="/admin/admins" element={pr(['admin'], <AdminAdminsPage />)} />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 
   const skipLink = (
