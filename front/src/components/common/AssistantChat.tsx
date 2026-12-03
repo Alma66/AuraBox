@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import api, { getResponseData } from '../../api/config';
+import { useAuth } from '../../App';
 
 interface ClubCard {
   id: number;
@@ -39,8 +40,89 @@ const priceFormatter = new Intl.NumberFormat('es-AR', {
   maximumFractionDigits: 0,
 });
 
-const GREETING =
-  '¡Hola! 👋 Soy el asistente virtual de AuraBox. Puedo ayudarte con suscripciones, pagos, envíos y tu cuenta, y también a encontrar un club. ¿Qué necesitás?';
+const GREETING_ENTREPRENEUR =
+  '¡Hola! 👋 Soy tu asistente de AuraBox. Te explico para qué sirve cada parte del panel, dónde está cada cosa y por dónde empezar. No hay preguntas tontas: ¿qué querés saber?';
+
+const getEntrepreneurSuggestions = (path: string): string[] => {
+  if (path.includes('/inventory')) {
+    return [
+      '¿Para qué sirve el inventario?',
+      '¿Cómo organizo a mis proveedores?',
+      '¿Por dónde empiezo a cargar insumos?',
+      '¿Qué es una categoría de insumos?',
+    ];
+  }
+  if (path.includes('/finance')) {
+    return [
+      '¿Qué es la rentabilidad por suscripción?',
+      '¿Cómo registro un gasto?',
+      '¿Qué es la comisión de AuraBox?',
+      '¿Cómo sé cuánto gano realmente?',
+    ];
+  }
+  if (path.includes('/analytics')) {
+    return [
+      '¿Qué son las estadísticas y para qué sirven?',
+      '¿Qué diferencia hay entre Estadísticas, Ventas y Feedback?',
+      '¿Qué son las proyecciones?',
+      '¿Cómo leo el rating de mi club?',
+    ];
+  }
+  if (path.includes('/marketing')) {
+    return [
+      '¿Cómo creo una promoción?',
+      '¿Cómo envío un newsletter?',
+      '¿A quién le llegan mis newsletters?',
+      '¿Cuándo conviene hacer una promoción?',
+    ];
+  }
+  if (path.includes('/shipments')) {
+    return [
+      '¿Cómo asigno los envíos del mes?',
+      '¿Qué es un rider?',
+      '¿Cómo agrego una empresa de envío?',
+      '¿Cómo exporto mis envíos?',
+    ];
+  }
+  if (path.includes('/plans')) {
+    return [
+      '¿Cómo creo mi primer plan?',
+      '¿Qué pasa si desactivo un plan?',
+      '¿Cómo funcionan los descuentos por transferencia?',
+      '¿Qué frecuencia me conviene elegir?',
+    ];
+  }
+  if (path.includes('/customers')) {
+    return [
+      '¿Qué significa cada estado de suscripción?',
+      '¿Cómo gestiono una suscripción?',
+      '¿Qué es un pago pendiente?',
+      '¿Dónde veo a mis clientes?',
+    ];
+  }
+  if (path.includes('/community')) {
+    return [
+      '¿Qué es la atención post-venta?',
+      '¿Cómo oculto una reseña?',
+      '¿Qué son las palabras filtro?',
+      '¿Cómo configuro respuestas automáticas?',
+    ];
+  }
+  if (path.includes('/settings')) {
+    return [
+      '¿Cómo configuro los medios de cobro?',
+      '¿Qué es Cumplimiento?',
+      '¿Cómo se aprueba mi club?',
+      '¿Qué documentación tengo que subir?',
+    ];
+  }
+  return [
+    '¿Por dónde empiezo con mi club?',
+    '¿Qué hace cada sección del panel?',
+    '¿Cómo se aprueba mi club?',
+    '¿Qué tengo que hacer primero?',
+  ];
+};
 
 const getSuggestions = (path: string): string[] => {
   if (path.startsWith('/checkout')) {
@@ -75,14 +157,7 @@ const getSuggestions = (path: string): string[] => {
       '¿Cómo desactivo mi cuenta?',
     ];
   }
-  if (path.startsWith('/entrepreneur')) {
-    return [
-      '¿Qué puedo gestionar desde mi panel?',
-      '¿Cómo se aprueba mi club?',
-      '¿Cómo funcionan los envíos del club?',
-      '¿Qué medios de pago puede aceptar mi club?',
-    ];
-  }
+  if (path.startsWith('/entrepreneur')) return getEntrepreneurSuggestions(path);
   return [
     'Ayudame a encontrar un club',
     '¿Cómo me suscribo a una caja?',
@@ -185,6 +260,9 @@ const ClubResultCard: React.FC<{ club: ClubCard; onNavigate: () => void }> = ({ 
 
 const AssistantChat: React.FC<AssistantChatProps> = ({ open, onClose }) => {
   const location = useLocation();
+  const { user, userRole } = useAuth();
+  const isEntrepreneur = userRole === 'entrepreneur';
+  const clubIdNumber = Number(user?.managedClubId);
   const [messages, setMessages] = useState<ChatMessage[]>(loadMessages);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -228,6 +306,9 @@ const AssistantChat: React.FC<AssistantChatProps> = ({ open, onClose }) => {
       const response = await api.post('/assistant/chat', {
         messages: nextMessages.slice(-8).map((message) => ({ role: message.role, content: message.content })),
         detail,
+        ...(isEntrepreneur
+          ? { audience: 'entrepreneur', ...(Number.isInteger(clubIdNumber) && clubIdNumber > 0 ? { clubId: clubIdNumber } : {}) }
+          : {}),
       });
       const data = getResponseData(response) as { reply: string; blocked?: boolean; clubs?: ClubCard[] };
       setMessages((prev) => [
@@ -298,7 +379,7 @@ const AssistantChat: React.FC<AssistantChatProps> = ({ open, onClose }) => {
 
       <div role="log" aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-aurora-cream px-4 py-4">
         <div className="max-w-[85%] whitespace-pre-line rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm text-aurora-navy shadow-sm">
-          {GREETING}
+                    {isEntrepreneur ? GREETING_ENTREPRENEUR : GREETING}
         </div>
 
         {messages.length === 0 && (

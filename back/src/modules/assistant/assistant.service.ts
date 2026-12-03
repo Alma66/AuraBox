@@ -2,18 +2,26 @@ import { BadRequestException, Injectable, Logger, ServiceUnavailableException } 
 import { Frequency } from '@prisma/client';
 import { ChatMessageDto } from './dto/chat.dto';
 import { containsProfanity, moderateText } from './assistant.moderation';
-import { STYLE_BRIEF, STYLE_DETAILED, SYSTEM_PROMPT, buildExtractionPrompt } from './assistant.prompt';
+import {
+  STYLE_BRIEF,
+  STYLE_BRIEF_ENTREPRENEUR,
+  STYLE_DETAILED,
+  STYLE_DETAILED_ENTREPRENEUR,
+  SYSTEM_PROMPT,
+  buildEntrepreneurPrompt,
+  buildExtractionPrompt,
+} from './assistant.prompt';
 import { ClubCard, ClubSearchFilters, ClubSearchService } from './club-search.service';
 
 const DEFAULT_BASE_URL = 'https://api.deepseek.com';
 const DEFAULT_MODEL = 'deepseek-flash';
 const MAX_HISTORY = 6;
-const MAX_REPLY_CHARS = 1500;
+const MAX_REPLY_CHARS_ENTREPRENEUR = 2400;
 const REQUEST_TIMEOUT_MS = 20000;
 const FALLBACK_REPLY = 'No pude armar una respuesta útil. ¿Podés reformular tu consulta sobre AuraBox?';
 const FREQUENCIES = Object.values(Frequency) as string[];
 
-export type ChatDetail = 'brief' | 'detailed';
+export type ChatAudience = 'customer' | 'entrepreneur';
 
 export interface ChatResult {
   reply: string;
@@ -180,7 +188,12 @@ export class AssistantService {
     }
   }
 
-  async chat(history: ChatMessageDto[], detail: ChatDetail = 'brief'): Promise<ChatResult> {
+  async chat(
+    history: ChatMessageDto[],
+    detail: ChatDetail = 'brief',
+    audience: ChatAudience = 'customer',
+    clubId: number | null = null,
+  ): Promise<ChatResult> {
     const recent = history.slice(-MAX_HISTORY);
     const last = recent[recent.length - 1];
     if (!last || last.role !== 'user') {
@@ -200,21 +213,31 @@ export class AssistantService {
       throw new ServiceUnavailableException('El asistente alcanzó su límite diario. Probá de nuevo mañana.');
     }
 
-    if (looksLikeClubSearch(last.content)) {
+    const isEntrepreneur = audience === 'entrepreneur';
+
+    if (!isEntrepreneur && looksLikeClubSearch(last.content)) {
       const searchResult = await this.tryClubSearch(last.content);
       if (searchResult) return searchResult;
     }
 
-    const style = detail === 'detailed' ? STYLE_DETAILED : STYLE_BRIEF;
+    const style = isEntrepreneur
+      ? detail === 'detailed'
+        ? STYLE_DETAILED_ENTREPRENEUR
+        : STYLE_BRIEF_ENTREPRENEUR
+      : detail === 'detailed'
+        ? STYLE_DETAILED
+        : STYLE_BRIEF;
+    const systemPrompt = isEntrepreneur ? buildEntrepreneurPrompt(clubId) : SYSTEM_PROMPT;
     const raw = await this.complete(
       [
-        { role: 'system', content: `${SYSTEM_PROMPT}\n\n${style}` },
+        { role: 'system', content: `${systemPrompt}\n\n${style}` },
         ...cleanHistory.map((message) => ({ role: message.role, content: message.content })),
       ],
-      { maxTokens: detail === 'detailed' ? 700 : 400, temperature: 0.3 },
+      { maxTokens: detail === 'detailed' ? (isEntrepreneur ? 1000 : 700) : isEntrepreneur ? 550 : 400, temperature: 0.3 },
     );
 
-    const text = raw.trim().slice(0, MAX_REPLY_CHARS);
+    const text = raw.trim().slice(0, isEntrepreneur ? MAX_REPLY_CHARS_ENTREPRENEUR : MAX_REPLY_CHARS);
+    
     if (!text || containsProfanity(text)) return { reply: FALLBACK_REPLY, blocked: false };
     return { reply: text, blocked: false };
   }

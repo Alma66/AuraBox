@@ -4,7 +4,9 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
+  IsInt,
   IsOptional,
+  Min,
   IsString,
   MaxLength,
   MinLength,
@@ -33,4 +35,14 @@ export class ChatRequestDto {
   @IsOptional()
   @IsIn(['brief', 'detailed'])
   detail?: 'brief' | 'detailed';
+
+  @IsOptional()
+  @IsIn(['customer', 'entrepreneur'])
+  audience?: 'customer' | 'entrepreneur';
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  clubId?: number;
 }
