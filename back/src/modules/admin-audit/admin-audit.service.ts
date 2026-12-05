@@ -23,6 +23,7 @@ export const AUDIT_ACTIONS = [
   'catalog.create',
   'catalog.update',
   'catalog.delete',
+  'account.view',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

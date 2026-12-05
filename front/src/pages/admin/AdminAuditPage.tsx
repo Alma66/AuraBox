@@ -40,6 +40,7 @@ const ACTION_LABELS: Record<string, string> = {
   'catalog.create': 'Catálogo: alta',
   'catalog.update': 'Catálogo: edición',
   'catalog.delete': 'Catálogo: baja',
+  'account.view': 'Consulta de ficha de cliente',
 };
 
 const AdminAuditPage: React.FC = () => {

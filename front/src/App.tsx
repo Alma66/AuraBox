@@ -91,6 +91,7 @@ const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
 const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
 const AdminRulesPage = lazy(() => import('./pages/admin/AdminRulesPage'));
 const AdminAdminsPage = lazy(() => import('./pages/admin/AdminAdminsPage'));
+const AdminCustomerDetailPage = lazy(() => import('./pages/admin/AdminCustomerDetailPage'));
 const AdminCatalogsPage = lazy(() => import('./pages/admin/AdminCatalogsPage'));
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage'));
 
@@ -379,6 +380,7 @@ const AppContent: React.FC = () => {
         <Route path="/admin/clubs" element={pr(['admin'], <AdminClubsPage />)} />
         <Route path="/admin/licenses" element={pr(['admin'], <AdminLicensesPage />)} />
         <Route path="/admin/users" element={pr(['admin'], <AdminUsersPage />)} />
+        <Route path="/admin/users/customer/:id" element={pr(['admin'], <AdminCustomerDetailPage />)} />       
         <Route path="/admin/payments" element={pr(['admin'], <AdminPaymentsPage />)} />
         <Route path="/admin/reviews" element={pr(['admin'], <AdminReviewsPage />)} />
         <Route path="/admin/rules" element={pr(['admin'], <AdminRulesPage />)} />

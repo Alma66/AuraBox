@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../api/config';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
@@ -214,15 +214,25 @@ const AdminUsersPage: React.FC = () => {
                       : ' · Sin club')}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setTarget(account)}
-                className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold text-white transition-colors ${
-                  account.active ? 'bg-red-600 hover:bg-red-700' : 'bg-aurora-terracotta hover:bg-aurora-terracottaDark'
-                }`}
-              >
-                {account.active ? 'Desactivar' : 'Activar'}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {type === 'customer' && (
+                  <Link
+                    to={`/admin/users/customer/${account.id}`}
+                    className="inline-flex min-h-[44px] items-center rounded-lg border border-aurora-navy/15 bg-white px-4 text-sm font-semibold text-aurora-navy transition-colors hover:bg-aurora-cream"
+                  >
+                    Ver ficha
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setTarget(account)}
+                  className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold text-white transition-colors ${
+                    account.active ? 'bg-red-600 hover:bg-red-700' : 'bg-aurora-terracotta hover:bg-aurora-terracottaDark'
+                  }`}
+                >
+                  {account.active ? 'Desactivar' : 'Activar'}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

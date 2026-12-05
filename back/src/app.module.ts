@@ -63,6 +63,7 @@ import { validationExceptionFactory } from './common/pipes/validation-exception.
 import { SurveysModule } from './modules/surveys/surveys.module';
 import { AdminAuditModule } from './modules/admin-audit/admin-audit.module';
 import { AdminCatalogsModule } from './modules/admin-catalogs/admin-catalogs.module';
+import { AdminCustomersModule } from './modules/admin-customers/admin-customers.module';
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {
@@ -134,6 +135,7 @@ if (!jwtSecret) {
     SurveysModule,
     AdminAuditModule,
     AdminCatalogsModule,
+    AdminCustomersModule,
   ],
   controllers: [AppController],
 
