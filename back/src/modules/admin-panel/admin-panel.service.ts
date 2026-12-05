@@ -116,46 +116,6 @@ export class AdminPanelService {
     };
   }
 
-    const countOf = (status: ClubStatus) =>
-      clubsByStatus.find((row) => row.clubStatus === status)?._count._all ?? 0;
-
-    const monthly: { month: string; total: number; commission: number }[] = [];
-    for (let i = 5; i >= 0; i--) {
-      monthly.push({ month: monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)), total: 0, commission: 0 });
-    }
-    payments.forEach((payment) => {
-      const row = monthly.find((item) => item.month === monthKey(payment.paymentDate));
-      if (row) {
-        row.total += Number(payment.totalAmountPaid);
-        row.commission += Number(payment.commissionAmount);
-      }
-    });
-
-    return {
-      clubs: {
-        total: clubsByStatus.reduce((sum, row) => sum + row._count._all, 0),
-        pending: countOf('PENDIENTE_APROBACION'),
-        approved: countOf('APROBADO'),
-        suspended: countOf('SUSPENDIDO'),
-        inactive: countOf('INACTIVO'),
-      },
-      customers,
-      entrepreneurs,
-      activeSubscriptions,
-      reviews,
-      revenue: {
-        total: Number(totals._sum.totalAmountPaid ?? 0),
-        commission: Number(totals._sum.commissionAmount ?? 0),
-      },
-      monthly,
-      pendingClubs: pendingClubs.map((club) => ({
-        id: club.id,
-        name: club.name,
-        creationDate: club.creationDate.toISOString(),
-      })),
-    };
-  }
-
   async findClubs(status?: string) {
     const validStatus = Object.values(ClubStatus).includes(status as ClubStatus) ? (status as ClubStatus) : undefined;
     const clubs = await this.prisma.club.findMany({
@@ -244,11 +204,6 @@ export class AdminPanelService {
     }));
   }
 
-  async findAccounts(type: string, search?: string) {
-    if (type !== 'customer' && type !== 'entrepreneur') {
-      throw new BadRequestException('Tipo de cuenta inválido');
-    }
-
   async findAccounts(type: string, search?: string, status?: string) {
     if (type !== 'customer' && type !== 'entrepreneur') {
       throw new BadRequestException('Tipo de cuenta inválido');
@@ -320,7 +275,7 @@ export class AdminPanelService {
     return { id, active };
   }
 
-    async findPayments(clubIdRaw?: string, month?: string) {
+  async findPayments(clubIdRaw?: string, month?: string, full = false) {
     const where: Prisma.PaymentWhereInput = {};
 
     if (clubIdRaw) {
@@ -343,7 +298,7 @@ export class AdminPanelService {
     const successful: Prisma.PaymentWhereInput = { ...where, paymentStatus: 'Exitoso' };
 
     const [rows, totalRows, totals, perClub] = await Promise.all([
-      this.prisma.payment.findMany({ where, orderBy: { paymentDate: 'desc' }, take: 200 }),
+      this.prisma.payment.findMany({ where, orderBy: { paymentDate: 'desc' }, take: full ? 5000 : 200 }),
       this.prisma.payment.count({ where }),
       this.prisma.payment.aggregate({
         where: successful,
