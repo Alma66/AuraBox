@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect, useCallback, createContext, useContext } from 'react';
+const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage'));
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -381,7 +382,8 @@ const AppContent: React.FC = () => {
         <Route path="/admin/reviews" element={pr(['admin'], <AdminReviewsPage />)} />
         <Route path="/admin/rules" element={pr(['admin'], <AdminRulesPage />)} />
         <Route path="/admin/admins" element={pr(['admin'], <AdminAdminsPage />)} />
-
+        <Route path="/admin/audit" element={pr(['admin'], <AdminAuditPage />)} />
+        
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

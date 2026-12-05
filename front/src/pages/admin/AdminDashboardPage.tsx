@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api, { getResponseData } from '../../api/config';
 import toast from 'react-hot-toast';
+import api, { getResponseData } from '../../api/config';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
+
 interface Stats {
   clubs: { total: number; pending: number; approved: number; suspended: number; inactive: number };
   customers: number;
@@ -11,6 +13,8 @@ interface Stats {
   revenue: { total: number; commission: number };
   monthly: { month: string; total: number; commission: number }[];
   pendingClubs: { id: number; name: string; creationDate: string }[];
+  attention: { pendingLicenses: number; newInbox: number; failedPayments: number };
+  satisfaction: { total: number; average: number };
 }
 
 const money = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
@@ -39,11 +43,14 @@ const Kpi: React.FC<KpiProps> = ({ label, value, hint, highlight }) => (
   </div>
 );
 
+const barHeight = (value: number, max: number) => (value > 0 ? Math.max((value / max) * 100, 2) : 0);
+
 const AdminDashboardPage: React.FC = () => {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [running, setRunning] = useState(false);
+  const [confirmRun, setConfirmRun] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,12 +69,13 @@ const AdminDashboardPage: React.FC = () => {
     load();
   }, [load]);
 
-   const runRenewals = async () => {
+  const runRenewals = async () => {
     setRunning(true);
     try {
       const res = await api.post('/admin/billing/run-renewals');
       const result = getResponseData(res);
       toast.success(`Cobros procesados: ${result.renewed} renovados y ${result.scheduled} programados.`);
+      setConfirmRun(false);
       load();
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'No se pudieron procesar los cobros.');
@@ -105,21 +113,56 @@ const AdminDashboardPage: React.FC = () => {
       </div>
     );
   }
-  
+
   const maxValue = Math.max(...stats.monthly.map((item) => item.total), 0);
 
-    return (
+  const attentionItems = [
+    { key: 'clubs', count: stats.clubs.pending, label: 'Clubes esperando aprobación', to: '/admin/clubs?status=PENDIENTE_APROBACION' },
+    { key: 'licenses', count: stats.attention.pendingLicenses, label: 'Matrículas por verificar', to: '/admin/licenses' },
+    { key: 'inbox', count: stats.attention.newInbox, label: 'Mensajes nuevos en la bandeja', to: '/admin/inbox' },
+    { key: 'payments', count: stats.attention.failedPayments, label: 'Pagos rechazados en 30 días', to: '/admin/payments' },
+  ].filter((item) => item.count > 0);
+
+  return (
     <div className="space-y-6 px-4 py-6 lg:px-8">
       <div className="flex justify-end">
         <button
           type="button"
-          onClick={runRenewals}
+          onClick={() => setConfirmRun(true)}
           disabled={running}
           className="min-h-[44px] rounded-lg border border-aurora-navy/15 bg-white px-4 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream disabled:opacity-50"
         >
           {running ? 'Procesando...' : 'Ejecutar cobros ahora'}
         </button>
       </div>
+
+      <section
+        aria-label="Pendientes de atención"
+        className={`rounded-2xl border p-5 shadow-aurora-sm ${
+          attentionItems.length > 0 ? 'border-aurora-gold/50 bg-aurora-gold/10' : 'border-aurora-navy/10 bg-white'
+        }`}
+      >
+        <h2 className="font-display text-lg font-medium text-aurora-navy">Pendientes de atención</h2>
+        {attentionItems.length === 0 ? (
+          <p className="mt-2 text-sm text-aurora-navy/60">Todo al día. No hay nada esperando tu revisión.</p>
+        ) : (
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {attentionItems.map((item) => (
+              <li key={item.key}>
+                <Link
+                  to={item.to}
+                  className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-aurora-navy shadow-aurora-sm hover:bg-aurora-cream"
+                >
+                  <span>{item.label}</span>
+                  <span className="rounded-full bg-aurora-terracotta px-2.5 py-0.5 text-xs font-bold text-white">
+                    {item.count}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi
@@ -135,6 +178,11 @@ const AdminDashboardPage: React.FC = () => {
         <Kpi label="Reseñas" value={stats.reviews} />
         <Kpi label="Ingresos procesados" value={money.format(stats.revenue.total)} />
         <Kpi label="Comisión de AuraBox" value={money.format(stats.revenue.commission)} />
+        <Kpi
+          label="Satisfacción post-entrega"
+          value={stats.satisfaction.total > 0 ? `${stats.satisfaction.average} / 5` : 'Sin datos'}
+          hint={stats.satisfaction.total > 0 ? `${stats.satisfaction.total} encuestas` : 'Todavía no hay encuestas'}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -151,25 +199,50 @@ const AdminDashboardPage: React.FC = () => {
             </span>
           </div>
           {maxValue > 0 ? (
-            <div className="mt-6 flex gap-2">
-              {stats.monthly.map((item) => (
-                <div key={item.month} className="flex flex-1 flex-col items-center gap-2">
-                  <div className="flex h-40 w-full items-end justify-center gap-1">
-                    <div
-                      className="w-1/3 rounded-t bg-aurora-navy"
-                      style={{ height: `${(item.total / maxValue) * 100}%` }}
-                      title={money.format(item.total)}
-                    />
-                    <div
-                      className="w-1/3 rounded-t bg-aurora-terracotta"
-                      style={{ height: `${(item.commission / maxValue) * 100}%` }}
-                      title={money.format(item.commission)}
-                    />
+            <>
+              <div
+                role="img"
+                aria-label="Gráfico de barras con los ingresos y la comisión de los últimos 6 meses. Los valores están en la tabla de abajo."
+                className="mt-6 flex gap-2"
+              >
+                {stats.monthly.map((item) => (
+                  <div key={item.month} className="flex flex-1 flex-col items-center gap-2">
+                    <div className="flex h-40 w-full items-end justify-center gap-1">
+                      <div
+                        className="w-1/3 rounded-t bg-aurora-navy"
+                        style={{ height: `${barHeight(item.total, maxValue)}%` }}
+                        title={money.format(item.total)}
+                      />
+                      <div
+                        className="w-1/3 rounded-t bg-aurora-terracotta"
+                        style={{ height: `${barHeight(item.commission, maxValue)}%` }}
+                        title={money.format(item.commission)}
+                      />
+                    </div>
+                    <span className="text-xs capitalize text-aurora-navy/60">{monthLabel(item.month)}</span>
                   </div>
-                  <span className="text-xs capitalize text-aurora-navy/60">{monthLabel(item.month)}</span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+              <table className="sr-only">
+                <caption>Ingresos y comisión por mes</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Mes</th>
+                    <th scope="col">Ingresos</th>
+                    <th scope="col">Comisión</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.monthly.map((item) => (
+                    <tr key={item.month}>
+                      <th scope="row">{monthLabel(item.month)}</th>
+                      <td>{money.format(item.total)}</td>
+                      <td>{money.format(item.commission)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           ) : (
             <p className="py-12 text-center text-sm text-aurora-navy/55">Todavía no hay pagos registrados.</p>
           )}
@@ -201,6 +274,17 @@ const AdminDashboardPage: React.FC = () => {
           )}
         </section>
       </div>
+
+      {confirmRun && (
+        <ConfirmDialog
+          title="Ejecutar los cobros ahora"
+          description="Se van a procesar todas las renovaciones vencidas y programar las próximas. Esta acción mueve dinero y queda registrada en la auditoría."
+          confirmLabel="Ejecutar cobros"
+          saving={running}
+          onConfirm={runRenewals}
+          onCancel={() => setConfirmRun(false)}
+        />
+      )}
     </div>
   );
 };

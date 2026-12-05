@@ -13,6 +13,7 @@ import { VerifyLicenseDto } from './dto/verify-license.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { AdminAuditService } from '../admin-audit/admin-audit.service';
 
 const licenseFileOptions = {
   storage: memoryStorage(),
@@ -30,7 +31,10 @@ const licenseFileOptions = {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('entrepreneur', 'admin')
 export class EntrepreneurLicensesController {
-  constructor(private readonly service: EntrepreneurLicensesService) {}
+  constructor(
+    private readonly service: EntrepreneurLicensesService,
+    private readonly audit: AdminAuditService,
+  ) {}
 
   @Post()
   @UseInterceptors(FileInterceptor('document', licenseFileOptions))
@@ -105,8 +109,18 @@ export class EntrepreneurLicensesController {
   @Roles('admin')
   @Patch(':id/verify')
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  async verify(@Param('id', ParseIntPipe) id: number, @Body() dto: VerifyLicenseDto) {
-    return this.service.verify(id, dto);
+  async verify(@Param('id', ParseIntPipe) id: number, @Body() dto: VerifyLicenseDto, @Request() req) {
+    const result = await this.service.verify(id, dto);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'license.verify',
+      entityType: 'Matrícula',
+      entityId: id,
+      detail: `Matrícula #${id} ${dto.verificationStatus === 'APROBADO' ? 'aprobada' : 'rechazada'}${
+        dto.verificationNotes?.trim() ? `. Notas: ${dto.verificationNotes.trim()}` : ''
+      }`,
+    });
+    return result;
   }
 
   @Roles('admin')

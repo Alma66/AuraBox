@@ -954,3 +954,18 @@ model Delivery_Survey {
   @@index([idUser])
   @@map("Delivery_Survey")
 }
+
+model Admin_Audit_Log {
+  id         Int      @id @default(autoincrement()) @map("ID")
+  idAdmin    Int      @map("ID_Admin")
+  action     String   @map("Action")
+  entityType String   @map("Entity_Type")
+  entityId   Int?     @map("Entity_ID")
+  detail     String?  @map("Detail")
+  createdAt  DateTime @default(now()) @map("Created_At")
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([idAdmin])
+  @@map("Admin_Audit_Log")
+}

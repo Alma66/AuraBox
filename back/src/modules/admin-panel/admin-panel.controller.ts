@@ -5,6 +5,7 @@ import {
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { AdminAuditService } from '../admin-audit/admin-audit.service';
 import { AdminPanelService } from './admin-panel.service';
 import { ChangeClubStatusDto } from './dto/change-club-status.dto';
 import { SetActiveDto } from './dto/set-active.dto';
@@ -14,7 +15,10 @@ import { SetReviewVisibilityDto } from './dto/set-review-visibility.dto';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')
 export class AdminPanelController {
-  constructor(private readonly service: AdminPanelService) {}
+  constructor(
+    private readonly service: AdminPanelService,
+    private readonly audit: AdminAuditService,
+  ) {}
 
   @Get('stats')
   async getStats() {
@@ -38,7 +42,15 @@ export class AdminPanelController {
     @Body() dto: ChangeClubStatusDto,
     @Request() req: any,
   ) {
-    return this.service.changeClubStatus(id, req.user.id, dto);
+    const result = await this.service.changeClubStatus(id, req.user.id, dto);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'club.status',
+      entityType: 'Club',
+      entityId: id,
+      detail: `Estado del club #${id} cambiado a ${dto.status}${dto.reason?.trim() ? `. Motivo: ${dto.reason.trim()}` : ''}`,
+    });
+    return result;
   }
 
   @Get('accounts')
@@ -52,8 +64,17 @@ export class AdminPanelController {
     @Param('type') type: string,
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: SetActiveDto,
+    @Request() req: any,
   ) {
-    return this.service.setAccountActive(type, id, dto.active);
+    const result = await this.service.setAccountActive(type, id, dto.active);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'account.active',
+      entityType: type === 'customer' ? 'Cliente' : 'Emprendedor',
+      entityId: id,
+      detail: `Cuenta de ${type === 'customer' ? 'cliente' : 'emprendedor'} #${id} ${dto.active ? 'activada' : 'desactivada'}`,
+    });
+    return result;
   }
 
   @Get('payments')
@@ -68,7 +89,21 @@ export class AdminPanelController {
 
   @Patch('reviews/:id/visibility')
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  async setReviewVisibility(@Param('id', ParseIntPipe) id: number, @Body() dto: SetReviewVisibilityDto) {
-    return this.service.setReviewVisibility(id, dto);
+  async setReviewVisibility(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SetReviewVisibilityDto,
+    @Request() req: any,
+  ) {
+    const result = await this.service.setReviewVisibility(id, dto);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'review.visibility',
+      entityType: 'Reseña',
+      entityId: id,
+      detail: dto.isHidden
+        ? `Reseña #${id} ocultada. Motivo: ${dto.reason?.trim() ?? ''}`
+        : `Reseña #${id} vuelta a mostrar`,
+    });
+    return result;
   }
 }

@@ -26,29 +26,95 @@ export class AdminPanelService {
   async getStats() {
     const now = new Date();
     const since = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    const failedSince = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-    const [clubsByStatus, customers, entrepreneurs, activeSubscriptions, reviews, totals, payments, pendingClubs] =
-      await Promise.all([
-        this.prisma.club.groupBy({ by: ['clubStatus'], _count: { _all: true } }),
-        this.prisma.user.count(),
-        this.prisma.entrepreneurs.count(),
-        this.prisma.user_Subscriptions.count({ where: { subscriptionStatus: 'Activa' } }),
-        this.prisma.reviews.count(),
-        this.prisma.payment.aggregate({
-          where: { paymentStatus: 'Exitoso' },
-          _sum: { totalAmountPaid: true, commissionAmount: true },
-        }),
-        this.prisma.payment.findMany({
-          where: { paymentStatus: 'Exitoso', paymentDate: { gte: since } },
-          select: { paymentDate: true, totalAmountPaid: true, commissionAmount: true },
-        }),
-        this.prisma.club.findMany({
-          where: { clubStatus: 'PENDIENTE_APROBACION' },
-          orderBy: { creationDate: 'asc' },
-          take: 5,
-          select: { id: true, name: true, creationDate: true },
-        }),
-      ]);
+    const [
+      clubsByStatus,
+      customers,
+      entrepreneurs,
+      activeSubscriptions,
+      reviews,
+      totals,
+      payments,
+      pendingClubs,
+      pendingLicenses,
+      newInbox,
+      failedPayments,
+      survey,
+    ] = await Promise.all([
+      this.prisma.club.groupBy({ by: ['clubStatus'], _count: { _all: true } }),
+      this.prisma.user.count(),
+      this.prisma.entrepreneurs.count(),
+      this.prisma.user_Subscriptions.count({ where: { subscriptionStatus: 'Activa' } }),
+      this.prisma.reviews.count(),
+      this.prisma.payment.aggregate({
+        where: { paymentStatus: 'Exitoso' },
+        _sum: { totalAmountPaid: true, commissionAmount: true },
+      }),
+      this.prisma.payment.findMany({
+        where: { paymentStatus: 'Exitoso', paymentDate: { gte: since } },
+        select: { paymentDate: true, totalAmountPaid: true, commissionAmount: true },
+      }),
+      this.prisma.club.findMany({
+        where: { clubStatus: 'PENDIENTE_APROBACION' },
+        orderBy: { creationDate: 'asc' },
+        take: 5,
+        select: { id: true, name: true, creationDate: true },
+      }),
+      this.prisma.entrepreneur_Licenses.count({ where: { verificationStatus: 'PENDIENTE' } }),
+      this.prisma.inbound_Request.count({ where: { status: 'Nuevo' } }),
+      this.prisma.payment.count({ where: { paymentStatus: 'Rechazado', paymentDate: { gte: failedSince } } }),
+      this.prisma.delivery_Survey.aggregate({ _avg: { overallRating: true }, _count: { _all: true } }),
+    ]);
+
+    const countOf = (status: ClubStatus) =>
+      clubsByStatus.find((row) => row.clubStatus === status)?._count._all ?? 0;
+
+    const monthly: { month: string; total: number; commission: number }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      monthly.push({ month: monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)), total: 0, commission: 0 });
+    }
+    payments.forEach((payment) => {
+      const row = monthly.find((item) => item.month === monthKey(payment.paymentDate));
+      if (row) {
+        row.total += Number(payment.totalAmountPaid);
+        row.commission += Number(payment.commissionAmount);
+      }
+    });
+
+    return {
+      clubs: {
+        total: clubsByStatus.reduce((sum, row) => sum + row._count._all, 0),
+        pending: countOf('PENDIENTE_APROBACION'),
+        approved: countOf('APROBADO'),
+        suspended: countOf('SUSPENDIDO'),
+        inactive: countOf('INACTIVO'),
+      },
+      customers,
+      entrepreneurs,
+      activeSubscriptions,
+      reviews,
+      revenue: {
+        total: Number(totals._sum.totalAmountPaid ?? 0),
+        commission: Number(totals._sum.commissionAmount ?? 0),
+      },
+      monthly,
+      pendingClubs: pendingClubs.map((club) => ({
+        id: club.id,
+        name: club.name,
+        creationDate: club.creationDate.toISOString(),
+      })),
+      attention: {
+        pendingLicenses,
+        newInbox,
+        failedPayments,
+      },
+      satisfaction: {
+        total: survey._count._all,
+        average: Math.round((survey._avg.overallRating ?? 0) * 10) / 10,
+      },
+    };
+  }
 
     const countOf = (status: ClubStatus) =>
       clubsByStatus.find((row) => row.clubStatus === status)?._count._all ?? 0;
