@@ -73,7 +73,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
                 }`}
               >
                 {isActive && <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r bg-aurora-gold" />}
-                <Icon name={section.icon} className="h-5 w-5 flex-shrink-0" />
+                <section.icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 flex-shrink-0" />
                 <span className="truncate">{section.label}</span>
               </Link>
             );
@@ -157,7 +157,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
                     isActive ? 'text-aurora-terracotta' : 'text-aurora-navy/60'
                   }`}
                 >
-                  <Icon name={section.icon} className="h-6 w-6" />
+                  <section.icon aria-hidden="true" strokeWidth={1.75} className="h-6 w-6" />
                   {section.label}
                 </Link>
               </li>
