@@ -1,5 +1,4 @@
 import React, { lazy, Suspense, useState, useEffect, useCallback, createContext, useContext } from 'react';
-const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage'));
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -92,6 +91,7 @@ const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
 const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
 const AdminRulesPage = lazy(() => import('./pages/admin/AdminRulesPage'));
 const AdminAdminsPage = lazy(() => import('./pages/admin/AdminAdminsPage'));
+const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage'));
 
 const PageFallback: React.FC = () => (
   <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-live="polite">
@@ -316,7 +316,7 @@ const AppContent: React.FC = () => {
         <Route path="/cart" element={pr(['customer'], isNativeApp() ? <NativeCartPage /> : <CartPage />)} />
         <Route path="/checkout" element={pr(['customer'], <CheckoutPage />)} />
         <Route path="/checkout/result" element={pr(['customer'], <CheckoutResultPage />)} />
-        
+
         <Route path="/entrepreneur/dashboard" element={pr(['entrepreneur'], <EntrepreneurDashboardPage />)} />
         <Route path="/entrepreneur/profile" element={pr(['entrepreneur'], <EntrepreneurProfilePage />)} />
 
@@ -383,7 +383,7 @@ const AppContent: React.FC = () => {
         <Route path="/admin/rules" element={pr(['admin'], <AdminRulesPage />)} />
         <Route path="/admin/admins" element={pr(['admin'], <AdminAdminsPage />)} />
         <Route path="/admin/audit" element={pr(['admin'], <AdminAuditPage />)} />
-        
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
