@@ -10,17 +10,29 @@ import { SetAdminPasswordDto } from './dto/set-admin-password.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { AdminAuditService } from '../admin-audit/admin-audit.service';
 
 @Controller('admins')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
 export class AdminsController {
-  constructor(private readonly svc: AdminsService) {}
+  constructor(
+    private readonly svc: AdminsService,
+    private readonly audit: AdminAuditService,
+  ) {}
 
   @Post()
-  async create(@Body() dto: CreateAdminDto) {
-    return this.svc.create(dto);
+  async create(@Body() dto: CreateAdminDto, @Request() req) {
+    const created = await this.svc.create(dto);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'admin.create',
+      entityType: 'Administrador',
+      entityId: (created as any)?.id ?? null,
+      detail: `Alta del administrador ${dto.email}`,
+    });
+    return created;
   }
 
   @Get()
@@ -39,8 +51,16 @@ export class AdminsController {
   }
 
   @Put(':id')
-  async update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateAdminDto) {
-    return this.svc.update(id, dto);
+  async update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateAdminDto, @Request() req) {
+    const updated = await this.svc.update(id, dto);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'admin.update',
+      entityType: 'Administrador',
+      entityId: id,
+      detail: `Datos del administrador #${id} actualizados`,
+    });
+    return updated;
   }
 
   @Patch(':id/active')
@@ -49,11 +69,31 @@ export class AdminsController {
     @Body() dto: SetAdminActiveDto,
     @Request() req,
   ) {
-    return this.svc.setActive(id, dto.active, req.user.id);
+    const result = await this.svc.setActive(id, dto.active, req.user.id);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'admin.active',
+      entityType: 'Administrador',
+      entityId: id,
+      detail: `Administrador #${id} ${dto.active ? 'activado' : 'desactivado'}`,
+    });
+    return result;
   }
 
   @Patch(':id/password')
-  async setPassword(@Param('id', ParseIntPipe) id: number, @Body() dto: SetAdminPasswordDto) {
-    return this.svc.setPassword(id, dto.password);
+  async setPassword(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SetAdminPasswordDto,
+    @Request() req,
+  ) {
+    const result = await this.svc.setPassword(id, dto.password);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'admin.password',
+      entityType: 'Administrador',
+      entityId: id,
+      detail: `Contraseña del administrador #${id} restablecida`,
+    });
+    return result;
   }
 }

@@ -28,6 +28,15 @@ const ACTION_LABELS: Record<string, string> = {
   'admin.password': 'Contraseña de administrador',
   'license.verify': 'Verificación de matrícula',
   'payments.export': 'Exportación de pagos',
+  'admin.update': 'Edición de administrador',
+  'rule.create': 'Regla creada',
+  'rule.update': 'Regla editada',
+  'rule.publish': 'Regla publicada o despublicada',
+  'rule.delete': 'Regla eliminada',
+  'content.text': 'Texto del sitio',
+  'content.image': 'Imagen del sitio',
+  'content.reset': 'Contenido restaurado',
+  'inbox.status': 'Estado en bandeja',
 };
 
 const AdminAuditPage: React.FC = () => {

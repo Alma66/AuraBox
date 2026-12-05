@@ -11,12 +11,16 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { AdminAuditService } from '../admin-audit/admin-audit.service';
 
 @Controller('platform-rules')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
 export class PlatformRulesController {
-  constructor(private readonly svc: PlatformRulesService) {}
+  constructor(
+    private readonly svc: PlatformRulesService,
+    private readonly audit: AdminAuditService,
+  ) {}
 
   @Public()
   @Get('active')
@@ -44,8 +48,16 @@ export class PlatformRulesController {
 
   @Roles('admin')
   @Post()
-  async create(@Body() dto: CreatePlatformRuleDto) {
-    return this.svc.create(dto);
+  async create(@Body() dto: CreatePlatformRuleDto, @Request() req) {
+    const created = await this.svc.create(dto);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'rule.create',
+      entityType: 'Regla',
+      entityId: created?.id ?? null,
+      detail: `Regla "${created?.title ?? dto.title}" versión ${created?.version ?? dto.version ?? '-'} creada`,
+    });
+    return created;
   }
 
   @Roles('admin')
@@ -62,19 +74,52 @@ export class PlatformRulesController {
 
   @Roles('admin')
   @Put(':id')
-  async update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePlatformRuleDto) {
-    return this.svc.update(id, dto);
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdatePlatformRuleDto,
+    @Request() req,
+  ) {
+    const updated = await this.svc.update(id, dto);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'rule.update',
+      entityType: 'Regla',
+      entityId: id,
+      detail: `Regla "${updated?.title ?? `#${id}`}" versión ${updated?.version ?? '-'} editada`,
+    });
+    return updated;
   }
 
   @Roles('admin')
   @Patch(':id/active')
-  async setActive(@Param('id', ParseIntPipe) id: number, @Body() dto: SetRuleActiveDto) {
-    return this.svc.setActive(id, dto.active);
+  async setActive(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SetRuleActiveDto,
+    @Request() req,
+  ) {
+    const result = await this.svc.setActive(id, dto.active);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'rule.publish',
+      entityType: 'Regla',
+      entityId: id,
+      detail: `Regla "${result?.title ?? `#${id}`}" versión ${result?.version ?? '-'} ${dto.active ? 'publicada' : 'despublicada'}`,
+    });
+    return result;
   }
 
   @Roles('admin')
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    return this.svc.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number, @Request() req) {
+    const existing = await this.svc.findOne(id);
+    const result = await this.svc.remove(id);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'rule.delete',
+      entityType: 'Regla',
+      entityId: id,
+      detail: `Regla "${existing?.title ?? `#${id}`}" versión ${existing?.version ?? '-'} eliminada`,
+    });
+    return result;
   }
 }

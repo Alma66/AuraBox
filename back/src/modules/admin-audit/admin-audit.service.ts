@@ -11,6 +11,15 @@ export const AUDIT_ACTIONS = [
   'admin.password',
   'license.verify',
   'payments.export',
+  'admin.update',
+  'rule.create',
+  'rule.update',
+  'rule.publish',
+  'rule.delete',
+  'content.text',
+  'content.image',
+  'content.reset',
+  'inbox.status',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
