@@ -249,8 +249,13 @@ export class AdminPanelService {
       throw new BadRequestException('Tipo de cuenta inválido');
     }
 
+  async findAccounts(type: string, search?: string, status?: string) {
+    if (type !== 'customer' && type !== 'entrepreneur') {
+      throw new BadRequestException('Tipo de cuenta inválido');
+    }
+
     const term = search?.trim();
-    const where = term
+    const searchFilter = term
       ? {
           OR: [
             { firstName: { contains: term, mode: 'insensitive' as const } },
@@ -259,6 +264,8 @@ export class AdminPanelService {
           ],
         }
       : {};
+    const activeFilter = status === 'active' ? { active: true } : status === 'inactive' ? { active: false } : {};
+    const where = { ...searchFilter, ...activeFilter };
 
     if (type === 'customer') {
       const users = await this.prisma.user.findMany({

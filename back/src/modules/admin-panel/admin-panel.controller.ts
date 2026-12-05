@@ -54,8 +54,12 @@ export class AdminPanelController {
   }
 
   @Get('accounts')
-  async findAccounts(@Query('type') type: string, @Query('search') search?: string) {
-    return this.service.findAccounts(type, search);
+  async findAccounts(
+    @Query('type') type: string,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.service.findAccounts(type, search, status);
   }
 
   @Patch('accounts/:type/:id/active')
@@ -76,10 +80,24 @@ export class AdminPanelController {
     });
     return result;
   }
-
   @Get('payments')
-  async findPayments(@Query('clubId') clubId?: string, @Query('month') month?: string) {
-    return this.service.findPayments(clubId, month);
+  async findPayments(
+    @Request() req: any,
+    @Query('clubId') clubId?: string,
+    @Query('month') month?: string,
+    @Query('full') full?: string,
+  ) {
+    const isExport = full === '1';
+    const result = await this.service.findPayments(clubId, month, isExport);
+    if (isExport) {
+      await this.audit.record({
+        idAdmin: req.user.id,
+        action: 'payments.export',
+        entityType: 'Pagos',
+        detail: `Exportación de ${result.payments.length} pagos${clubId ? ` del club #${clubId}` : ''}${month ? ` del mes ${month}` : ''}`,
+      });
+    }
+    return result;
   }
 
   @Get('reviews')

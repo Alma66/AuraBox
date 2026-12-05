@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../api/config';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 
 type AccountType = 'customer' | 'entrepreneur';
+type StatusFilter = '' | 'active' | 'inactive';
 
 interface Account {
   id: number;
@@ -16,9 +17,17 @@ interface Account {
   club: { id: number; name: string; clubStatus: string } | null;
 }
 
+const LIMIT = 200;
+
 const TABS: { id: AccountType; label: string }[] = [
   { id: 'customer', label: 'Clientes' },
   { id: 'entrepreneur', label: 'Emprendedores' },
+];
+
+const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
+  { id: '', label: 'Todas' },
+  { id: 'active', label: 'Activas' },
+  { id: 'inactive', label: 'Desactivadas' },
 ];
 
 const CLUB_STATUS_LABEL: Record<string, string> = {
@@ -31,6 +40,8 @@ const CLUB_STATUS_LABEL: Record<string, string> = {
 const AdminUsersPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const type: AccountType = searchParams.get('type') === 'entrepreneur' ? 'entrepreneur' : 'customer';
+  const rawStatus = searchParams.get('status');
+  const status: StatusFilter = rawStatus === 'active' || rawStatus === 'inactive' ? rawStatus : '';
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -38,24 +49,38 @@ const AdminUsersPage: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const [target, setTarget] = useState<Account | null>(null);
   const [saving, setSaving] = useState(false);
+  const requestRef = useRef(0);
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 300);
     return () => clearTimeout(timer);
   }, [search]);
 
+  const updateParams = (next: { type?: AccountType; status?: StatusFilter }) => {
+    const params = new URLSearchParams();
+    params.set('type', next.type ?? type);
+    const nextStatus = next.status ?? status;
+    if (nextStatus) params.set('status', nextStatus);
+    setSearchParams(params, { replace: true });
+  };
+
   const load = useCallback(async () => {
+    const requestId = ++requestRef.current;
     setLoading(true);
     setFailed(false);
     try {
-      const res = await api.get('/admin/accounts', { params: { type, ...(query ? { search: query } : {}) } });
+      const res = await api.get('/admin/accounts', {
+        params: { type, ...(query ? { search: query } : {}), ...(status ? { status } : {}) },
+      });
+      if (requestId !== requestRef.current) return;
       setAccounts(getResponseData(res) || []);
     } catch {
+      if (requestId !== requestRef.current) return;
       setFailed(true);
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) setLoading(false);
     }
-  }, [type, query]);
+  }, [type, query, status]);
 
   useEffect(() => {
     load();
@@ -86,7 +111,7 @@ const AdminUsersPage: React.FC = () => {
               type="button"
               role="tab"
               aria-selected={type === tab.id}
-              onClick={() => setSearchParams({ type: tab.id }, { replace: true })}
+              onClick={() => updateParams({ type: tab.id })}
               className={`min-h-[44px] whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors ${
                 type === tab.id ? 'bg-aurora-navy text-white' : 'text-aurora-navy/70 hover:bg-white'
               }`}
@@ -108,6 +133,29 @@ const AdminUsersPage: React.FC = () => {
             className="min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40"
           />
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label="Filtrar por estado" className="inline-flex gap-2">
+          {STATUS_FILTERS.map((item) => (
+            <button
+              key={item.id || 'all'}
+              type="button"
+              aria-pressed={status === item.id}
+              onClick={() => updateParams({ status: item.id })}
+              className={`min-h-[44px] whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                status === item.id ? 'bg-aurora-terracotta text-white' : 'bg-white text-aurora-navy/70 hover:text-aurora-navy'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {!loading && !failed && (
+          <p className="text-sm text-aurora-navy/60" aria-live="polite">
+            {accounts.length} {accounts.length === 1 ? 'cuenta' : 'cuentas'}
+          </p>
+        )}
       </div>
 
       {loading && accounts.length === 0 && (
@@ -178,6 +226,12 @@ const AdminUsersPage: React.FC = () => {
             </li>
           ))}
         </ul>
+      )}
+
+      {!failed && !loading && accounts.length >= LIMIT && (
+        <p className="text-center text-xs text-aurora-navy/50">
+          Se muestran las {LIMIT} cuentas más recientes. Usá la búsqueda o los filtros para encontrar otras.
+        </p>
       )}
 
       {target && (

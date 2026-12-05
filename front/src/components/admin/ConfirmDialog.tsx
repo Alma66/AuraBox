@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface ConfirmDialogProps {
   title: string;
@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
+const FOCUSABLE = 'button:not([disabled]), textarea, input, select, [href]';
+
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   title,
   description,
@@ -22,10 +24,32 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onCancel,
 }) => {
   const [reason, setReason] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.querySelector<HTMLElement>('textarea, button')?.focus();
+    return () => previous?.focus?.();
+  }, []);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel();
+      if (event.key === 'Escape') {
+        onCancel();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
@@ -40,7 +64,13 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         if (event.target === event.currentTarget) onCancel();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-aurora">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-aurora"
+      >
         <h2 className="font-display text-xl font-medium text-aurora-navy">{title}</h2>
         {description && <p className="mt-1 text-sm text-aurora-navy/60">{description}</p>}
         {requireReason && (

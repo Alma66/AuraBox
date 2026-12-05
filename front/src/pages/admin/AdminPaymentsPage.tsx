@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import api, { getResponseData } from '../../api/config';
+import toast from 'react-hot-toast';
+import { downloadCsv } from '../../utils/csv';
 
 interface ClubOption {
   id: number;
@@ -70,6 +72,7 @@ const AdminPaymentsPage: React.FC = () => {
       })
       .catch(() => setClubs([]));
   }, []);
+    const [exporting, setExporting] = useState(false); 
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,12 +100,44 @@ const AdminPaymentsPage: React.FC = () => {
     setMonth('');
   };
 
+    const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const params = new URLSearchParams({ full: '1' });
+      if (clubId) params.set('clubId', clubId);
+      if (month) params.set('month', month);
+      const response = await api.get(`/admin/payments?${params.toString()}`);
+      const full = getResponseData(response) as PaymentsResponse;
+      downloadCsv(
+        `pagos-aurabox${month ? `-${month}` : ''}.csv`,
+        ['Fecha', 'Club', 'Cliente', 'Método', 'Estado', 'Total', 'Comisión', 'Para el club', 'Operación'],
+        full.payments.map((payment) => [
+          formatDate(payment.paymentDate),
+          payment.club,
+          payment.customer ?? '',
+          payment.method ?? '',
+          payment.paymentStatus,
+          payment.total,
+          payment.commission,
+          payment.clubAmount,
+          payment.gatewayTransaction ?? '',
+        ]),
+      );
+      toast.success(`Se exportaron ${full.payments.length} pagos.`);
+      if (full.truncated) toast('El archivo incluye los 5000 pagos más recientes. Acotá los filtros para ver el resto.');
+    } catch {
+      toast.error('No se pudo exportar el archivo.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
       <div className="mb-6">
         <h1 className="font-display text-2xl font-medium text-aurora-navy">Pagos y comisiones</h1>
         <p className="text-sm text-aurora-navy/60">
-          Pagos simulados de la plataforma. Los totales cuentan solo los pagos exitosos.
+          Pagos registrados en la plataforma. Los totales cuentan solo los pagos exitosos.
         </p>
       </div>
 
@@ -140,6 +175,14 @@ const AdminPaymentsPage: React.FC = () => {
             Limpiar filtros
           </button>
         )}
+                <button
+          type="button"
+          onClick={exportCsv}
+          disabled={exporting || loading || !data || data.payments.length === 0}
+          className="ml-auto min-h-[44px] rounded-lg bg-aurora-navy px-4 text-sm font-semibold text-white hover:bg-aurora-navyDark disabled:opacity-50"
+        >
+          {exporting ? 'Exportando...' : 'Exportar CSV'}
+        </button>
       </div>
 
       {error && (

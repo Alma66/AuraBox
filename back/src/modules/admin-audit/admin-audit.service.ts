@@ -10,6 +10,7 @@ export const AUDIT_ACTIONS = [
   'admin.active',
   'admin.password',
   'license.verify',
+  'payments.export',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

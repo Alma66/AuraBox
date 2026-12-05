@@ -27,6 +27,7 @@ const ACTION_LABELS: Record<string, string> = {
   'admin.active': 'Estado de administrador',
   'admin.password': 'Contraseña de administrador',
   'license.verify': 'Verificación de matrícula',
+  'payments.export': 'Exportación de pagos',
 };
 
 const AdminAuditPage: React.FC = () => {

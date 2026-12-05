@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../api/config';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
 
 type ClubStatus = 'PENDIENTE_APROBACION' | 'APROBADO' | 'SUSPENDIDO' | 'INACTIVO';
 
@@ -58,7 +59,7 @@ const ACTIONS: Record<ClubStatus, StatusAction[]> = {
   INACTIVO: [{ label: 'Reactivar', status: 'APROBADO', needsReason: false, danger: false }],
 };
 
-const FILTERS: { id: string; label: string }[] = [
+const FILTERS: { id: '' | ClubStatus; label: string }[] = [
   { id: '', label: 'Todos' },
   { id: 'PENDIENTE_APROBACION', label: 'Pendientes' },
   { id: 'APROBADO', label: 'Aprobados' },
@@ -67,18 +68,18 @@ const FILTERS: { id: string; label: string }[] = [
 ];
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString('es-AR');
-
-const inputClass =
-  'min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 py-2 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40';
+const formatDateTime = (value: string) =>
+  new Date(value).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 
 const AdminClubsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const status = searchParams.get('status') ?? '';
+  const rawStatus = searchParams.get('status') ?? '';
+  const status: '' | ClubStatus = FILTERS.some((item) => item.id === rawStatus) ? (rawStatus as '' | ClubStatus) : '';
   const [clubs, setClubs] = useState<AdminClub[]>([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [dialog, setDialog] = useState<{ club: AdminClub; action: StatusAction } | null>(null);
-  const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
   const [historyClub, setHistoryClub] = useState<AdminClub | null>(null);
   const [history, setHistory] = useState<HistoryEntry[] | null>(null);
@@ -87,46 +88,53 @@ const AdminClubsPage: React.FC = () => {
     setLoading(true);
     setFailed(false);
     try {
-      const res = await api.get('/admin/clubs', { params: status ? { status } : {} });
+      const res = await api.get('/admin/clubs');
       setClubs(getResponseData(res) || []);
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [status]);
+  }, []);
 
   useEffect(() => {
     load();
   }, [load]);
 
   useEffect(() => {
+    if (!historyClub) return undefined;
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setDialog(null);
-        setHistoryClub(null);
-      }
+      if (event.key === 'Escape') setHistoryClub(null);
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, []);
+  }, [historyClub]);
 
-  const openAction = (club: AdminClub, action: StatusAction) => {
-    setReason('');
-    setDialog({ club, action });
-  };
+  const counts = useMemo(() => {
+    const result: Record<string, number> = { '': clubs.length };
+    clubs.forEach((club) => {
+      result[club.clubStatus] = (result[club.clubStatus] ?? 0) + 1;
+    });
+    return result;
+  }, [clubs]);
 
-  const confirmAction = async () => {
+  const visible = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return clubs.filter((club) => {
+      if (status && club.clubStatus !== status) return false;
+      if (!term) return true;
+      const owner = club.owner ? `${club.owner.firstName} ${club.owner.lastName} ${club.owner.email}` : '';
+      return `${club.name} ${owner}`.toLowerCase().includes(term);
+    });
+  }, [clubs, status, search]);
+
+  const confirmAction = async (reason: string) => {
     if (!dialog) return;
-    if (dialog.action.needsReason && !reason.trim()) {
-      toast.error('Indicá el motivo del cambio.');
-      return;
-    }
     setSaving(true);
     try {
       await api.patch(`/admin/clubs/${dialog.club.id}/status`, {
         status: dialog.action.status,
-        reason: reason.trim() || undefined,
+        reason: reason || undefined,
       });
       toast.success(`Club ${STATUS_LABEL[dialog.action.status].toLowerCase()}.`);
       setDialog(null);
@@ -152,25 +160,40 @@ const AdminClubsPage: React.FC = () => {
 
   return (
     <div className="space-y-5 px-4 py-6 lg:px-8">
-      <div className="max-w-full overflow-x-auto">
-        <div role="group" aria-label="Filtrar por estado" className="inline-flex gap-2">
-          {FILTERS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={status === item.id}
-              onClick={() => setSearchParams(item.id ? { status: item.id } : {}, { replace: true })}
-              className={`min-h-[44px] whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
-                status === item.id ? 'bg-aurora-terracotta text-white' : 'bg-white text-aurora-navy/70 hover:text-aurora-navy'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="max-w-full overflow-x-auto">
+          <div role="group" aria-label="Filtrar por estado" className="inline-flex gap-2">
+            {FILTERS.map((item) => (
+              <button
+                key={item.id || 'all'}
+                type="button"
+                aria-pressed={status === item.id}
+                onClick={() => setSearchParams(item.id ? { status: item.id } : {}, { replace: true })}
+                className={`min-h-[44px] whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                  status === item.id ? 'bg-aurora-terracotta text-white' : 'bg-white text-aurora-navy/70 hover:text-aurora-navy'
+                }`}
+              >
+                {item.label} ({counts[item.id] ?? 0})
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="lg:w-80">
+          <label htmlFor="club-search" className="sr-only">
+            Buscar por club o emprendedor
+          </label>
+          <input
+            id="club-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Buscar por club o emprendedor"
+            className="min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40"
+          />
         </div>
       </div>
 
-      {loading && (
+      {loading && clubs.length === 0 && (
         <div className="animate-pulse space-y-3" aria-busy="true">
           {[0, 1, 2].map((item) => (
             <div key={item} className="h-28 rounded-2xl bg-aurora-navy/10" />
@@ -191,15 +214,15 @@ const AdminClubsPage: React.FC = () => {
         </div>
       )}
 
-      {!loading && !failed && clubs.length === 0 && (
+      {!loading && !failed && visible.length === 0 && (
         <div className="rounded-2xl border border-aurora-navy/10 bg-white px-6 py-16 text-center text-sm text-aurora-navy/55">
-          No hay clubes con este estado.
+          No hay clubes que coincidan con estos filtros.
         </div>
       )}
 
-      {!loading && !failed && (
-        <ul className="space-y-3">
-          {clubs.map((club) => (
+      {!failed && visible.length > 0 && (
+        <ul className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+          {visible.map((club) => (
             <li key={club.id} className="rounded-2xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
@@ -233,7 +256,7 @@ const AdminClubsPage: React.FC = () => {
                     <button
                       key={action.label}
                       type="button"
-                      onClick={() => openAction(club, action)}
+                      onClick={() => setDialog({ club, action })}
                       className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold text-white transition-colors ${
                         action.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-aurora-terracotta hover:bg-aurora-terracottaDark'
                       }`}
@@ -241,6 +264,14 @@ const AdminClubsPage: React.FC = () => {
                       {action.label}
                     </button>
                   ))}
+                  {club.clubStatus === 'PENDIENTE_APROBACION' && (
+                    <Link
+                      to="/admin/licenses"
+                      className="flex min-h-[44px] items-center rounded-lg border border-aurora-navy/15 bg-white px-4 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream"
+                    >
+                      Ver matrículas
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => openHistory(club)}
@@ -262,55 +293,16 @@ const AdminClubsPage: React.FC = () => {
       )}
 
       {dialog && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-aurora-navyDark/50 px-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDialog(null);
-          }}
-        >
-          <div role="dialog" aria-modal="true" aria-label={dialog.action.label} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-aurora">
-            <h2 className="font-display text-xl font-medium text-aurora-navy">
-              {dialog.action.label} {dialog.club.name}
-            </h2>
-            <p className="mt-1 text-sm text-aurora-navy/60">
-              El estado pasará de {STATUS_LABEL[dialog.club.clubStatus]} a {STATUS_LABEL[dialog.action.status]}.
-            </p>
-            {dialog.action.needsReason && (
-              <div className="mt-4">
-                <label htmlFor="status-reason" className="mb-1 block text-sm font-semibold text-aurora-navy">
-                  Motivo
-                </label>
-                <textarea
-                  id="status-reason"
-                  rows={3}
-                  maxLength={500}
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                  className={inputClass}
-                />
-              </div>
-            )}
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setDialog(null)}
-                className="min-h-[44px] rounded-lg border border-aurora-navy/15 px-4 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={confirmAction}
-                disabled={saving}
-                className={`min-h-[44px] rounded-lg px-5 text-sm font-semibold text-white disabled:opacity-50 ${
-                  dialog.action.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-aurora-terracotta hover:bg-aurora-terracottaDark'
-                }`}
-              >
-                {saving ? 'Guardando...' : 'Confirmar'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title={`${dialog.action.label} ${dialog.club.name}`}
+          description={`El estado pasará de ${STATUS_LABEL[dialog.club.clubStatus]} a ${STATUS_LABEL[dialog.action.status]}.`}
+          confirmLabel={dialog.action.label}
+          danger={dialog.action.danger}
+          requireReason={dialog.action.needsReason}
+          saving={saving}
+          onConfirm={confirmAction}
+          onCancel={() => setDialog(null)}
+        />
       )}
 
       {historyClub && (
@@ -320,7 +312,12 @@ const AdminClubsPage: React.FC = () => {
             if (event.target === event.currentTarget) setHistoryClub(null);
           }}
         >
-          <div role="dialog" aria-modal="true" aria-label="Historial de estados" className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-aurora">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Historial de estados"
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-aurora"
+          >
             <div className="flex items-start justify-between gap-3">
               <h2 className="font-display text-xl font-medium text-aurora-navy">Historial de {historyClub.name}</h2>
               <button
@@ -344,7 +341,7 @@ const AdminClubsPage: React.FC = () => {
                       {STATUS_LABEL[entry.previousStatus]} → {STATUS_LABEL[entry.newStatus]}
                     </p>
                     <p className="text-xs text-aurora-navy/50">
-                      {formatDate(entry.changeDate)}
+                      {formatDateTime(entry.changeDate)}
                       {entry.admin && ` · ${entry.admin}`}
                     </p>
                     {entry.changeReason && <p className="mt-2 text-sm text-aurora-navy/70">{entry.changeReason}</p>}
