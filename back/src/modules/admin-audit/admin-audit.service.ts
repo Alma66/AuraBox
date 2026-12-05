@@ -20,6 +20,9 @@ export const AUDIT_ACTIONS = [
   'content.image',
   'content.reset',
   'inbox.status',
+  'catalog.create',
+  'catalog.update',
+  'catalog.delete',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

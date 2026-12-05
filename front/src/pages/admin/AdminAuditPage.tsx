@@ -37,6 +37,9 @@ const ACTION_LABELS: Record<string, string> = {
   'content.image': 'Imagen del sitio',
   'content.reset': 'Contenido restaurado',
   'inbox.status': 'Estado en bandeja',
+  'catalog.create': 'Catálogo: alta',
+  'catalog.update': 'Catálogo: edición',
+  'catalog.delete': 'Catálogo: baja',
 };
 
 const AdminAuditPage: React.FC = () => {

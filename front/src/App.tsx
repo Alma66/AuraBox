@@ -91,6 +91,7 @@ const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
 const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
 const AdminRulesPage = lazy(() => import('./pages/admin/AdminRulesPage'));
 const AdminAdminsPage = lazy(() => import('./pages/admin/AdminAdminsPage'));
+const AdminCatalogsPage = lazy(() => import('./pages/admin/AdminCatalogsPage'));
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage'));
 
 const PageFallback: React.FC = () => (
@@ -382,6 +383,7 @@ const AppContent: React.FC = () => {
         <Route path="/admin/reviews" element={pr(['admin'], <AdminReviewsPage />)} />
         <Route path="/admin/rules" element={pr(['admin'], <AdminRulesPage />)} />
         <Route path="/admin/admins" element={pr(['admin'], <AdminAdminsPage />)} />
+        <Route path="/admin/catalogs" element={pr(['admin'], <AdminCatalogsPage />)} />
         <Route path="/admin/audit" element={pr(['admin'], <AdminAuditPage />)} />
 
         <Route path="*" element={<Navigate to="/" replace />} />

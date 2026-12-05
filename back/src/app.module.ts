@@ -62,6 +62,7 @@ import { MercadoPagoModule } from './modules/mercadopago/mercadopago.module';
 import { validationExceptionFactory } from './common/pipes/validation-exception.factory';
 import { SurveysModule } from './modules/surveys/surveys.module';
 import { AdminAuditModule } from './modules/admin-audit/admin-audit.module';
+import { AdminCatalogsModule } from './modules/admin-catalogs/admin-catalogs.module';
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {
@@ -132,6 +133,7 @@ if (!jwtSecret) {
     MercadoPagoModule,
     SurveysModule,
     AdminAuditModule,
+    AdminCatalogsModule,
   ],
   controllers: [AppController],
 

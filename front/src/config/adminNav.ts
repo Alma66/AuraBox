@@ -16,9 +16,10 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { id: 'reviews', label: 'Reseñas', icon: 'community', to: '/admin/reviews' },
   { id: 'inbox', label: 'Bandeja', icon: 'marketing', to: '/admin/inbox' },
   { id: 'content', label: 'Contenido', icon: 'plans', to: '/admin/content' },
+  { id: 'catalogs', label: 'Catálogos', icon: 'inventory', to: '/admin/catalogs' },
   { id: 'rules', label: 'Reglas', icon: 'settings', to: '/admin/rules' },
   { id: 'admins', label: 'Admins', icon: 'user', to: '/admin/admins' },
-  { id: 'audit', label: 'Auditoría', icon: 'settings', to: '/admin/audit' },
+  { id: 'audit', label: 'Auditoría', icon: 'analytics', to: '/admin/audit' },
 ];
 
 export const resolveAdminSection = (pathname: string) =>
