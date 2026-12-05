@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../api/config';
@@ -29,6 +29,12 @@ const FILTERS = [
 
 const stars = (rating: number) => '★'.repeat(rating) + '☆'.repeat(Math.max(0, 5 - rating));
 
+const errorMessage = (err: unknown, fallback: string) => {
+  const message = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+  if (Array.isArray(message)) return message.join('. ');
+  return message || fallback;
+};
+
 const AdminReviewsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const filter = searchParams.get('filter') === 'hidden' ? 'hidden' : '';
@@ -37,17 +43,23 @@ const AdminReviewsPage: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [search, setSearch] = useState('');
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
+    const current = ++requestId.current;
     setLoading(true);
     setFailed(false);
     try {
       const res = await api.get('/admin/reviews', { params: filter ? { filter } : {} });
+      if (current !== requestId.current) return;
       setReviews(getResponseData(res) || []);
     } catch {
+      if (current !== requestId.current) return;
       setFailed(true);
     } finally {
-      setLoading(false);
+      if (current === requestId.current) setLoading(false);
     }
   }, [filter]);
 
@@ -55,13 +67,27 @@ const AdminReviewsPage: React.FC = () => {
     load();
   }, [load]);
 
+  const visibleReviews = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return reviews;
+    return reviews.filter((review) =>
+      [review.title, review.comment, review.customer, review.club]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term)),
+    );
+  }, [reviews, search]);
+
   const showAgain = async (review: AdminReview) => {
+    if (busyId !== null) return;
+    setBusyId(review.id);
     try {
       await api.patch(`/admin/reviews/${review.id}/visibility`, { isHidden: false });
       toast.success('La reseña vuelve a ser visible.');
-      load();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'No se pudo mostrar la reseña.');
+      await load();
+    } catch (err) {
+      toast.error(errorMessage(err, 'No se pudo mostrar la reseña.'));
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -77,9 +103,9 @@ const AdminReviewsPage: React.FC = () => {
         toast.success('Reseña eliminada.');
       }
       setDialog(null);
-      load();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'No se pudo completar la acción.');
+      await load();
+    } catch (err) {
+      toast.error(errorMessage(err, 'No se pudo completar la acción.'));
     } finally {
       setSaving(false);
     }
@@ -87,21 +113,42 @@ const AdminReviewsPage: React.FC = () => {
 
   return (
     <div className="space-y-5 px-4 py-6 lg:px-8">
-      <div role="group" aria-label="Filtrar reseñas" className="inline-flex gap-2">
-        {FILTERS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={filter === item.id}
-            onClick={() => setSearchParams(item.id ? { filter: item.id } : {}, { replace: true })}
-            className={`min-h-[44px] rounded-full px-4 text-sm font-semibold transition-colors ${
-              filter === item.id ? 'bg-aurora-terracotta text-white' : 'bg-white text-aurora-navy/70 hover:text-aurora-navy'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div role="group" aria-label="Filtrar reseñas" className="inline-flex gap-2">
+          {FILTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={filter === item.id}
+              onClick={() => setSearchParams(item.id ? { filter: item.id } : {}, { replace: true })}
+              className={`min-h-[44px] rounded-full px-4 text-sm font-semibold transition-colors ${
+                filter === item.id ? 'bg-aurora-terracotta text-white' : 'bg-white text-aurora-navy/70 hover:text-aurora-navy'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="sm:w-80">
+          <label htmlFor="review-search" className="sr-only">
+            Buscar por texto, cliente o club
+          </label>
+          <input
+            id="review-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Buscar por texto, cliente o club"
+            className="min-h-[44px] w-full rounded-xl border border-aurora-navy/15 bg-white px-4 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta"
+          />
+        </div>
       </div>
+
+      {!failed && !loading && reviews.length > 0 && (
+        <p className="text-xs text-aurora-navy/50" aria-live="polite">
+          {visibleReviews.length} de {reviews.length} reseña{reviews.length === 1 ? '' : 's'}
+        </p>
+      )}
 
       {loading && reviews.length === 0 && (
         <div className="animate-pulse space-y-3" aria-busy="true">
@@ -124,20 +171,24 @@ const AdminReviewsPage: React.FC = () => {
         </div>
       )}
 
-      {!failed && !loading && reviews.length === 0 && (
+      {!failed && !loading && visibleReviews.length === 0 && (
         <div className="rounded-2xl border border-aurora-navy/10 bg-white px-6 py-16 text-center text-sm text-aurora-navy/55">
-          {filter ? 'No hay reseñas ocultas.' : 'Todavía no hay reseñas.'}
+          {search.trim()
+            ? 'Ninguna reseña coincide con la búsqueda.'
+            : filter
+              ? 'No hay reseñas ocultas.'
+              : 'Todavía no hay reseñas.'}
         </div>
       )}
 
-      {!failed && reviews.length > 0 && (
+      {!failed && visibleReviews.length > 0 && (
         <ul className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          {reviews.map((review) => (
+          {visibleReviews.map((review) => (
             <li key={review.id} className="rounded-2xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span aria-label={`${review.rating} de 5`} className="text-aurora-gold">
+                    <span role="img" aria-label={`${review.rating} de 5 estrellas`} className="text-aurora-gold">
                       {stars(review.rating)}
                     </span>
                     {review.isHidden && (
@@ -149,8 +200,10 @@ const AdminReviewsPage: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  {review.title && <p className="mt-1 font-semibold text-aurora-navy">{review.title}</p>}
-                  {review.comment && <p className="mt-1 text-sm text-aurora-navy/70">{review.comment}</p>}
+                  {review.title && <p className="mt-1 break-words font-semibold text-aurora-navy">{review.title}</p>}
+                  {review.comment && (
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm text-aurora-navy/70">{review.comment}</p>
+                  )}
                   <p className="mt-2 text-xs text-aurora-navy/50">
                     {review.customer ?? 'Cliente eliminado'} · {review.club ?? 'Club eliminado'} ·{' '}
                     {new Date(review.reviewDate).toLocaleDateString('es-AR')}
@@ -164,9 +217,10 @@ const AdminReviewsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => showAgain(review)}
-                      className="min-h-[44px] rounded-lg bg-aurora-terracotta px-4 text-sm font-semibold text-white hover:bg-aurora-terracottaDark"
+                      disabled={busyId !== null}
+                      className="min-h-[44px] rounded-lg bg-aurora-terracotta px-4 text-sm font-semibold text-white hover:bg-aurora-terracottaDark disabled:opacity-50"
                     >
-                      Volver a mostrar
+                      {busyId === review.id ? 'Guardando...' : 'Volver a mostrar'}
                     </button>
                   ) : (
                     <button

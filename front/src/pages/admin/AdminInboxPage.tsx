@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../api/config';
@@ -64,17 +64,22 @@ const AdminInboxPage: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [search, setSearch] = useState('');
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
+    const current = ++requestId.current;
     setLoading(true);
     setFailed(false);
     try {
       const res = await api.get('/inbound-requests', { params: { type: tab, ...(status ? { status } : {}) } });
+      if (current !== requestId.current) return;
       setItems(getResponseData(res) || []);
     } catch {
+      if (current !== requestId.current) return;
       setFailed(true);
     } finally {
-      setLoading(false);
+      if (current === requestId.current) setLoading(false);
     }
   }, [tab, status]);
 
@@ -82,6 +87,16 @@ const AdminInboxPage: React.FC = () => {
     setOpenId(null);
     load();
   }, [load]);
+
+  const visibleItems = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return items;
+    return items.filter((item) =>
+      [item.fullName, item.email, item.subject, item.area, item.message]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term)),
+    );
+  }, [items, search]);
 
   const updateParams = (next: { tab?: InboundType; status?: '' | InboundStatus }) => {
     const params = new URLSearchParams();
@@ -117,13 +132,12 @@ const AdminInboxPage: React.FC = () => {
         <p className="mt-1 text-sm text-aurora-navy/60">Consultas del formulario de contacto y postulaciones para trabajar en AuraBox.</p>
       </div>
 
-      <div role="tablist" aria-label="Tipo de solicitud" className="mb-4 flex gap-2">
+      <div role="group" aria-label="Tipo de solicitud" className="mb-4 flex gap-2">
         {TABS.map((item) => (
           <button
             key={item.id}
-            role="tab"
             type="button"
-            aria-selected={tab === item.id}
+            aria-pressed={tab === item.id}
             onClick={() => updateParams({ tab: item.id })}
             className={`min-h-[44px] rounded-full px-5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-terracotta ${
               tab === item.id ? 'bg-aurora-navy text-aurora-cream' : 'bg-white text-aurora-navy/70 hover:text-aurora-terracotta'
@@ -134,14 +148,14 @@ const AdminInboxPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
         {STATUS_FILTERS.map((item) => (
           <button
             key={item.id || 'all'}
             type="button"
             aria-pressed={status === item.id}
             onClick={() => updateParams({ status: item.id })}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold transition-colors ${
               status === item.id
                 ? 'border-aurora-terracotta bg-aurora-terracotta/10 text-aurora-terracotta'
                 : 'border-aurora-navy/15 bg-white text-aurora-navy/60 hover:border-aurora-navy/30'
@@ -152,7 +166,26 @@ const AdminInboxPage: React.FC = () => {
         ))}
       </div>
 
-      {loading && (
+      <div className="mb-6">
+        <label htmlFor="inbox-search" className="sr-only">
+          Buscar por nombre, email, asunto o mensaje
+        </label>
+        <input
+          id="inbox-search"
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Buscar por nombre, email, asunto o mensaje"
+          className="min-h-[44px] w-full rounded-xl border border-aurora-navy/15 bg-white px-4 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta sm:max-w-md"
+        />
+        {!loading && !failed && items.length > 0 && (
+          <p className="mt-2 text-xs text-aurora-navy/50" aria-live="polite">
+            {visibleItems.length} de {items.length} solicitud{items.length === 1 ? '' : 'es'}
+          </p>
+        )}
+      </div>
+
+      {loading && items.length === 0 && (
         <div className="flex justify-center py-16" role="status" aria-label="Cargando">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-aurora-navy/15 border-t-aurora-terracotta" />
         </div>
@@ -165,13 +198,15 @@ const AdminInboxPage: React.FC = () => {
         </div>
       )}
 
-      {!loading && !failed && items.length === 0 && (
-        <div className="card-surface p-10 text-center text-aurora-navy/60">No hay solicitudes con este filtro.</div>
+      {!loading && !failed && visibleItems.length === 0 && (
+        <div className="card-surface p-10 text-center text-aurora-navy/60">
+          {search.trim() ? 'Ninguna solicitud coincide con la búsqueda.' : 'No hay solicitudes con este filtro.'}
+        </div>
       )}
 
-      {!loading && !failed && items.length > 0 && (
-        <ul className="space-y-3">
-          {items.map((item) => {
+      {!failed && visibleItems.length > 0 && (
+        <ul className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+          {visibleItems.map((item) => {
             const open = openId === item.id;
             return (
               <li key={item.id} className="card-surface shadow-aurora-sm overflow-hidden">
@@ -182,8 +217,8 @@ const AdminInboxPage: React.FC = () => {
                   className="flex w-full items-start justify-between gap-4 p-4 text-left transition-colors hover:bg-aurora-cream/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-aurora-terracotta"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold text-aurora-navy">
-                      {item.type === 'Consulta' ? item.subject : item.area}
+                    <span className={`block truncate text-aurora-navy ${item.status === 'Nuevo' ? 'font-bold' : 'font-semibold'}`}>
+                      {(item.type === 'Consulta' ? item.subject : item.area) || 'Sin asunto'}
                     </span>
                     <span className="block truncate text-sm text-aurora-navy/60">
                       {item.fullName} · {item.email}
