@@ -60,6 +60,8 @@ import { SiteContentModule } from './modules/site-content/site-content.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { MercadoPagoModule } from './modules/mercadopago/mercadopago.module';
 import { validationExceptionFactory } from './common/pipes/validation-exception.factory';
+import { SurveysModule } from './modules/surveys/surveys.module';
+
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {
@@ -128,6 +130,7 @@ if (!jwtSecret) {
     NewsletterModule,
     NotificationsModule,
     MercadoPagoModule,
+    SurveysModule,
   ],
   controllers: [AppController],
 

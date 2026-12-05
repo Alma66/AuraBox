@@ -936,3 +936,21 @@ model Notification {
   @@index([idUser, readAt])
   @@map("Notification")
 }
+
+model Delivery_Survey {
+  id              Int      @id @default(autoincrement()) @map("ID")
+  idShipment      Int      @unique @map("ID_Shipment")
+  idUser          Int      @map("ID_User")
+  idClub          Int      @map("ID_Club")
+  overallRating   Int      @map("Overall_Rating")
+  productsRating  Int      @map("Products_Rating")
+  packagingRating Int      @map("Packaging_Rating")
+  onTime          Boolean  @map("On_Time")
+  wouldRecommend  Boolean  @map("Would_Recommend")
+  comment         String?  @map("Comment")
+  createdAt       DateTime @default(now()) @map("Created_At")
+
+  @@index([idClub, createdAt])
+  @@index([idUser])
+  @@map("Delivery_Survey")
+}

@@ -8,6 +8,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 
 type RequestUser = { id: number; role: string };
 
+
 function sanitize(shipment: any) {
   if (!shipment) return shipment;
   if (shipment.shippingCost !== undefined && shipment.shippingCost !== null) {
@@ -31,7 +32,7 @@ const SHIPMENT_NOTICES: Record<string, { title: string; message: (box: string) =
   },
   Entregado: {
     title: 'Tu caja fue entregada',
-    message: (box) => `Tu caja${box} fue entregada. ¡Esperamos que la disfrutes! Contanos qué te pareció dejando una reseña.`,
+    message: (box) => `Tu caja${box} fue entregada. ¡Esperamos que la disfrutes! Contanos cómo fue la entrega en una encuesta de 1 minuto.`,
   },
   Problema: {
     title: 'Hubo un problema con tu envío',
@@ -76,7 +77,7 @@ export class ShipmentsService {
       type: 'shipment',
       title: notice.title,
       message: notice.message(boxLabel(shipment.boxMonthYear)),
-      link: '/customer/orders',
+      link: next === 'Entregado' ? `/customer/survey/${shipment.id}` : '/customer/orders',
       dedupeKey: `shipment:${shipment.id}:${next}`,
     });
   }
