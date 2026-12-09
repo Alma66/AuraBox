@@ -67,7 +67,7 @@ const UserProfilePage: React.FC = () => {
         </div>
       </div>
 
-      <div className="container mx-auto -mt-14 px-4 pb-16 md:-mt-16">
+      <div className="container relative z-10 mx-auto -mt-14 px-4 pb-16 md:-mt-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
           <div className="lg:w-1/4">
             <ProfileSidebar activeSection={activeSection} setActiveSection={setActiveSection} />

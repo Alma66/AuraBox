@@ -938,6 +938,17 @@ model Notification {
   @@map("Notification")
 }
 
+model Club_Setting {
+  id        Int      @id @default(autoincrement()) @map("ID")
+  idClub    Int      @map("ID_Club")
+  section   String   @map("Section")
+  data      Json     @map("Data")
+  updatedAt DateTime @default(now()) @map("Updated_At")
+
+  @@unique([idClub, section])
+  @@map("Club_Setting")
+}
+
 model Password_Reset_Token {
   id          Int       @id @default(autoincrement()) @map("ID")
   accountType String    @map("Account_Type")

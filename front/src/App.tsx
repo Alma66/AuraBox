@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect, useCallback, createContext, useContext } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useRef, createContext, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -236,6 +236,11 @@ const CLUB_SETUP_ALLOWED_PATHS = ['/register/complete-club', '/logout', '/platfo
 const AppContent: React.FC = () => {
   const { user, userRole, isAuthenticated, logout, login, loading } = useAuth();
   const { pathname } = useLocation();
+  const adminLandingHandled = useRef(false);
+
+  useEffect(() => {
+    if (!loading) adminLandingHandled.current = true;
+  }, [loading]);
 
   const pr = (roles: UserRole[], element: React.ReactNode) => (
     <PrivateRoute isAuthenticated={isAuthenticated} allowedRoles={roles} userRole={userRole} loading={loading}>
@@ -273,7 +278,17 @@ const AppContent: React.FC = () => {
       <Routes>
         <Route
           path="/"
-          element={isPanel ? <Navigate to="/entrepreneur/dashboard" replace /> : isNativeApp() ? <NativeHomePage /> : <HomePage />}
+          element={
+            isPanel ? (
+              <Navigate to="/entrepreneur/dashboard" replace />
+            ) : isAuthenticated && userRole === 'admin' && !adminLandingHandled.current ? (
+              <Navigate to="/admin/dashboard" replace />
+            ) : isNativeApp() ? (
+              <NativeHomePage />
+            ) : (
+              <HomePage />
+            )
+          }
         />
         <Route path="/explore" element={isNativeApp() ? <NativeExplorePage /> : <ExploreClubsPage />} />
         <Route path="/faq" element={<FAQPage />} />

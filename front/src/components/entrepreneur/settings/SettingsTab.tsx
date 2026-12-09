@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../../api/config';
+import { getErrorMessage } from '../../../utils/format';
 
 type SectionId = 'finances' | 'team' | 'notifications';
 type SettingValue = string | number | boolean | string[];
@@ -17,7 +18,21 @@ const SECTIONS: { id: SectionId; label: string; description: string }[] = [
   { id: 'notifications', label: 'Notificaciones', description: 'Qué avisos querés recibir.' },
 ];
 
-const labelOf = (key: string) => key.replace(/([A-Z])/g, ' $1').trim();
+const SETTING_META: Record<string, { label: string; hint?: string }> = {
+  monthlyRevenueGoal: { label: 'Meta de ingresos mensuales (ARS)', hint: 'Dejá 0 si no querés fijar una meta.' },
+  expenseAlertThreshold: { label: 'Tope de gastos mensuales (ARS)', hint: 'Referencia para controlar tus gastos. 0 la desactiva.' },
+  invoiceNotes: { label: 'Nota para tus comprobantes', hint: 'Hasta 300 caracteres.' },
+  ridersSeeCustomerPhone: { label: 'Los repartidores ven el teléfono del cliente' },
+  maxDailyDeliveriesPerRider: { label: 'Entregas máximas por repartidor y por día', hint: 'Entre 1 y 500.' },
+  deliveryWindowNotes: { label: 'Indicaciones para los repartidores', hint: 'Hasta 300 caracteres.' },
+  emailNewSubscription: { label: 'Aviso de nuevas suscripciones' },
+  emailNewReview: { label: 'Aviso de nuevas reseñas' },
+  emailLowStock: { label: 'Aviso de stock bajo' },
+  emailDeliveryIncident: { label: 'Aviso de problemas en entregas' },
+};
+
+const labelOf = (key: string) => SETTING_META[key]?.label ?? key.replace(/([A-Z])/g, ' $1').trim();
+const hintOf = (key: string) => SETTING_META[key]?.hint;
 
 const inputClass =
   'min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40';
@@ -110,8 +125,8 @@ const SettingsTab: React.FC = () => {
         return next;
       });
       toast.success('Ajustes guardados correctamente.');
-    } catch {
-      toast.error('Error al guardar los ajustes.');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Error al guardar los ajustes.'));
     } finally {
       setSaving(false);
     }
@@ -180,7 +195,7 @@ const SettingsTab: React.FC = () => {
                     htmlFor={id}
                     className="flex min-h-[56px] cursor-pointer items-center justify-between gap-4 rounded-xl border border-aurora-navy/10 bg-aurora-cream px-4 py-3"
                   >
-                    <span className="text-sm font-semibold capitalize text-aurora-navy">{labelOf(entry.key)}</span>
+                    <span className="text-sm font-semibold text-aurora-navy">{labelOf(entry.key)}</span>
                     <input
                       id={id}
                       type="checkbox"
@@ -193,7 +208,7 @@ const SettingsTab: React.FC = () => {
               }
               return (
                 <div key={entry.key} className="rounded-xl border border-aurora-navy/10 bg-aurora-cream p-4">
-                  <label htmlFor={id} className="mb-2 block text-sm font-semibold capitalize text-aurora-navy">
+                  <label htmlFor={id} className="mb-2 block text-sm font-semibold text-aurora-navy">
                     {labelOf(entry.key)}
                   </label>
                   <input
@@ -207,6 +222,7 @@ const SettingsTab: React.FC = () => {
                   {Array.isArray(entry.value) && (
                     <p className="mt-1 text-xs text-aurora-navy/50">Separá los valores con comas.</p>
                   )}
+                  {hintOf(entry.key) && <p className="mt-1 text-xs text-aurora-navy/50">{hintOf(entry.key)}</p>}
                 </div>
               );
             })}
