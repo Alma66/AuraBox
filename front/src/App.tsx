@@ -230,7 +230,7 @@ const LegalSectionRedirect: React.FC = () => {
   return <Navigate to={`/entrepreneur/club/${clubId}/settings?tab=legal&doc=${section ?? 'terms'}`} replace />;
 };
 
-const AUTH_PATHS = ['/login', '/register', '/logout'];
+const AUTH_PATHS = ['/login', '/register', '/logout', '/forgot-password', '/reset-password'];
 const CLUB_SETUP_ALLOWED_PATHS = ['/register/complete-club', '/logout', '/platform-rules'];
 
 const AppContent: React.FC = () => {
@@ -293,6 +293,8 @@ const AppContent: React.FC = () => {
         <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
 
         <Route path="/login" element={isNativeApp() ? <NativeLoginPage onLogin={login} /> : <LoginPage onLogin={login} />} />
+        <Route path="/forgot-password" element={isNativeApp() ? <NativeForgotPasswordPage /> : <ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/logout" element={<Logout />} />
         <Route
           path="/register"
@@ -327,7 +329,7 @@ const AppContent: React.FC = () => {
         <Route path="/cart" element={pr(['customer'], isNativeApp() ? <NativeCartPage /> : <CartPage />)} />
         <Route path="/checkout" element={pr(['customer'], <CheckoutPage />)} />
         <Route path="/checkout/result" element={pr(['customer'], <CheckoutResultPage />)} />
-        
+
         <Route path="/entrepreneur/dashboard" element={pr(['entrepreneur'], <EntrepreneurDashboardPage />)} />
         <Route path="/entrepreneur/profile" element={pr(['entrepreneur'], <EntrepreneurProfilePage />)} />
 
@@ -397,7 +399,7 @@ const AppContent: React.FC = () => {
         <Route path="/admin/catalogs" element={pr(['admin'], <AdminCatalogsPage />)} />
         <Route path="/admin/audit" element={pr(['admin'], <AdminAuditPage />)} />
         <Route path="/admin/profile" element={pr(['admin'], <AdminProfilePage />)} />
-        
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
