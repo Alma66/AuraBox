@@ -13,6 +13,7 @@ import {
   RegisterCustomerDto,
   RegisterEntrepreneurDto,
 } from './dto/register.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -24,6 +25,22 @@ export class AuthController {
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
   async login(@Body() dto: LoginDto) {
     return this.authService.loginWithCredentials(dto.email, dto.password);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Post('forgot-password')
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  async forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto.email);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('reset-password')
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto.token, dto.password);
   }
 
   @Public()

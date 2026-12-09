@@ -2,7 +2,16 @@ export type TabKey = 'home' | 'explore' | 'cart' | 'orders' | 'account';
 
 export const ROOT_PATHS = ['/', '/explore', '/cart', '/customer/orders', '/customer/profile'];
 
-const TAB_HIDDEN_PREFIXES = ['/checkout', '/login', '/register', '/logout', '/work-with-us', '/newsletter'];
+const TAB_HIDDEN_PREFIXES = [
+  '/checkout',
+  '/login',
+  '/register',
+  '/logout',
+  '/forgot-password',
+  '/reset-password',
+  '/work-with-us',
+  '/newsletter',
+];
 
 export const isRootPath = (pathname: string): boolean => ROOT_PATHS.includes(pathname);
 
@@ -22,6 +31,7 @@ export const tabForPath = (pathname: string): TabKey | null => {
     pathname === '/customer/notifications' ||
     pathname === '/customer/reviews' ||
     pathname === '/login' ||
+    pathname === '/forgot-password' ||
     pathname.startsWith('/register')
   ) {
     return 'account';
@@ -46,6 +56,8 @@ const STATIC_TITLES: Record<string, string> = {
   '/about-us': 'Sobre AuraBox',
   '/platform-rules': 'Reglas de la plataforma',
   '/login': 'Ingresar',
+  '/forgot-password': 'Recuperar contraseña',
+  '/reset-password': 'Nueva contraseña',
   '/register': 'Crear cuenta',
   '/register/entrepreneur': 'Crear cuenta',
   '/register/complete-profile': 'Completar perfil',

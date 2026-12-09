@@ -2,8 +2,10 @@ import { Injectable, UnauthorizedException, BadRequestException, HttpException, 
 import { RuleAcceptanceScope } from '@prisma/client';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcryptjs';
+import { createHash, randomBytes } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../prisma/prisma.service';
+import { MailerService } from '../mailer/mailer.service';
 import {
   CompleteCustomerProfileDto,
   CreateClubDto,
@@ -19,6 +21,13 @@ const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_TRACKED_EMAILS = 5000;
 const DUMMY_HASH = bcrypt.hashSync('aurabox-dummy-password', 10);
 const PASSWORD_HASH_ROUNDS = 12;
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const RESET_COOLDOWN_MS = 60 * 1000;
+const RESET_REQUEST_MESSAGE = 'Si el email está registrado, te enviamos un enlace para restablecer tu contraseña.';
+const RESET_INVALID_MESSAGE = 'El enlace es inválido o ya venció. Pedí uno nuevo.';
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 interface LoginAttempt {
   failures: number;
@@ -39,6 +48,7 @@ export class AuthService {
     private usersService: UsersService,
     private jwtService: JwtService,
     private prisma: PrismaService,
+    private mailer: MailerService,
   ) {}
 
   private readonly loginAttempts = new Map<string, LoginAttempt>();
@@ -136,6 +146,117 @@ export class AuthService {
     return this.buildToken(user);
   }
 
+    private hashResetToken(token: string) {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  private async findAccountByEmail(email: string) {
+    const lookup = { equals: email.trim(), mode: 'insensitive' as const };
+    const customer = await this.prisma.user.findFirst({ where: { email: lookup } });
+    if (customer) return { role: 'customer', account: customer as any };
+    const entrepreneur = await this.prisma.entrepreneurs.findFirst({ where: { email: lookup } });
+    if (entrepreneur) return { role: 'entrepreneur', account: entrepreneur as any };
+    const admin = await this.prisma.admins.findFirst({ where: { email: lookup } });
+    if (admin) return { role: 'admin', account: admin as any };
+    return null;
+  }
+
+  private renderResetEmail(firstName: string, link: string) {
+    const name = escapeHtml(firstName || '');
+    return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#1f2a44">
+<h2 style="margin:0 0 16px">Restablecé tu contraseña</h2>
+<p>Hola ${name},</p>
+<p>Recibimos un pedido para restablecer la contraseña de tu cuenta de AuraBox. Hacé clic en el botón para elegir una nueva:</p>
+<p style="margin:24px 0"><a href="${link}" style="background:#c9674a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:bold;display:inline-block">Elegir nueva contraseña</a></p>
+<p style="font-size:13px;color:#555">El enlace vence en 1 hora y solo se puede usar una vez. Si el botón no funciona, copiá y pegá esta dirección en tu navegador:<br>${link}</p>
+<p style="font-size:13px;color:#555">Si no lo pediste vos, ignorá este mensaje: tu contraseña no cambia.</p>
+</div>`;
+  }
+
+  async forgotPassword(email: string) {
+    const generic = { message: RESET_REQUEST_MESSAGE };
+    const found = await this.findAccountByEmail(email);
+    if (!found || found.account.active === false) return generic;
+
+    const { role, account } = found;
+    const recent = await this.prisma.password_Reset_Token.findFirst({
+      where: {
+        accountType: role,
+        idAccount: account.id,
+        createdAt: { gt: new Date(Date.now() - RESET_COOLDOWN_MS) },
+      },
+    });
+    if (recent) return generic;
+
+    const rawToken = randomBytes(32).toString('hex');
+    await this.prisma.$transaction([
+      this.prisma.password_Reset_Token.updateMany({
+        where: { accountType: role, idAccount: account.id, usedAt: null },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.password_Reset_Token.create({
+        data: {
+          accountType: role,
+          idAccount: account.id,
+          tokenHash: this.hashResetToken(rawToken),
+          expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+        },
+      }),
+    ]);
+
+    const base = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
+    const link = `${base}/reset-password?token=${rawToken}`;
+    void this.mailer.sendRaw(account.email, 'Restablecé tu contraseña - AuraBox', this.renderResetEmail(account.firstName, link));
+    return generic;
+  }
+
+  async resetPassword(token: string, password: string) {
+    const record = await this.prisma.password_Reset_Token.findUnique({
+      where: { tokenHash: this.hashResetToken(token) },
+    });
+    if (!record || record.usedAt || record.expiresAt.getTime() < Date.now()) {
+      throw new BadRequestException(RESET_INVALID_MESSAGE);
+    }
+
+    const passwordHash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS);
+    const now = new Date();
+    const select = { email: true, firstName: true };
+
+    let target: { email: string; firstName: string };
+    try {
+      target = await this.prisma.$transaction(async (tx) => {
+        const claimed = await tx.password_Reset_Token.updateMany({
+          where: { id: record.id, usedAt: null },
+          data: { usedAt: now },
+        });
+        if (claimed.count === 0) throw new BadRequestException(RESET_INVALID_MESSAGE);
+
+        await tx.password_Reset_Token.updateMany({
+          where: { accountType: record.accountType, idAccount: record.idAccount, usedAt: null },
+          data: { usedAt: now },
+        });
+
+        if (record.accountType === 'admin') {
+          return tx.admins.update({ where: { id: record.idAccount }, data: { passwordHash }, select });
+        }
+        if (record.accountType === 'entrepreneur') {
+          return tx.entrepreneurs.update({ where: { id: record.idAccount }, data: { passwordHash }, select });
+        }
+        return tx.user.update({ where: { id: record.idAccount }, data: { passwordHash }, select });
+      });
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw new BadRequestException(RESET_INVALID_MESSAGE);
+    }
+
+    this.loginAttempts.delete(target.email.trim().toLowerCase());
+    void this.mailer.sendRaw(
+      target.email,
+      'Tu contraseña fue actualizada - AuraBox',
+      `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#1f2a44"><h2 style="margin:0 0 16px">Contraseña actualizada</h2><p>Hola ${escapeHtml(target.firstName || '')},</p><p>La contraseña de tu cuenta de AuraBox se cambió correctamente. Si no fuiste vos, pedí un nuevo restablecimiento ahora mismo o escribinos desde la sección Contacto.</p></div>`,
+    );
+    return { message: 'Contraseña actualizada. Ya podés iniciar sesión.' };
+  }
   async buildToken(user: any) {
     let managedClubId: number | null = null;
 

@@ -89,6 +89,11 @@ const NativeLoginPage: React.FC<NativeLoginPageProps> = ({ onLogin }) => {
             ¡Cuenta creada! Iniciá sesión para empezar a explorar.
           </p>
         )}
+       {reason === 'reset' && (
+          <p role="status" className="mb-4 rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-800 ring-1 ring-green-200">
+            Contraseña actualizada. Iniciá sesión con la nueva.
+          </p>
+        )}
         {reason === 'expired' && (
           <p role="status" className="mb-4 rounded-2xl bg-aurora-gold/15 px-4 py-3 text-sm text-aurora-navy ring-1 ring-aurora-gold/30">
             Tu sesión expiró. Iniciá sesión de nuevo para continuar.
@@ -158,8 +163,8 @@ const NativeLoginPage: React.FC<NativeLoginPageProps> = ({ onLogin }) => {
 
           <p className="text-center text-sm text-aurora-navy/60">
             ¿Olvidaste tu contraseña?{' '}
-            <Link to="/contact" className="font-semibold text-aurora-terracotta">
-              Escribinos
+            <Link to="/forgot-password" className="font-semibold text-aurora-terracotta">
+              Recuperala
             </Link>
           </p>
         </form>

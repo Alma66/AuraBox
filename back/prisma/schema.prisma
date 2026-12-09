@@ -938,6 +938,19 @@ model Notification {
   @@map("Notification")
 }
 
+model Password_Reset_Token {
+  id          Int       @id @default(autoincrement()) @map("ID")
+  accountType String    @map("Account_Type")
+  idAccount   Int       @map("ID_Account")
+  tokenHash   String    @unique @map("Token_Hash")
+  expiresAt   DateTime  @map("Expires_At")
+  usedAt      DateTime? @map("Used_At")
+  createdAt   DateTime  @default(now()) @map("Created_At")
+
+  @@index([accountType, idAccount])
+  @@map("Password_Reset_Token")
+}
+
 model Delivery_Survey {
   id              Int      @id @default(autoincrement()) @map("ID")
   idShipment      Int      @unique @map("ID_Shipment")

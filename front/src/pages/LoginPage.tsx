@@ -101,6 +101,11 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               Tu cuenta fue deshabilitada. Si creés que es un error, contactá al equipo de AuraBox.
             </p>
           )}
+          {reason === 'reset' && (
+            <p role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+              Contraseña actualizada. Iniciá sesión con la nueva.
+            </p>
+          )}
           {reason === 'expired' && (
             <p role="status" className="mt-4 rounded-xl border border-aurora-gold/30 bg-aurora-gold/10 px-3 py-2 text-sm text-aurora-navy">
               Tu sesión expiró. Iniciá sesión de nuevo para continuar.
@@ -158,8 +163,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
           <p className="text-center text-sm text-aurora-navy/60">
             ¿Olvidaste tu contraseña?{' '}
-            <Link to="/contact" className="font-semibold text-aurora-terracotta hover:text-aurora-terracottaDark">
-              Escribinos
+           <Link to="/forgot-password" className="font-semibold text-aurora-terracotta hover:text-aurora-terracottaDark">
+              Recuperala
             </Link>
           </p>
 
