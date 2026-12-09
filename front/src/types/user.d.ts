@@ -31,6 +31,7 @@ export interface User {
   floor?: string;
   details?: string;
   acceptsNewsletter?: boolean;
+  emailReminders?: boolean;
   showGenderPublicly?: boolean;
   homeLatitude?: string | null;
   homeLongitude?: string | null;

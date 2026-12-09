@@ -7,6 +7,7 @@ import EditPhoneField from '../common/EditPhoneField';
 import SettingsSection from '../common/SettingsSection';
 import { User } from '../../types/user';
 import api from '../../api/config';
+import { useAuth } from '../../App';
 
 interface LocationData {
   country: string;
@@ -25,10 +26,17 @@ interface UserProfileContentProps {
   onUserUpdate: () => void;
 }
 
+const errorMessage = (error: any, fallback: string): string => {
+  const message = error?.response?.data?.message;
+  if (Array.isArray(message)) return message.join('. ');
+  return typeof message === 'string' && message ? message : fallback;
+};
+
 const inputClass = "mt-1 block w-full rounded-xl border border-aurora-navy/15 bg-white px-3 py-2 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/50 focus:border-aurora-terracotta transition-all duration-200";
 const primaryBtnClass = "mt-4 bg-aurora-terracotta hover:bg-aurora-terracottaDark text-white px-6 py-2.5 rounded-full font-semibold text-sm shadow-aurora-sm transition-all duration-200";
 
 const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, user, onUserUpdate }) => {
+  const { updateUser } = useAuth();
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedFirstName, setEditedFirstName] = useState(user.firstName || '');
   const [editedLastName, setEditedLastName] = useState(user.lastName || '');
@@ -65,6 +73,10 @@ const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, 
   };
 
   const handleSaveName = async () => {
+    if (editedFirstName.trim().length < 2 || editedLastName.trim().length < 2) {
+      showFeedback(undefined, 'El nombre y el apellido deben tener al menos 2 caracteres');
+      return;
+    }
     try {
       await api.patch('/users/me', {
         firstName: editedFirstName.trim(),
@@ -72,9 +84,10 @@ const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, 
       });
       setIsEditingName(false);
       showFeedback('Nombre guardado correctamente');
+      updateUser({ firstName: editedFirstName.trim(), lastName: editedLastName.trim() });
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar el nombre');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar el nombre'));
     }
   };
 
@@ -85,8 +98,8 @@ const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, 
       setIsEditingGender(false);
       showFeedback('Género guardado correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar el género');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar el género'));
     }
   };
 
@@ -96,8 +109,8 @@ const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, 
       setIsEditingBirthDate(false);
       showFeedback('Fecha de nacimiento guardada');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar la fecha');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar la fecha'));
     }
   };
 
@@ -106,8 +119,8 @@ const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, 
       await api.patch('/users/me', { phoneNumber: newNumber || null });
       showFeedback('Teléfono guardado correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar el teléfono');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar el teléfono'));
     }
   };
 
@@ -135,13 +148,9 @@ const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, 
       });
       showFeedback('Ubicación guardada correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar la ubicación');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar la ubicación'));
     }
-  };
-
-  const handleNewsletterChange = () => {
-    onUserUpdate();
   };
 
   const handleGenderVisibilityChange = () => {
@@ -264,7 +273,8 @@ const UserProfileContent: React.FC<UserProfileContentProps> = ({ activeSection, 
         return (
           <SettingsSection
             acceptsNewsletter={!!user.acceptsNewsletter}
-            onNewsletterChange={handleNewsletterChange}
+            emailReminders={user.emailReminders !== false}
+            onSettingsChange={onUserUpdate}
           />
         );
 

@@ -53,9 +53,9 @@ const NativeAccountSectionPage: React.FC = () => {
   if (failed || !user) {
     return (
       <div role="alert" className="px-6 py-16 text-center">
-        <p className="text-5xl" aria-hidden="true">📡</p>
-        <h1 className="mt-4 font-display text-2xl font-mediumum text-aurora-navy">No pudimos cargar tus datos</h1>
-        <p className="mt-2 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
+        <p className="text-5xl" aria-hidden="true">ðŸ“¡</p>
+        <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">No pudimos cargar tus datos</h1>
+        <p className="mt-2 text-sm text-aurora-navy/60">RevisÃ¡ tu conexiÃ³n e intentÃ¡ de nuevo.</p>
         <button
           type="button"
           onClick={() => {

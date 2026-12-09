@@ -34,21 +34,21 @@ const cashNotice = (payment: PaymentInfo): { tone: string; title: string; text: 
     return {
       tone: 'bg-yellow-50 text-yellow-800',
       title: 'Pago en efectivo pendiente',
-      text: 'Abonás al recibir tu caja. El club confirma el cobro cuando te la entrega.',
+      text: 'AbonÃ¡s al recibir tu caja. El club confirma el cobro cuando te la entrega.',
     };
   }
   if (payment.paymentStatus === 'Exitoso') {
     return {
       tone: 'bg-green-50 text-green-800',
       title: 'Pago confirmado',
-      text: `Último pago en efectivo confirmado el ${formatDate(payment.paymentDate)}.`,
+      text: `Ãšltimo pago en efectivo confirmado el ${formatDate(payment.paymentDate)}.`,
     };
   }
   if (payment.paymentStatus === 'Rechazado') {
     return {
       tone: 'bg-red-50 text-red-700',
       title: 'Cobro no registrado',
-      text: 'El club no registró el cobro de tu última caja. Si ya pagaste, comunicate con el club.',
+      text: 'El club no registrÃ³ el cobro de tu Ãºltima caja. Si ya pagaste, comunicate con el club.',
     };
   }
   return null;
@@ -165,9 +165,9 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
       );
       setCancelTarget(null);
       setCancelReason('');
-      toast.success('Suscripción cancelada');
+      toast.success('SuscripciÃ³n cancelada');
     } catch (err: any) {
-      toast.error(getErrorMessage(err, 'No pudimos cancelar la suscripción. Intentá de nuevo.'));
+      toast.error(getErrorMessage(err, 'No pudimos cancelar la suscripciÃ³n. IntentÃ¡ de nuevo.'));
     } finally {
       setCancelling(false);
     }
@@ -186,9 +186,9 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
   if (failed) {
     return (
       <div role="alert" className="py-12 text-center">
-        <p className="text-5xl" aria-hidden="true">📡</p>
-        <h2 className="mt-4 font-display text-xl font-mediumumumum text-aurora-navy">No pudimos cargar tus suscripciones</h2>
-        <p className="mt-1 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
+        <p className="text-5xl" aria-hidden="true">ðŸ“¡</p>
+        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">No pudimos cargar tus suscripciones</h2>
+        <p className="mt-1 text-sm text-aurora-navy/60">RevisÃ¡ tu conexiÃ³n e intentÃ¡ de nuevo.</p>
         <button
           type="button"
           onClick={() => {
@@ -206,9 +206,9 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
   if (subscriptions.length === 0) {
     return (
       <div className="py-12 text-center">
-        <p className="text-5xl" aria-hidden="true">✨</p>
-        <h2 className="mt-4 font-display text-xl font-mediumumumum text-aurora-navy">Todavía no tenés suscripciones</h2>
-        <p className="mt-1 text-sm text-aurora-navy/60">Explorá clubes y elegí la caja que más te guste.</p>
+        <p className="text-5xl" aria-hidden="true">âœ¨</p>
+        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">TodavÃ­a no tenÃ©s suscripciones</h2>
+        <p className="mt-1 text-sm text-aurora-navy/60">ExplorÃ¡ clubes y elegÃ­ la caja que mÃ¡s te guste.</p>
         <button type="button" onClick={() => navigate('/explore')} className="btn-primary mt-5">
           Explorar clubes
         </button>
@@ -275,7 +275,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold uppercase tracking-wide text-aurora-terracotta">{club?.name || 'Club'}</p>
-                  <h2 className="truncate font-display text-lg font-mediumumumum leading-tight text-aurora-navy">{planName}</h2>
+                  <h2 className="truncate font-display text-lg font-medium leading-tight text-aurora-navy">{planName}</h2>
                   <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${PILL_COLORS[subscription.subscriptionStatus]}`}>
                     {STATUS_LABELS[subscription.subscriptionStatus]}
                   </span>
@@ -291,7 +291,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-aurora-navy/55">Frecuencia</dt>
-                  <dd className="font-medium text-aurora-navy">{plan?.frequency || '—'}</dd>
+                  <dd className="font-medium text-aurora-navy">{plan?.frequency || 'â€”'}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-aurora-navy/55">Inicio</dt>
@@ -299,13 +299,13 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
                 </div>
                 {status !== 'cancelled' && status !== 'finished' && (
                   <div className="flex justify-between gap-3">
-                    <dt className="text-aurora-navy/55">Próximo pago</dt>
+                    <dt className="text-aurora-navy/55">PrÃ³ximo pago</dt>
                     <dd className="font-medium text-aurora-navy">{formatDate(subscription.nextPaymentDate)}</dd>
                   </div>
                 )}
                 <div className="flex justify-between gap-3">
                   <dt className="text-aurora-navy/55">Medio de pago</dt>
-                  <dd className="font-medium text-aurora-navy">{methodName || '—'}</dd>
+                  <dd className="font-medium text-aurora-navy">{methodName || 'â€”'}</dd>
                 </div>
               </dl>
 
@@ -369,7 +369,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
 
       <BottomSheet
         open={cancelTarget !== null}
-        title="Cancelar suscripción"
+        title="Cancelar suscripciÃ³n"
         onClose={() => {
           if (!cancelling) setCancelTarget(null);
         }}
@@ -381,7 +381,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
               disabled={cancelling}
               className="min-h-[48px] w-full rounded-full bg-red-600 font-semibold text-white transition-transform active:scale-95 disabled:opacity-60"
             >
-              {cancelling ? 'Cancelando…' : 'Sí, cancelar suscripción'}
+              {cancelling ? 'Cancelandoâ€¦' : 'SÃ­, cancelar suscripciÃ³n'}
             </button>
             <button
               type="button"
@@ -389,13 +389,13 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
               disabled={cancelling}
               className="min-h-[48px] w-full rounded-full font-semibold text-aurora-navy active:bg-aurora-cream disabled:opacity-60"
             >
-              Mantener mi suscripción
+              Mantener mi suscripciÃ³n
             </button>
           </div>
         }
       >
         <p className="text-sm leading-relaxed text-aurora-navy/75">
-          Vas a dejar de recibir las cajas de <span className="font-bold text-aurora-navy">{cancelTarget?.planName}</span>. Esta acción no se
+          Vas a dejar de recibir las cajas de <span className="font-bold text-aurora-navy">{cancelTarget?.planName}</span>. Esta acciÃ³n no se
           puede deshacer.
         </p>
         <label htmlFor="cancel-reason" className="mb-1 mt-4 block text-sm font-bold text-aurora-navy">
@@ -407,7 +407,7 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
           value={cancelReason}
           onChange={(event) => setCancelReason(event.target.value)}
           maxLength={200}
-          placeholder="¿Por qué querés cancelar?"
+          placeholder="Â¿Por quÃ© querÃ©s cancelar?"
           className="input-aurora"
         />
       </BottomSheet>

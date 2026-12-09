@@ -29,6 +29,7 @@ export function mapApiUserToUser(data: any): User {
     country: data.country || '',
     locality: data.locality || '',
     acceptsNewsletter: Boolean(data.acceptsNewsletter),
+    emailReminders: data.emailReminders !== false,   
     showGenderPublicly: Boolean(data.showGenderPublicly),
     homeLatitude: data.homeLatitude ?? null,
     homeLongitude: data.homeLongitude ?? null,
