@@ -28,6 +28,7 @@ const USER_SELECT = {
   postalCode: true,
   active: true,
   acceptsNewsletter: true,
+  emailReminders: true,
   gender: true,
   country: true,
   showGenderPublicly: true,
@@ -134,6 +135,7 @@ export class UsersService {
     if (dto.locality !== undefined)      data.locality      = dto.locality;   
     if (dto.postalCode !== undefined)    data.postalCode    = dto.postalCode;
     if (dto.acceptsNewsletter !== undefined) data.acceptsNewsletter = dto.acceptsNewsletter;
+    if (dto.emailReminders !== undefined) data.emailReminders = dto.emailReminders;
     if (dto.gender !== undefined)        data.gender        = dto.gender;
     if (dto.country !== undefined)       data.country       = dto.country;
     if (dto.showGenderPublicly !== undefined) data.showGenderPublicly = dto.showGenderPublicly;
@@ -179,7 +181,68 @@ export class UsersService {
     ]);
     return { ok: true };
   }
-  
+
+  async exportMyData(id: number) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: USER_SELECT });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+
+    const [subscriptions, payments, shipments, reviews, favorites, surveys, categories] = await Promise.all([
+      this.prisma.user_Subscriptions.findMany({ where: { idUser: id }, orderBy: { startDate: 'desc' } }),
+      this.prisma.payment.findMany({
+        where: { idUser: id },
+        orderBy: { paymentDate: 'desc' },
+        select: {
+          id: true,
+          idUserSubscription: true,
+          idClub: true,
+          totalAmountPaid: true,
+          paymentDate: true,
+          paymentStatus: true,
+        },
+      }),
+      this.prisma.shipments.findMany({
+        where: { idUser: id },
+        orderBy: { id: 'desc' },
+        select: {
+          id: true,
+          idUserSubscriptions: true,
+          idClub: true,
+          boxMonthYear: true,
+          shipmentStatus: true,
+          actualDeliveryDate: true,
+          street: true,
+          addressNumber: true,
+          city: true,
+          province: true,
+          postalCode: true,
+        },
+      }),
+      this.prisma.reviews.findMany({
+        where: { idUser: id },
+        orderBy: { reviewDate: 'desc' },
+        select: { id: true, idClub: true, rating: true, title: true, comment: true, reviewDate: true },
+      }),
+      this.prisma.favorites.findMany({ where: { idUser: id } }),
+      this.prisma.delivery_Survey.findMany({ where: { idUser: id } }),
+      this.prisma.user_Category_Preference.findMany({ where: { idUser: id } }),
+    ]);
+
+    return JSON.parse(
+      JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        notice: 'Copia de tus datos personales en AuraBox (Ley 25.326, derecho de acceso).',
+        profile: sanitizeUser(user),
+        subscriptions,
+        payments,
+        shipments,
+        reviews,
+        favorites,
+        deliverySurveys: surveys,
+        categoryPreferences: categories,
+      }),
+    );
+  }
+
   async remove(id: number) {
     try {
       await this.prisma.user.delete({ where: { id } });

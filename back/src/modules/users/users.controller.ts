@@ -52,6 +52,13 @@ export class UsersController {
     return this.usersService.update(req.user.id, dto, true);
   }
 
+  @Roles('customer')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Get('me/export')
+  async exportMe(@Request() req: any) {
+    return this.usersService.exportMyData(req.user.id);
+  }
+
   @Roles('entrepreneur', 'admin')
   @Get('newsletter-subscribers/:idClub')
   async getNewsletterSubscribers(@Param('idClub', ParseIntPipe) idClub: number, @Request() req: any) {

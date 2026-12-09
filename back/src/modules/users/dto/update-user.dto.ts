@@ -95,6 +95,10 @@ export class UpdateUserDto {
   acceptsNewsletter?: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  emailReminders?: boolean;
+
+  @IsOptional()
   @IsString()
   gender?: string;
 

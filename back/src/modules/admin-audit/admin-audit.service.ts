@@ -61,6 +61,22 @@ export class AdminAuditService {
     }
   }
 
+    async listMine(idAdmin: number) {
+    const rows = await this.prisma.admin_Audit_Log.findMany({
+      where: { idAdmin },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      action: row.action,
+      entityType: row.entityType,
+      entityId: row.entityId,
+      detail: row.detail,
+      createdAt: row.createdAt.toISOString(),
+    }));
+  }
+
   async list(actionRaw?: string, pageRaw?: string) {
     const action = AUDIT_ACTIONS.find((item) => item === actionRaw);
     const parsed = Math.floor(Number(pageRaw));

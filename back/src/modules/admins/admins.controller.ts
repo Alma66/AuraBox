@@ -7,6 +7,8 @@ import { CreateAdminDto } from './dto/create-admin.dto';
 import { UpdateAdminDto } from './dto/update-admin.dto';
 import { SetAdminActiveDto } from './dto/set-admin-active.dto';
 import { SetAdminPasswordDto } from './dto/set-admin-password.dto';
+import { ChangeOwnPasswordDto } from './dto/change-own-password.dto';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -33,6 +35,43 @@ export class AdminsController {
       detail: `Alta del administrador ${dto.email}`,
     });
     return created;
+  }
+
+  @Get('me')
+  async getMe(@Request() req) {
+    return this.svc.findOne(req.user.id);
+  }
+
+  @Patch('me')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  async updateMe(@Body() dto: UpdateAdminDto, @Request() req) {
+    const updated = await this.svc.update(req.user.id, {
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+      phoneNumber: dto.phoneNumber,
+    });
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'admin.update',
+      entityType: 'Administrador',
+      entityId: req.user.id,
+      detail: 'Actualizó sus propios datos',
+    });
+    return updated;
+  }
+
+  @Patch('me/password')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  async changeMyPassword(@Body() dto: ChangeOwnPasswordDto, @Request() req) {
+    const result = await this.svc.changeOwnPassword(req.user.id, dto.currentPassword, dto.password);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'admin.password',
+      entityType: 'Administrador',
+      entityId: req.user.id,
+      detail: 'Cambió su propia contraseña',
+    });
+    return result;
   }
 
   @Get()

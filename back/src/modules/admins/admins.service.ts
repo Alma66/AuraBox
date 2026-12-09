@@ -144,6 +144,22 @@ export class AdminsService {
     return sanitize(updated);
   }
 
+  async changeOwnPassword(id: number, currentPassword: string, newPassword: string) {
+    const admin = await this.prisma.admins.findUnique({ where: { id }, select: { passwordHash: true } });
+    if (!admin) throw new NotFoundException('Admin no encontrado');
+    const matches = await bcrypt.compare(currentPassword, admin.passwordHash);
+    if (!matches) throw new BadRequestException('La contraseña actual es incorrecta');
+    if (currentPassword === newPassword) {
+      throw new BadRequestException('La nueva contraseña debe ser distinta de la actual');
+    }
+    const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await this.prisma.admins.update({
+      where: { id },
+      data: { passwordHash, updatedAt: new Date() },
+    });
+    return { message: 'Contraseña actualizada correctamente' };
+  }
+
   async setPassword(id: number, password: string) {
     const exists = await this.prisma.admins.findUnique({ where: { id }, select: { id: true } });
     if (!exists) throw new NotFoundException('Admin no encontrado');

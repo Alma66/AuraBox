@@ -24,6 +24,7 @@ interface AuthContextType {
   loading: boolean;
   login: (user: User) => Promise<User>;
   logout: () => void;
+  updateUser: (changes: Partial<User>) => void;
 }
 
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -94,6 +95,7 @@ const AdminAdminsPage = lazy(() => import('./pages/admin/AdminAdminsPage'));
 const AdminCustomerDetailPage = lazy(() => import('./pages/admin/AdminCustomerDetailPage'));
 const AdminCatalogsPage = lazy(() => import('./pages/admin/AdminCatalogsPage'));
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage'));
+const AdminProfilePage = lazy(() => import('./pages/admin/AdminProfilePage'));
 
 const PageFallback: React.FC = () => (
   <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-live="polite">
@@ -170,8 +172,12 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     localStorage.removeItem('access_token');
   }, []);
 
+  const updateUser = useCallback((changes: Partial<User>) => {
+    setUser((current) => (current ? { ...current, ...changes } : current));
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, userRole, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, userRole, loading, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
@@ -318,7 +324,7 @@ const AppContent: React.FC = () => {
         <Route path="/cart" element={pr(['customer'], isNativeApp() ? <NativeCartPage /> : <CartPage />)} />
         <Route path="/checkout" element={pr(['customer'], <CheckoutPage />)} />
         <Route path="/checkout/result" element={pr(['customer'], <CheckoutResultPage />)} />
-
+        
         <Route path="/entrepreneur/dashboard" element={pr(['entrepreneur'], <EntrepreneurDashboardPage />)} />
         <Route path="/entrepreneur/profile" element={pr(['entrepreneur'], <EntrepreneurProfilePage />)} />
 
@@ -380,14 +386,15 @@ const AppContent: React.FC = () => {
         <Route path="/admin/clubs" element={pr(['admin'], <AdminClubsPage />)} />
         <Route path="/admin/licenses" element={pr(['admin'], <AdminLicensesPage />)} />
         <Route path="/admin/users" element={pr(['admin'], <AdminUsersPage />)} />
-        <Route path="/admin/users/customer/:id" element={pr(['admin'], <AdminCustomerDetailPage />)} />       
+        <Route path="/admin/users/customer/:id" element={pr(['admin'], <AdminCustomerDetailPage />)} />
         <Route path="/admin/payments" element={pr(['admin'], <AdminPaymentsPage />)} />
         <Route path="/admin/reviews" element={pr(['admin'], <AdminReviewsPage />)} />
         <Route path="/admin/rules" element={pr(['admin'], <AdminRulesPage />)} />
         <Route path="/admin/admins" element={pr(['admin'], <AdminAdminsPage />)} />
         <Route path="/admin/catalogs" element={pr(['admin'], <AdminCatalogsPage />)} />
         <Route path="/admin/audit" element={pr(['admin'], <AdminAuditPage />)} />
-
+        <Route path="/admin/profile" element={pr(['admin'], <AdminProfilePage />)} />
+        
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

@@ -92,7 +92,7 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
     });
     const users = await this.prisma.user.findMany({
       where: { id: { in: Array.from(new Set(subscriptions.map((sub) => sub.idUser))) }, active: true },
-      select: { id: true, firstName: true, email: true },
+      select: { id: true, firstName: true, email: true, emailReminders: true },
     });
     const methodIds = Array.from(
       new Set(subscriptions.map((sub) => sub.idPaymentMethods).filter((id): id is number => typeof id === 'number')),
@@ -142,8 +142,8 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
       if (!created) continue;
       notified += 1;
 
-      if (emailsEnabled && emailed < MAX_EMAILS_PER_RUN && user.email) {
-        const html = `<div style="font-family:Arial,sans-serif;color:#1F3350;max-width:480px;margin:0 auto">
+      if (emailsEnabled && emailed < MAX_EMAILS_PER_RUN && user.email && user.emailReminders) {
+          const html = `<div style="font-family:Arial,sans-serif;color:#1F3350;max-width:480px;margin:0 auto">
 <h2 style="margin:0 0 12px">Hola ${escapeHtml(user.firstName)}</h2>
 <p style="margin:0 0 12px">Tu suscripción <strong>${escapeHtml(plan.name)}</strong> se renueva ${when}, el ${escapeHtml(dueLabel)}.</p>
 <p style="margin:0 0 20px">${escapeHtml(payNote)}</p>

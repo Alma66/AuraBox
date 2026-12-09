@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "Email_Reminders" BOOLEAN NOT NULL DEFAULT true;

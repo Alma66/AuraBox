@@ -97,7 +97,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
             <Link to="/admin/dashboard" className="lg:hidden" aria-label="Ir al resumen">
               <img src="/aurabox-mark.svg" alt="AuraBox" className="h-8 w-8 rounded-lg" />
             </Link>
-            <p className="truncate font-display text-lg font-medium text-aurora-navy">{active ? active.label : 'Administración'}</p>
+            <p className="truncate font-display text-lg font-medium text-aurora-navy">{active ? active.label : pathname === '/admin/profile' ? 'Mi perfil' : 'Administración'}</p>
           </div>
           <div className="relative" ref={userMenuRef}>
             <button
@@ -119,8 +119,12 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
                   <p className="truncate text-sm font-semibold text-aurora-navy">{fullName}</p>
                   <p className="truncate text-xs text-aurora-navy/50">{user?.email}</p>
                 </div>
-                <Link to="/" className="flex min-h-[44px] items-center gap-3 px-4 text-sm text-aurora-navy/80 hover:bg-aurora-cream">
+                <Link to="/admin/profile" className="flex min-h-[44px] items-center gap-3 px-4 text-sm text-aurora-navy/80 hover:bg-aurora-cream">
                   <Icon name="user" className="h-4 w-4" />
+                  Mi perfil
+                </Link>
+                <Link to="/" className="flex min-h-[44px] items-center gap-3 px-4 text-sm text-aurora-navy/80 hover:bg-aurora-cream">
+                  <Icon name="arrow" className="h-4 w-4" />
                   Ver sitio público
                 </Link>
                 <button

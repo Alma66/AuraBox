@@ -605,6 +605,7 @@ model User {
   birthDate         DateTime?    @map("Birth_Date")
   phoneNumber    String?      @map("Phone_Number")
   acceptsNewsletter Boolean     @default(false) @map("Accepts_Newsletter")
+  emailReminders    Boolean     @default(true) @map("Email_Reminders")
   gender             String?      @map("Gender")
   country            String?      @map("Country")
   showGenderPublicly Boolean      @default(false) @map("Show_Gender_Publicly")
