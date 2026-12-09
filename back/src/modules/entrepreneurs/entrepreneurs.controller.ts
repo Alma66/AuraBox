@@ -76,6 +76,14 @@ export class EntrepreneursController {
     return club;
   }
 
+  @Roles('entrepreneur')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Get('me/export')
+  async exportMe(@Request() req: any) {
+    const club = await this.clubsService.findClubByEntrepreneur(req.user.id);
+    return this.entrepreneursService.exportMyData(req.user.id, club);
+  }
+
   @Roles('admin')
   @Get()
   async findAll() {

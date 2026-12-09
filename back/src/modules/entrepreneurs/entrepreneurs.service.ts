@@ -75,6 +75,26 @@ export class EntrepreneursService {
     };
   }
 
+    async exportMyData(id: number, club: unknown) {
+    const profile = await this.findOne(id);
+    const licenses = await this.prisma.entrepreneur_Licenses.findMany({
+      where: { idEntrepreneurs: id },
+      orderBy: { id: 'asc' },
+    });
+    return JSON.parse(
+      JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          notice: 'Copia de tus datos personales en AuraBox (Ley 25.326, derecho de acceso).',
+          profile,
+          club,
+          licenses,
+        },
+        (_key, value) => (typeof value === 'bigint' ? value.toString() : value),
+      ),
+    );
+  }
+  
   async findByEmail(email: string) {
     return this.prisma.entrepreneurs.findUnique({ where: { email } });
   }

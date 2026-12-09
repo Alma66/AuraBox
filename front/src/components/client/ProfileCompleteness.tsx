@@ -1,12 +1,13 @@
 import React from 'react';
 import { User } from '../../types/user';
 
-export type CompletenessSection = 'profile' | 'location';
+export type CompletenessSection = string;
 
 interface ProfileCompletenessProps {
   user: User;
   onNavigate: (section: CompletenessSection) => void;
   compact?: boolean;
+  variant?: 'customer' | 'entrepreneur';
 }
 
 interface Item {
@@ -17,7 +18,14 @@ interface Item {
 
 const hasText = (value: unknown): boolean => typeof value === 'string' && value.trim().length > 0;
 
-const ProfileCompleteness: React.FC<ProfileCompletenessProps> = ({ user, onNavigate, compact = false }) => {
+const ProfileCompleteness: React.FC<ProfileCompletenessProps> = ({ user, onNavigate, compact = false, variant = 'customer' }) => {
+  const isEntrepreneur = variant === 'entrepreneur';
+  const businessItems: Item[] = isEntrepreneur
+    ? [
+        { label: 'CUIT / CUIL', done: hasText(user.cuitCuil), section: 'business-info' },
+        { label: 'Descripción del negocio', done: hasText(user.bio), section: 'business-info' },
+      ]
+    : [];
   const items: Item[] = [
     { label: 'Nombre y apellido', done: hasText(user.firstName) && hasText(user.lastName), section: 'profile' },
     { label: 'Fecha de nacimiento', done: hasText(user.birthDate), section: 'profile' },
@@ -25,10 +33,11 @@ const ProfileCompleteness: React.FC<ProfileCompletenessProps> = ({ user, onNavig
     { label: 'Teléfono', done: hasText(user.phoneNumber), section: 'profile' },
     { label: 'Documento', done: Boolean(user.documentNumber), section: 'profile' },
     {
-      label: 'Dirección de entrega',
+      label: isEntrepreneur ? 'Dirección' : 'Dirección de entrega',
       done: hasText(user.streetAddress || user.street) && hasText(user.city) && hasText(user.postalCode),
       section: 'location',
     },
+    ...businessItems,
   ];
   const completed = items.filter((item) => item.done).length;
   const percent = Math.round((completed / items.length) * 100);
@@ -49,7 +58,9 @@ const ProfileCompleteness: React.FC<ProfileCompletenessProps> = ({ user, onNavig
         </span>
         <div>
           <p className="text-sm font-semibold text-aurora-navy">Tu perfil está completo</p>
-          <p className="text-xs text-aurora-navy/60">Así podemos entregarte tus cajas sin demoras.</p>
+          <p className="text-xs text-aurora-navy/60">
+            {isEntrepreneur ? 'Tus datos y los de tu negocio están al día.' : 'Así podemos entregarte tus cajas sin demoras.'}
+          </p>
         </div>
       </div>
     );

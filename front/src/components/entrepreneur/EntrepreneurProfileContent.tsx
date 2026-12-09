@@ -7,7 +7,9 @@ import LocationSection from '../common/LocationSection';
 import EditPhoneField from '../common/EditPhoneField';
 import EntrepreneurSettingsSection from './EntrepreneurSettingsSection';
 import ClubBusinessInfoSection from './ClubBusinessInfoSection';
+import EntrepreneurAccountSettings from './EntrepreneurAccountSettings';
 import api from '../../api/config';
+import { useAuth } from '../../App';
 
 interface LocationData {
   country: string;
@@ -35,10 +37,17 @@ interface EntrepreneurProfileContentProps {
   onUserUpdate: () => void;
 }
 
+const errorMessage = (error: any, fallback: string): string => {
+  const message = error?.response?.data?.message;
+  if (Array.isArray(message)) return message.join('. ');
+  return typeof message === 'string' && message ? message : fallback;
+};
+
 const inputClass = "mt-1 block w-full rounded-lg border border-aurora-navy/15 bg-white px-3 py-2 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-navy/30 focus:border-aurora-navy transition-all duration-200";
 const primaryBtnClass = "mt-4 bg-aurora-navy hover:bg-aurora-navyDark text-white px-5 py-2.5 rounded-lg font-semibold text-sm shadow-aurora-sm transition-all duration-200";
 
 const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({ activeSection, user, managedClub, onUserUpdate }) => {
+  const { updateUser } = useAuth();
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedFirstName, setEditedFirstName] = useState(user.firstName || '');
   const [editedLastName, setEditedLastName] = useState(user.lastName || '');
@@ -77,6 +86,10 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
   };
 
   const handleSaveName = async () => {
+    if (editedFirstName.trim().length < 2 || editedLastName.trim().length < 2) {
+      showFeedback(undefined, 'El nombre y el apellido deben tener al menos 2 caracteres');
+      return;
+    }
     try {
       await api.patch('/entrepreneurs/me', {
         firstName: editedFirstName.trim(),
@@ -84,9 +97,10 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       });
       setIsEditingName(false);
       showFeedback('Nombre guardado correctamente');
+      updateUser({ firstName: editedFirstName.trim(), lastName: editedLastName.trim() });
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar el nombre');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar el nombre'));
     }
   };
 
@@ -97,8 +111,8 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       setIsEditingGender(false);
       showFeedback('Género guardado correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar el género');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar el género'));
     }
   };
 
@@ -108,8 +122,8 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       setIsEditingBirthDate(false);
       showFeedback('Fecha de nacimiento guardada');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar la fecha');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar la fecha'));
     }
   };
 
@@ -118,19 +132,24 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       await api.patch('/entrepreneurs/me', { phoneNumber: newNumber || null });
       showFeedback('Teléfono guardado correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar el teléfono');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar el teléfono'));
     }
   };
 
   const handleSaveTaxId = async () => {
+    const digits = editedTaxId.replace(/\D/g, '');
+    if (digits.length > 0 && digits.length !== 11) {
+      showFeedback(undefined, 'El CUIT/CUIL debe tener 11 dígitos');
+      return;
+    }
     try {
-      await api.patch('/entrepreneurs/me', { cuitCuil: editedTaxId ? parseInt(editedTaxId) : null });
+      await api.patch('/entrepreneurs/me', { cuitCuil: digits ? parseInt(digits, 10) : null });
       setIsEditingTaxId(false);
       showFeedback('CUIT/CUIL guardado correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar el CUIT/CUIL');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar el CUIT/CUIL'));
     }
   };
 
@@ -140,8 +159,8 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       setIsEditingBio(false);
       showFeedback('Descripción guardada correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar la descripción');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar la descripción'));
     }
   };
 
@@ -169,8 +188,8 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
       });
       showFeedback('Ubicación guardada correctamente');
       onUserUpdate();
-    } catch {
-      showFeedback(undefined, 'Error al guardar la ubicación');
+    } catch (error) {
+      showFeedback(undefined, errorMessage(error, 'Error al guardar la ubicación'));
     }
   };
 
@@ -272,8 +291,8 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
                 onEdit={() => setIsEditingBio(true)}
                 onCancel={() => { setEditedBio(user.bio || ''); setIsEditingBio(false); }}
               >
-                <textarea value={editedBio} onChange={(e) => setEditedBio(e.target.value)} rows={4} maxLength={500} className={inputClass} placeholder="Contanos de qué se trata tu emprendimiento, hace cuánto existe, qué lo hace especial..." />
-                <p className="text-xs text-aurora-navy/50 mt-1">{editedBio.length}/500</p>
+                <textarea value={editedBio} onChange={(e) => setEditedBio(e.target.value)} rows={4} maxLength={400} className={inputClass} placeholder="Contanos de qué se trata tu emprendimiento, hace cuánto existe, qué lo hace especial..." />
+                <p className="text-xs text-aurora-navy/50 mt-1">{editedBio.length}/400</p>
                 <button onClick={handleSaveBio} className="mt-2 bg-aurora-navy hover:bg-aurora-navyDark text-white px-5 py-2.5 rounded-lg font-semibold text-sm shadow-aurora-sm transition-all duration-200">Guardar Descripción</button>
               </EditProfileField>
               {managedClub ? (
@@ -334,10 +353,18 @@ const EntrepreneurProfileContent: React.FC<EntrepreneurProfileContentProps> = ({
           />
         );
       case 'settings':
-        return managedClub ? (
-          <EntrepreneurSettingsSection clubId={String(managedClub.id)} />
-        ) : (
-          <p className="text-aurora-navy/60">Necesitás tener un club asociado para acceder a la configuración.</p>
+        return (
+          <div className="space-y-10">
+            <EntrepreneurAccountSettings />
+            <div>
+              <h3 className="mb-4 font-display text-2xl font-medium text-aurora-navy">Configuración del club</h3>
+              {managedClub ? (
+                <EntrepreneurSettingsSection clubId={String(managedClub.id)} />
+              ) : (
+                <p className="text-aurora-navy/60">Necesitás tener un club asociado para acceder a la configuración del club.</p>
+              )}
+            </div>
+          </div>
         );
       default:
         return <p className="text-aurora-navy/60">Seleccioná una sección del menú.</p>;

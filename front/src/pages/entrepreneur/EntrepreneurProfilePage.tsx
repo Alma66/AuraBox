@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import EntrepreneurProfileContent from '../../components/entrepreneur/EntrepreneurProfileContent';
+import ProfileCompleteness from '../../components/client/ProfileCompleteness';
 import api, { getResponseData } from '../../api/config';
 import { User } from '../../types/user';
 import { useAuth } from '../../App';
@@ -27,6 +28,7 @@ function mapApiEntrepreneurToUser(data: any): User {
     birthDate: data.birthDate ? data.birthDate.split('T')[0] : '',
     phoneNumber: data.phoneNumber,
     cuitCuil: data.cuitCuil ? String(data.cuitCuil) : '',
+    bio: data.bio || '',
     city: data.city || '',
     province: data.province || '',
     locality: data.province || '',
@@ -102,8 +104,22 @@ const EntrepreneurProfilePage: React.FC = () => {
             {loggedInUser.firstName} {loggedInUser.lastName}
           </h1>
           <p className="mt-2 text-white/80">{loggedInUser.email}</p>
+          {loggedInUser.registeredDate && (
+            <p className="mt-1 text-xs text-white/60">
+              Emprendedor desde {new Date(loggedInUser.registeredDate).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })}
+            </p>
+          )}
         </div>
       </div>
+
+      <ProfileCompleteness
+        user={loggedInUser}
+        variant="entrepreneur"
+        onNavigate={(section) => {
+          setSearchParams({ tab: section }, { replace: true });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {managedClub && (
         <Link
