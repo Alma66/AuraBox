@@ -7,7 +7,7 @@ const rateFromEnv = (name: string, fallback: number) => {
 
 export const COMMISSION_RATE = rateFromEnv('COMMISSION_RATE', 0.08);
 
-export const GATEWAY_FEE_RATE = rateFromEnv('GATEWAY_FEE_RATE', 0.0725);
+export const GATEWAY_FEE_RATE = rateFromEnv('GATEWAY_FEE_RATE', 0.0761);
 
 export const MIN_PLAN_PRICE = 200;
 

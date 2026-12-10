@@ -189,7 +189,7 @@ Arriba se ve cuántos pedidos están pendientes o en camino y cuánto gastaste e
     body: `Dónde: menú lateral, Finanzas, pestaña Caja y movimientos.
 Es tu libro de caja: ahí anotás lo que entra y lo que sale.
 Para registrar un movimiento: Tipo (Ingreso o Egreso), Categoría, Descripción (por ejemplo Pago de alquiler del local), Monto en pesos y Fecha (opcional). El estado puede ser Pendiente, Confirmado o Pagado.
-AuraBox cobra el 8% del precio del plan, sin contar el envío. Si el cliente paga con tarjeta o Mercado Pago, además se descuenta el costo de la pasarela de pago, estimado en 7,25%; con transferencia o efectivo no hay costo de pasarela. No hay abono mensual. El precio que ve el cliente es el que cargás en el plan.
+AuraBox cobra el 8% del precio del plan, sin contar el envío. Si el cliente paga con tarjeta o Mercado Pago, además se descuenta el costo de la pasarela de pago, estimado en 7,61%; con transferencia o efectivo no hay costo de pasarela. No hay abono mensual. El precio que ve el cliente es el que cargás en el plan.
 La comisión que cobra AuraBox aparece como un movimiento (Comisión AuraBox pagada).
 Se puede buscar por descripción, filtrar y exportar a CSV, y hay un resumen por mes.
 Consejo: anotá los gastos apenas ocurren, así la rentabilidad refleja la realidad. No des consejos contables ni impositivos.`,

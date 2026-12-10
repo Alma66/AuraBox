@@ -11,7 +11,7 @@ import LoadError from '../../../../components/entrepreneur/LoadError';
 import SafeImage from '../../../../components/common/SafeImage';
 
 const COMMISSION_RATE = 0.08;
-const GATEWAY_FEE_RATE = 0.0725;
+const GATEWAY_FEE_RATE = 0.0761;
 const MIN_PRICE = 200;
 const MAX_PRICE = 99999999;
 const MAX_DISCOUNT = 90;
