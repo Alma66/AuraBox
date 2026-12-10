@@ -4,7 +4,7 @@ import {
   LineChart, Line, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts';
-import { FeedbackTrendsData, ReviewHighlight } from '../../types/analystics';
+import { FeedbackTrendsData, ReviewHighlight } from '../../types/analytics';
 
 interface FeedbackTrendsContentProps {
   activeSection: string;

@@ -6,7 +6,7 @@ import SectionedContentPage, { GroupDef } from '../../../components/entrepreneur
 import ClubStatsContent from '../../../components/entrepreneur/ClubStatsContent';
 import SalesReportsContent from '../../../components/entrepreneur/SalesReportsContent';
 import FeedbackTrendsContent from '../../../components/entrepreneur/FeedbackTrendsContent';
-import { ClubStatsData, FeedbackTrendsData, SalesReportData } from '../../../types/analystics';
+import { ClubStatsData, FeedbackTrendsData, SalesReportData } from '../../../types/analytics';
 
 const PAGE_SIZE = 20;
 

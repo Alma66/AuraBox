@@ -4,7 +4,7 @@ import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList,
 } from 'recharts';
-import { ClubStatsData } from '../../types/analystics';
+import { ClubStatsData } from '../../types/analytics';
 
 interface ClubStatsContentProps {
   activeSection: string;

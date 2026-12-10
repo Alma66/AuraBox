@@ -3,7 +3,7 @@ import {
   BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts';
-import { SalesReportData } from '../../types/analystics';
+import { SalesReportData } from '../../types/analytics';
 
 interface SalesReportsContentProps {
   activeSection: string;
