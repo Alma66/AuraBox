@@ -3,10 +3,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateCartItemDto } from './dto/create-cart-item.dto';
 import { CheckoutCartDto } from './dto/checkout-cart.dto';
 import {
-  AURABOX_COMMISSION,
   AUTO_CONFIRM_TRANSFERS,
+  MIN_PLAN_PRICE,
   PAYMENT_METHOD_CODES,
   PaymentMethodCode,
+  splitPayment,
 } from '../payments/payments.constants';
 import { nextPaymentFrom, priceFor } from '../../common/utils/billing';
 import { findOrCreateMethod, getAcceptedCodes } from '../../common/utils/payment-methods';
@@ -280,7 +281,7 @@ export class CartItemService {
       }
 
       const planAmount = priceFor(plan, code);
-      if (!Number.isFinite(planAmount) || planAmount <= AURABOX_COMMISSION) {
+      if (!Number.isFinite(planAmount) || planAmount <= MIN_PLAN_PRICE) {
         throw new BadRequestException(`El precio de "${plan.name}" no es válido`);
       }
 
@@ -332,7 +333,8 @@ export class CartItemService {
 
       const results: any[] = [];
 
-      for (const { plan, amount } of toCreate) {
+            for (const { plan, amount, planAmount } of toCreate) {
+        const split = splitPayment({ planAmount, totalAmount: amount, code });
         const sub = await tx.user_Subscriptions.create({
           data: {
             idUser,
@@ -358,8 +360,8 @@ export class CartItemService {
                 ? this.mercadoPago.pendingMarker(mpOrder.orderId, mpRef)
                 : null,
             totalAmountPaid: String(amount),
-            clubAmount: String(amount - AURABOX_COMMISSION),
-            commissionAmount: String(AURABOX_COMMISSION),
+            clubAmount: String(split.clubAmount),
+            commissionAmount: String(split.commission),
             paymentDate: now,
             paymentStatus: paymentStatus as any,
           },

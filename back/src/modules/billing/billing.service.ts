@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AURABOX_COMMISSION, codeFromMethodName } from '../payments/payments.constants';
+import { MIN_PLAN_PRICE, codeFromMethodName, splitPayment } from '../payments/payments.constants';
 import { nextFutureDate, priceFor } from '../../common/utils/billing';
 import { courierFee } from '../../common/utils/shipping';
 
@@ -142,11 +142,12 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       const code = method ? codeFromMethodName(method.method) : null;
       const isCash = code === 'efectivo';
       const planAmount = priceFor(plan, code);
-      if (!next || !Number.isFinite(planAmount) || planAmount <= AURABOX_COMMISSION) {
+      if (!next || !Number.isFinite(planAmount) || planAmount <= MIN_PLAN_PRICE) {
         skipped += 1;
         continue;
       }
       const amount = planAmount + shippingFeeFor(sub.idUser, plan.idClub);
+      const split = splitPayment({ planAmount, totalAmount: amount, code });
 
       const charged = await this.prisma.$transaction(async (tx) => {
         const claimed = await tx.user_Subscriptions.updateMany({
@@ -166,8 +167,8 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
             idPaymentMethods: sub.idPaymentMethods ?? undefined,
             idGatewayTransaction: isCash ? null : `SIM-R-${now.getTime()}-${sub.id}`,
             totalAmountPaid: String(amount),
-            clubAmount: String(amount - AURABOX_COMMISSION),
-            commissionAmount: String(AURABOX_COMMISSION),
+            clubAmount: String(split.clubAmount),
+            commissionAmount: String(split.commission),
             paymentDate: now,
             paymentStatus: (isCash ? 'Pendiente' : 'Exitoso') as any,
           },

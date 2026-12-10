@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, ForbiddenException, BadRequestException 
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
-import { AURABOX_COMMISSION, codeFromMethodName } from './payments.constants';
+import { MIN_PLAN_PRICE, PaymentMethodCode, codeFromMethodName, splitPayment } from './payments.constants';
 
 
 function sanitize(payment: any) {
@@ -49,17 +49,22 @@ export class PaymentsService {
       throw new BadRequestException('El club no coincide con el de la suscripción');
     }
 
+    let methodCode: PaymentMethodCode | null = null;
     if (dto.idPaymentMethods) {
       const pm = await this.prisma.payment_Methods.findUnique({ where: { id: dto.idPaymentMethods } });
       if (!pm) throw new NotFoundException('Método de pago no encontrado');
+      methodCode = codeFromMethodName(pm.method);
     }
 
     const totalAmountPaid = Number(dto.totalAmountPaid);
-    if (!Number.isFinite(totalAmountPaid) || totalAmountPaid <= AURABOX_COMMISSION) {
-      throw new BadRequestException('El monto debe ser mayor a la comisión de la plataforma');
+    if (!Number.isFinite(totalAmountPaid) || totalAmountPaid <= MIN_PLAN_PRICE) {
+      throw new BadRequestException(`El monto debe ser mayor a $${MIN_PLAN_PRICE}`);
     }
-    const commissionAmount = AURABOX_COMMISSION;
-    const clubAmount = totalAmountPaid - commissionAmount;
+    const { commission: commissionAmount, clubAmount } = splitPayment({
+      planAmount: totalAmountPaid,
+      totalAmount: totalAmountPaid,
+      code: methodCode,
+    });
 
     const data: any = {
       idUserSubscription: dto.idUserSubscription,

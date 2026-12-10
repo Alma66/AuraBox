@@ -3,7 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateSubscriptionTypeDto } from './dto/create-subscription-types.dto';
 import { UpdateSubscriptionTypeDto } from './dto/update-subscription-types.dto';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { AURABOX_COMMISSION } from '../payments/payments.constants';
+import { MIN_PLAN_PRICE } from '../payments/payments.constants';
 import { priceFor } from '../../common/utils/billing';
 import { Prisma, Frequency } from '@prisma/client';
 import { WishlistAlertsService } from '../favorites/wishlist-alerts.service';
@@ -43,8 +43,8 @@ export class SubscriptionTypesService {
 
   private assertPricing(price: unknown, cash: unknown, transfer: unknown) {
     const base = Number(price);
-    if (!Number.isFinite(base) || base <= AURABOX_COMMISSION) {
-      throw new BadRequestException(`El precio debe ser mayor a $${AURABOX_COMMISSION}`);
+    if (!Number.isFinite(base) || base <= MIN_PLAN_PRICE) {
+      throw new BadRequestException(`El precio debe ser mayor a $${MIN_PLAN_PRICE}`);
     }
     if (base > 99999999) {
       throw new BadRequestException('El precio es demasiado alto');
@@ -60,7 +60,7 @@ export class SubscriptionTypesService {
       priceFor({ basePrice: base, transferDiscount: transfer }, 'transferencia'),
       priceFor({ basePrice: base, cashDiscount: cash }, 'efectivo'),
     );
-    if (lowestPrice <= AURABOX_COMMISSION) {
+    if (lowestPrice <= MIN_PLAN_PRICE) {
       throw new BadRequestException('Con los descuentos el precio queda por debajo del mínimo');
     }
   }

@@ -10,7 +10,9 @@ import ConfirmDialog from '../../../../components/admin/ConfirmDialog';
 import LoadError from '../../../../components/entrepreneur/LoadError';
 import SafeImage from '../../../../components/common/SafeImage';
 
-const AURABOX_COMMISSION = 200;
+const COMMISSION_RATE = 0.08;
+const GATEWAY_FEE_RATE = 0.0725;
+const MIN_PRICE = 200;
 const MAX_PRICE = 99999999;
 const MAX_DISCOUNT = 90;
 const MAX_INCLUDES = 10;
@@ -172,7 +174,7 @@ const EditSubscriptionsPage: React.FC = () => {
     setFormData({
       name: plan.name,
       description: plan.description,
-      price: String(Math.max(0, plan.price - AURABOX_COMMISSION)),
+      price: String(plan.price),
       frequency: plan.deliveryFrequency,
       descuentoTransferencia: String(plan.descuentoTransferencia ?? 0),
       descuentoEfectivo: String(plan.descuentoEfectivo ?? 0),
@@ -210,7 +212,8 @@ const EditSubscriptionsPage: React.FC = () => {
     if (name.length < 2) return 'El nombre debe tener al menos 2 caracteres.';
     const price = Number(formData.price);
     if (formData.price === '' || !Number.isFinite(price) || price <= 0) return 'Ingresá tu precio, mayor a 0.';
-    if (price + AURABOX_COMMISSION > MAX_PRICE) return 'El precio es demasiado alto.';
+    if (price <= MIN_PRICE) return `El precio debe ser mayor a $${MIN_PRICE}.`;
+    if (price > MAX_PRICE) return 'El precio es demasiado alto.';
     const discounts = [Number(formData.descuentoEfectivo || 0), Number(formData.descuentoTransferencia || 0)];
     if (discounts.some((value) => !Number.isFinite(value) || value < 0 || value > MAX_DISCOUNT)) {
       return `Los descuentos deben estar entre 0 y ${MAX_DISCOUNT}%.`;
@@ -221,7 +224,7 @@ const EditSubscriptionsPage: React.FC = () => {
   const buildPayload = () => ({
     name: String(formData.name).trim(),
     description: String(formData.description ?? '').trim(),
-    price: Math.round(Number(formData.price) * 100) / 100 + AURABOX_COMMISSION,
+    price: Math.round(Number(formData.price) * 100) / 100,
     frequency: formData.frequency,
     cashDiscount: Number(formData.descuentoEfectivo) || 0,
     transferDiscount: Number(formData.descuentoTransferencia) || 0,
@@ -326,7 +329,11 @@ const EditSubscriptionsPage: React.FC = () => {
   };
 
   const renderPlanForm = () => {
-    const total = Number(formData.price || 0) + AURABOX_COMMISSION;
+    const price = Number(formData.price || 0);
+    const commission = Math.round(price * COMMISSION_RATE * 100) / 100;
+    const gatewayFee = Math.round(price * GATEWAY_FEE_RATE * 100) / 100;
+    const fmt = (value: number) => `$${value.toLocaleString('es-AR')}`;
+    const pct = (rate: number) => (rate * 100).toLocaleString('es-AR', { maximumFractionDigits: 2 });
     return (
       <div className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -342,7 +349,7 @@ const EditSubscriptionsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="plan-price" className="block text-sm font-semibold text-aurora-navy mb-1">Tu precio (ARS) *</label>
+            <label htmlFor="plan-price" className="block text-sm font-semibold text-aurora-navy mb-1">Precio del plan (ARS) *</label>
             <input
               id="plan-price"
               type="number"
@@ -354,9 +361,10 @@ const EditSubscriptionsPage: React.FC = () => {
               className={inputClass}
             />
             <div className="mt-2 bg-aurora-navy/5 border border-aurora-navy/10 rounded-lg px-3 py-2 text-xs text-aurora-navy space-y-0.5">
-              <p className="flex justify-between"><span>Tu precio:</span><span>${Number(formData.price || 0).toLocaleString('es-AR')}</span></p>
-              <p className="flex justify-between"><span>Comisión AuraBox:</span><span>${AURABOX_COMMISSION.toLocaleString('es-AR')}</span></p>
-              <p className="flex justify-between font-semibold border-t border-aurora-navy/10 mt-1 pt-1"><span>Precio total que verá el cliente:</span><span>${total.toLocaleString('es-AR')}</span></p>
+              <p className="flex justify-between"><span>Precio que verá el cliente:</span><span>{fmt(price)}</span></p>
+              <p className="flex justify-between"><span>Comisión AuraBox ({pct(COMMISSION_RATE)}%):</span><span>-{fmt(commission)}</span></p>
+              <p className="flex justify-between font-semibold border-t border-aurora-navy/10 mt-1 pt-1"><span>Te queda con transferencia o efectivo:</span><span>{fmt(price - commission)}</span></p>
+              <p className="flex justify-between"><span>Te queda con tarjeta o Mercado Pago (pasarela {pct(GATEWAY_FEE_RATE)}%):</span><span>{fmt(price - commission - gatewayFee)}</span></p>
             </div>
           </div>
         </div>
