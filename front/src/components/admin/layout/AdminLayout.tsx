@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../App';
 import Icon from '../../entrepreneur/layout/Icon';
 import { ADMIN_SECTIONS, resolveAdminSection } from '../../../config/adminNav';
-
+import { allowAdminPublicSite } from '../../../utils/adminLanding';
 interface AdminLayoutProps {
   children: React.ReactNode;
   onLogout: () => void;
@@ -82,9 +82,10 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
 
         <div className="flex-shrink-0 border-t border-white/10 p-3">
           <Link
-            to="/"
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-aurora-cream/60 transition-colors hover:bg-white/5 hover:text-white"
-          >
+          to="/"
+          onClick={allowAdminPublicSite}
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-aurora-cream/60 transition-colors hover:bg-white/5 hover:text-white"
+        >
             <Icon name="chevronLeft" className="h-5 w-5 flex-shrink-0" />
             <span>Ver sitio público</span>
           </Link>
@@ -123,7 +124,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children, onLogout }) => {
                   <Icon name="user" className="h-4 w-4" />
                   Mi perfil
                 </Link>
-                <Link to="/" className="flex min-h-[44px] items-center gap-3 px-4 text-sm text-aurora-navy/80 hover:bg-aurora-cream">
+                <Link to="/" onClick={allowAdminPublicSite} className="flex min-h-[44px] items-center gap-3 px-4 text-sm text-aurora-navy/80 hover:bg-aurora-cream">
                   <Icon name="arrow" className="h-4 w-4" />
                   Ver sitio público
                 </Link>

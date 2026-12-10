@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect, useCallback, useRef, createContext, useContext } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, createContext, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -16,6 +16,7 @@ import NativeShell from './components/native/NativeShell';
 import NativeRoleNotice from './components/native/NativeRoleNotice';
 import EntrepreneurLayout from './components/entrepreneur/layout/EntrepreneurLayout';
 import AdminLayout from './components/admin/layout/AdminLayout';
+import { isAdminPublicSiteAllowed, resetAdminPublicSite } from './utils/adminLanding';
 
 interface AuthContextType {
   user: User | null;
@@ -157,23 +158,25 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     initAuth();
   }, []);
 
-  const login = useCallback(async (loggedInUser: User): Promise<User> => {
-    const finalUser: User = { ...loggedInUser };
-    if (finalUser.role === 'entrepreneur' && !finalUser.managedClubId) {
-      finalUser.managedClubId = await fetchManagedClubId();
-    }
-    setUser(finalUser);
-    setUserRole(finalUser.role);
-    setIsAuthenticated(true);
-    return finalUser;
-  }, []);
+const login = useCallback(async (loggedInUser: User): Promise<User> => {
+  const finalUser: User = { ...loggedInUser };
+  resetAdminPublicSite();
+  if (finalUser.role === 'entrepreneur' && !finalUser.managedClubId) {
+    finalUser.managedClubId = await fetchManagedClubId();
+  }
+  setUser(finalUser);
+  setUserRole(finalUser.role);
+  setIsAuthenticated(true);
+  return finalUser;
+}, []);
 
-  const logout = useCallback(() => {
-    setUser(null);
-    setUserRole(null);
-    setIsAuthenticated(false);
-    localStorage.removeItem('access_token');
-  }, []);
+const logout = useCallback(() => {
+  resetAdminPublicSite();
+  setUser(null);
+  setUserRole(null);
+  setIsAuthenticated(false);
+  localStorage.removeItem('access_token');
+}, []);
 
   const updateUser = useCallback((changes: Partial<User>) => {
     setUser((current) => (current ? { ...current, ...changes } : current));
@@ -236,11 +239,6 @@ const CLUB_SETUP_ALLOWED_PATHS = ['/register/complete-club', '/logout', '/platfo
 const AppContent: React.FC = () => {
   const { user, userRole, isAuthenticated, logout, login, loading } = useAuth();
   const { pathname } = useLocation();
-  const adminLandingHandled = useRef(false);
-
-  useEffect(() => {
-    if (!loading) adminLandingHandled.current = true;
-  }, [loading]);
 
   const pr = (roles: UserRole[], element: React.ReactNode) => (
     <PrivateRoute isAuthenticated={isAuthenticated} allowedRoles={roles} userRole={userRole} loading={loading}>
@@ -281,9 +279,9 @@ const AppContent: React.FC = () => {
           element={
             isPanel ? (
               <Navigate to="/entrepreneur/dashboard" replace />
-            ) : isAuthenticated && userRole === 'admin' && !adminLandingHandled.current ? (
-              <Navigate to="/admin/dashboard" replace />
-            ) : isNativeApp() ? (
+              ) : isAuthenticated && userRole === 'admin' && !isAdminPublicSiteAllowed() ? (
+                <Navigate to="/admin/dashboard" replace />
+              ) : isNativeApp() ? (
               <NativeHomePage />
             ) : (
               <HomePage />
