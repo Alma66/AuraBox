@@ -23,7 +23,7 @@ export const tabForPath = (pathname: string): TabKey | null => {
   if (pathname === '/') return 'home';
   if (pathname === '/explore' || pathname.startsWith('/club/')) return 'explore';
   if (pathname === '/cart' || pathname === '/checkout') return 'cart';
-  if (pathname === '/customer/orders' || pathname === '/customer/subscriptions') return 'orders';
+  if (pathname === '/customer/orders' || pathname === '/customer/subscriptions' || pathname === '/customer/messages') return 'orders';
   if (
     pathname === '/customer/profile' ||
     pathname.startsWith('/customer/account/') ||
@@ -47,6 +47,7 @@ const STATIC_TITLES: Record<string, string> = {
   '/checkout/result': 'Resultado del pago',
   '/customer/orders': 'Mis pedidos',
   '/customer/subscriptions': 'Mis suscripciones',
+  '/customer/messages': 'Mis mensajes',
   '/customer/profile': 'Mi cuenta',
   '/customer/reviews': 'Mis reseñas',
   '/customer/wishlist': 'Mis favoritos',

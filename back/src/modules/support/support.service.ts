@@ -8,6 +8,7 @@ import { UpdateAutoReplyDto } from './dto/update-auto-reply.dto';
 import { RequestVerificationDto } from './dto/request-verification.dto';
 import { ConfirmVerificationDto } from './dto/confirm-verification.dto';
 import { MailerService } from '../mailer/mailer.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 type RequestUser = { id: number; role: string };
 type AttachmentData = { url: string; type: 'Imagen' | 'Video'; name?: string };
@@ -28,6 +29,7 @@ export class SupportService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mailer: MailerService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private async assertClubAccess(idClub: number, user: RequestUser) {
@@ -139,6 +141,31 @@ export class SupportService {
     });
   }
 
+    async findMine(user: RequestUser) {
+    if (user.role !== 'customer') throw new ForbiddenException('Solo el cliente puede ver sus conversaciones');
+    const conversations = await this.prisma.support_Conversation.findMany({
+      where: { idUser: user.id },
+      orderBy: { lastMessageAt: 'desc' },
+    });
+    if (conversations.length === 0) return [];
+
+    const clubs = await this.prisma.club.findMany({
+      where: { id: { in: Array.from(new Set(conversations.map((c) => c.idClub))) } },
+      select: { id: true, name: true, logoUrl: true },
+    });
+    const plans = await this.prisma.subscription_Types.findMany({
+      where: { id: { in: Array.from(new Set(conversations.map((c) => c.idSubscriptionTypes))) } },
+      select: { id: true, name: true },
+    });
+
+    return conversations.map((c) => ({
+      ...sanitize(c),
+      clubName: clubs.find((club) => club.id === c.idClub)?.name ?? null,
+      clubLogoUrl: clubs.find((club) => club.id === c.idClub)?.logoUrl ?? null,
+      planName: plans.find((plan) => plan.id === c.idSubscriptionTypes)?.name ?? null,
+    }));
+  }
+
   async findOne(id: number, user: RequestUser) {
     const conversation = await this.prisma.support_Conversation.findUnique({ where: { id } });
     if (!conversation) throw new NotFoundException('Conversación no encontrada');
@@ -166,7 +193,7 @@ export class SupportService {
 
   async sendEntrepreneurMessage(dto: CreateMessageDto, user: RequestUser, attachmentUrls: AttachmentData[] = []) {
     this.assertEntrepreneur(user);
-    await this.assertCanPost(dto.idConversation, user);
+    const conversation = await this.assertCanPost(dto.idConversation, user);
 
     const content = dto.content?.trim() || null;
     if (!content && attachmentUrls.length === 0) {
@@ -192,6 +219,16 @@ export class SupportService {
         data: { lastMessageAt: new Date(), hasUnreadForUser: true, hasUnreadForEntrepreneur: false },
       });
       return created;
+    });
+
+   const club = await this.prisma.club.findUnique({ where: { id: conversation.idClub }, select: { name: true } });
+    void this.notifications.notify({
+      idUser: conversation.idUser,
+      type: 'support',
+      title: 'Respuesta de tu club',
+      message: `${club?.name ?? 'Tu club'} respondió tu consulta "${conversation.subject}".`,
+      link: `/customer/messages?c=${conversation.id}`,
+      dedupeKey: `support:${conversation.id}:${message.id}`,
     });
 
     return sanitize(message);

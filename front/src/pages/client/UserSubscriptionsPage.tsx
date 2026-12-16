@@ -344,9 +344,15 @@ const UserSubscriptionsPage: React.FC = () => {
           <p className="mt-3 max-w-xl text-lg text-white/80">
             {user ? `Hola, ${user.firstName}. ` : ''}Gestioná tus suscripciones activas y su historial.
           </p>
+          <button
+            onClick={() => navigate('/customer/messages')}
+            className="glass mt-6 rounded-full px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+          >
+            Mis mensajes con los clubes
+          </button>
           {subscriptions.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              <span className="glass rounded-full px-4 py-1.5 text-sm font-semibold text-white">
+            <div className="mt-4 flex flex-wrap gap-3">
+                <span className="glass rounded-full px-4 py-1.5 text-sm font-semibold text-white">
                 {subscriptions.length} {subscriptions.length === 1 ? 'suscripción' : 'suscripciones'}
               </span>
               {statusCount('Activa') > 0 && (
@@ -492,7 +498,16 @@ const UserSubscriptionsPage: React.FC = () => {
                         )}
                       </div>
                     )}
-
+                    {planInfo && (
+                      <div className="px-5 pb-5 md:px-6">
+                        <button
+                          onClick={() => navigate(`/customer/messages?club=${planInfo.idClub}&plan=${sub.idSubscriptionTypes}`)}
+                          className="btn-outline w-full !py-2.5 text-sm"
+                        >
+                          Contactar al club
+                        </button>
+                      </div>
+                    )}
                     {canCancel && (
                       <div className="px-5 pb-5 md:px-6 md:pb-6">
                         {isCancelingThis ? (

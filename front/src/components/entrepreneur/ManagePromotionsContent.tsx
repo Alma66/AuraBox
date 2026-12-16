@@ -355,7 +355,7 @@ const ManagePromotionsContent: React.FC<ManagePromotionsContentProps> = ({ activ
             </div>
           ))}
         {filteredPromotions.length === 0 && (
-          <div className="text-center py-16 text-aurora-neutral/50">No hay promociones para mostrar.</div>
+          <div className="text-center py-16 text-aurora-navy/50">No hay promociones para mostrar.</div>
         )}
       </div>
     </div>

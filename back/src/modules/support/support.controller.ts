@@ -96,6 +96,12 @@ export class SupportController {
   ) {
     return this.svc.findByClub(idClub, req.user, status);
   }
+  
+  @Roles('customer')
+  @Get('conversations/mine')
+  async findMine(@Request() req) {
+    return this.svc.findMine(req.user);
+  }
 
   @Roles('customer', 'entrepreneur', 'admin')
   @Get('conversations/:id')

@@ -247,7 +247,17 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
           </button>
         ))}
       </div>
-
+      <button
+        type="button"
+        onClick={() => {
+          tapFeedback();
+          navigate('/customer/messages');
+        }}
+        className="mb-4 flex min-h-[44px] w-full items-center justify-between rounded-2xl bg-white px-4 text-sm font-semibold text-aurora-navy ring-1 ring-aurora-navy/10 active:bg-aurora-cream"
+      >
+        Mis mensajes con los clubes
+        <span aria-hidden="true">›</span>
+      </button>
       <ul className="space-y-4">
         {visible.map((subscription, index) => {
           const plan = plans[subscription.idSubscriptionTypes];
@@ -331,6 +341,18 @@ const SubscriptionsSection: React.FC<{ userId: number }> = ({ userId }) => {
                     className="btn-primary w-full !py-3 !text-sm"
                   >
                     Ver contenido de la caja
+                  </button>
+                )}
+                 {plan && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      tapFeedback();
+                      navigate(`/customer/messages?club=${plan.idClub}&plan=${plan.id}`);
+                    }}
+                    className="btn-outline w-full !py-2.5 !text-sm"
+                  >
+                    Contactar al club
                   </button>
                 )}
                 <div className="flex gap-2">

@@ -69,6 +69,7 @@ const WishlistPage = lazy(() => import('./pages/client/WishlistPage'));
 const CartPage = lazy(() => import('./pages/client/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/client/CheckoutPage'));
 const MisReviewsPage = lazy(() => import('./pages/client/MisReviewsPage'));
+const CustomerMessagesPage = lazy(() => import('./pages/client/CustomerMessagesPage'));
 const ClubDetailPage = lazy(() => import('./pages/entrepreneur/club/myClub/ClubDetailPage'));
 const HistoryPage = lazy(() => import('./pages/entrepreneur/club/myClub/HistoryPage'));
 const TermsAndConditionsPage = lazy(() => import('./pages/entrepreneur/club/legal/TermsAndConditionsPage'));
@@ -337,6 +338,7 @@ const AppContent: React.FC = () => {
         <Route path="/customer/orders" element={pr(['customer'], isNativeApp() ? <NativeOrdersPage /> : <OrderHistoryPage />)} />
         <Route path="/customer/reviews" element={pr(['customer'], isNativeApp() ? <NativeReviewsPage /> : <MisReviewsPage />)} />
         <Route path="/customer/notifications" element={pr(['customer'], <NotificationsPage />)} />
+        <Route path="/customer/messages" element={pr(['customer'], <CustomerMessagesPage />)} />
         <Route path="/customer/survey/:shipmentId" element={pr(['customer'], <DeliverySurveyPage />)} />
         <Route path="/customer/wishlist" element={pr(['customer'], isNativeApp() ? <NativeWishlistPage /> : <WishlistPage />)} />
         <Route path="/cart" element={pr(['customer'], isNativeApp() ? <NativeCartPage /> : <CartPage />)} />

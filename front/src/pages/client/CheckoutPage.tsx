@@ -1156,12 +1156,6 @@ if (!redirecting) setIsProcessing(false);
             <span>-{money(shippingSavings)}</span>
           </div>
         )}
-                {shippingSavings > 0 && (
-          <div className="flex justify-between text-green-700">
-            <span>Envío gratis (promoción)</span>
-            <span>-{money(shippingSavings)}</span>
-          </div>
-        )}
         <div className="flex justify-between pt-3 text-xl font-bold text-aurora-navy">
           <span>Total</span>
           <span>{money(grandTotal)}</span>
