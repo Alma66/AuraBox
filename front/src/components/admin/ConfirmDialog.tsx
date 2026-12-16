@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
+const MAX_REASON = 500;
+
 const FOCUSABLE = 'button:not([disabled]), textarea, input, select, [href]';
 
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -81,11 +83,17 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             <textarea
               id="confirm-reason"
               rows={3}
-              maxLength={500}
+              maxLength={MAX_REASON}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               className="min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 py-2 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40"
             />
+            <p
+              className={`mt-1 text-right text-xs ${reason.length >= MAX_REASON ? 'font-semibold text-red-600' : 'text-aurora-navy/50'}`}
+              aria-live="polite"
+            >
+              {reason.length}/{MAX_REASON}
+            </p>
           </div>
         )}
         <div className="mt-6 flex justify-end gap-3">

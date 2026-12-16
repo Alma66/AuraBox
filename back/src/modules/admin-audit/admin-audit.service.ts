@@ -37,7 +37,7 @@ export interface AuditInput {
 }
 
 const PAGE_SIZE = 25;
-const MAX_DETAIL = 500;
+const MAX_DETAIL = 800;
 
 @Injectable()
 export class AdminAuditService {
@@ -61,7 +61,7 @@ export class AdminAuditService {
     }
   }
 
-    async listMine(idAdmin: number) {
+  async listMine(idAdmin: number) {
     const rows = await this.prisma.admin_Audit_Log.findMany({
       where: { idAdmin },
       orderBy: { createdAt: 'desc' },

@@ -17,6 +17,13 @@ interface Stats {
   satisfaction: { total: number; average: number };
 }
 
+interface BillingResult {
+  renewed: number;
+  scheduled: number;
+  skipped: number;
+  omitted: { idSubscription: number; reason: string }[];
+}
+
 const money = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
 
 const monthLabel = (key: string) => {
@@ -51,6 +58,7 @@ const AdminDashboardPage: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const [running, setRunning] = useState(false);
   const [confirmRun, setConfirmRun] = useState(false);
+  const [billingResult, setBillingResult] = useState<BillingResult | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -73,8 +81,9 @@ const AdminDashboardPage: React.FC = () => {
     setRunning(true);
     try {
       const res = await api.post('/admin/billing/run-renewals');
-      const result = getResponseData(res);
-      toast.success(`Cobros procesados: ${result.renewed} renovados y ${result.scheduled} programados.`);
+      const result: BillingResult = getResponseData(res);
+      setBillingResult(result);
+      toast.success(`Cobros procesados: ${result.renewed} renovados, ${result.scheduled} programados y ${result.skipped} omitidos.`);
       setConfirmRun(false);
       load();
     } catch (err: any) {
@@ -135,6 +144,35 @@ const AdminDashboardPage: React.FC = () => {
           {running ? 'Procesando...' : 'Ejecutar cobros ahora'}
         </button>
       </div>
+
+      {billingResult && (
+        <section aria-label="Resultado de los cobros" className="rounded-2xl border border-aurora-navy/10 bg-white p-5 shadow-aurora-sm">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-medium text-aurora-navy">Resultado de los cobros</h2>
+              <p className="mt-1 text-sm text-aurora-navy/70">
+                {billingResult.renewed} renovados, {billingResult.scheduled} programados y {billingResult.skipped} omitidos.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBillingResult(null)}
+              className="min-h-[44px] rounded-lg border border-aurora-navy/15 px-3 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream"
+            >
+              Cerrar
+            </button>
+          </div>
+          {billingResult.omitted.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {billingResult.omitted.map((item) => (
+                <li key={item.idSubscription} className="rounded-xl bg-aurora-gold/10 px-4 py-2.5 text-sm text-aurora-navy">
+                  <span className="font-semibold">Suscripción #{item.idSubscription}:</span> {item.reason}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section
         aria-label="Pendientes de atención"

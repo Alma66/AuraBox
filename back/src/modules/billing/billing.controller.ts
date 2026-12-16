@@ -17,11 +17,13 @@ export class BillingController {
   @Post('run-renewals')
   async runRenewals(@Request() req: any) {
     const result = await this.billing.run();
+    const omittedIds = result.omitted.slice(0, 5).map((item) => `#${item.idSubscription}`).join(', ');
+    const omittedNote = result.omitted.length > 0 ? `. Omitidas: ${omittedIds}${result.omitted.length > 5 ? ' y otras' : ''}` : '';
     await this.audit.record({
       idAdmin: req.user.id,
       action: 'billing.run',
       entityType: 'Cobros',
-      detail: `Ejecución manual de cobros. Renovados: ${result.renewed}, programados: ${result.scheduled}, omitidos: ${result.skipped}`,
+      detail: `Ejecución manual de cobros. Renovados: ${result.renewed}, programados: ${result.scheduled}, omitidos: ${result.skipped}${omittedNote}`,
     });
     return result;
   }

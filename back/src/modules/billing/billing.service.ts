@@ -9,11 +9,19 @@ const RUN_EVERY_MS = 60 * 60 * 1000;
 const FIRST_RUN_DELAY_MS = 15 * 1000;
 const BATCH_SIZE = 500;
 
+export interface BillingOmission {
+  idSubscription: number;
+  reason: string;
+}
+
 export interface BillingRunResult {
   renewed: number;
   scheduled: number;
   skipped: number;
+  omitted: BillingOmission[];
 }
+
+const EMPTY_RESULT = (): BillingRunResult => ({ renewed: 0, scheduled: 0, skipped: 0, omitted: [] });
 
 @Injectable()
 export class BillingService implements OnModuleInit, OnModuleDestroy {
@@ -26,6 +34,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
   ) {}
+
   onModuleInit() {
     if (process.env.BILLING_CRON === 'off') return;
     this.firstRun = setTimeout(() => this.run(), FIRST_RUN_DELAY_MS);
@@ -40,17 +49,18 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
   }
 
   async run(): Promise<BillingRunResult> {
-    if (this.running) return { renewed: 0, scheduled: 0, skipped: 0 };
+    if (this.running) return EMPTY_RESULT();
     this.running = true;
     try {
       const result = await this.processDueRenewals();
-      if (result.renewed > 0 || result.scheduled > 0) {
+      if (result.renewed > 0 || result.scheduled > 0 || result.skipped > 0) {
         this.logger.log(`Cobros: ${result.renewed} renovados, ${result.scheduled} programados, ${result.skipped} omitidos`);
+        result.omitted.forEach((item) => this.logger.warn(`Suscripción #${item.idSubscription} omitida: ${item.reason}`));
       }
       return result;
     } catch (error) {
       this.logger.error('Error al procesar los cobros recurrentes', error as Error);
-      return { renewed: 0, scheduled: 0, skipped: 0 };
+      return EMPTY_RESULT();
     } finally {
       this.running = false;
     }
@@ -60,7 +70,8 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
     const now = new Date();
     let renewed = 0;
     let scheduled = 0;
-    let skipped = 0;
+    const omitted: BillingOmission[] = [];
+    const omit = (idSubscription: number, reason: string) => omitted.push({ idSubscription, reason });
 
     const legacy = await this.prisma.user_Subscriptions.findMany({
       where: { subscriptionStatus: 'Activa' as any, nextPaymentDate: null },
@@ -71,7 +82,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       orderBy: { nextPaymentDate: 'asc' },
       take: BATCH_SIZE,
     });
-    if (legacy.length === 0 && due.length === 0) return { renewed, scheduled, skipped };
+    if (legacy.length === 0 && due.length === 0) return EMPTY_RESULT();
 
     const all = [...legacy, ...due];
     const plans = await this.prisma.subscription_Types.findMany({
@@ -119,9 +130,13 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
 
     for (const sub of legacy) {
       const plan = planById.get(sub.idSubscriptionTypes);
-      const next = plan ? nextFutureDate(sub.startDate, plan.frequency, now) : null;
+      if (!plan) {
+        omit(sub.id, 'El plan de la suscripción ya no existe');
+        continue;
+      }
+      const next = nextFutureDate(sub.startDate, plan.frequency, now);
       if (!next) {
-        skipped += 1;
+        omit(sub.id, 'No se pudo calcular la próxima fecha de cobro');
         continue;
       }
       const result = await this.prisma.user_Subscriptions.updateMany({
@@ -135,8 +150,20 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       const plan = planById.get(sub.idSubscriptionTypes);
       const club = plan ? clubById.get(plan.idClub) : undefined;
       const dueDate = sub.nextPaymentDate;
-      if (!plan || !club || !dueDate || club.clubStatus !== 'APROBADO') {
-        skipped += 1;
+      if (!plan) {
+        omit(sub.id, 'El plan de la suscripción ya no existe');
+        continue;
+      }
+      if (!club) {
+        omit(sub.id, 'El club del plan ya no existe');
+        continue;
+      }
+      if (!dueDate) {
+        omit(sub.id, 'La suscripción no tiene fecha de cobro');
+        continue;
+      }
+      if (club.clubStatus !== 'APROBADO') {
+        omit(sub.id, `El club "${club.name}" no está aprobado`);
         continue;
       }
 
@@ -145,8 +172,12 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
       const code = method ? codeFromMethodName(method.method) : null;
       const isCash = code === 'efectivo';
       const planAmount = priceFor(plan, code);
-      if (!next || !Number.isFinite(planAmount) || planAmount <= MIN_PLAN_PRICE) {
-        skipped += 1;
+      if (!next) {
+        omit(sub.id, 'No se pudo calcular la próxima fecha de cobro');
+        continue;
+      }
+      if (!Number.isFinite(planAmount) || planAmount <= MIN_PLAN_PRICE) {
+        omit(sub.id, `El precio del plan "${plan.name}" no supera el mínimo de $${MIN_PLAN_PRICE}`);
         continue;
       }
       const amount = planAmount + shippingFeeFor(sub.idUser, plan.idClub);
@@ -193,9 +224,9 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
           dedupeKey: `renewal-charged:${sub.id}:${dueDate.toISOString().slice(0, 10)}`,
         });
       } else {
-        skipped += 1;
+        omit(sub.id, 'La suscripción ya fue procesada por otro proceso');
       }
- }
-    return { renewed, scheduled, skipped };
+    }
+    return { renewed, scheduled, skipped: omitted.length, omitted };
   }
 }

@@ -126,7 +126,7 @@ export class InboundRequestsService {
       where: { id },
       data: {
         status: status as InboundRequestStatus,
-        handledAt: status === 'Nuevo' ? null : new Date(),
+        handledAt: status === 'Nuevo' ? existing.handledAt : new Date(),
       },
     });
   }
