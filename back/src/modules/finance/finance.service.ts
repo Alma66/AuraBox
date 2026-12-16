@@ -5,7 +5,7 @@ import { UpdateFinancialEntryDto } from './dto/update-financial-entry.dto';
 
 export interface UnifiedMovement {
   id: string;
-  source: 'payment_income' | 'payment_commission' | 'supply_order' | 'manual';
+  source: 'payment_income' | 'payment_commission' | 'payment_gateway' | 'supply_order' | 'manual';
   date: string;
   type: 'Ingreso' | 'Egreso';
   category: string;
@@ -13,6 +13,11 @@ export interface UnifiedMovement {
   amount: number;
   status: string;
   editable: boolean;
+}
+
+function gatewayFeeOf(payment: { totalAmountPaid: unknown; clubAmount: unknown; commissionAmount: unknown }) {
+  const fee = Number(payment.totalAmountPaid) - Number(payment.clubAmount) - Number(payment.commissionAmount);
+  return fee > 0 ? Math.round(fee * 100) / 100 : 0;
 }
 
 function monthKey(date: Date) {
@@ -52,7 +57,7 @@ export class FinanceService {
         type: 'Ingreso',
         category: 'Suscripciones',
         description: `Pago de suscripción #${p.idUserSubscription}`,
-        amount: Number(p.clubAmount),
+        amount: Number(p.totalAmountPaid),
         status: 'Confirmado',
         editable: false,
       });
@@ -67,6 +72,20 @@ export class FinanceService {
         status: 'Confirmado',
         editable: false,
       });
+      const gatewayFee = gatewayFeeOf(p);
+      if (gatewayFee > 0) {
+        movements.push({
+          id: `payment-gateway-${p.id}`,
+          source: 'payment_gateway',
+          date: p.paymentDate.toISOString(),
+          type: 'Egreso',
+          category: 'Costo de pasarela',
+          description: `Costo de pasarela de pago sobre pago #${p.idUserSubscription}`,
+          amount: gatewayFee,
+          status: 'Confirmado',
+          editable: false,
+        });
+      }
     }
 
     const orders = await this.prisma.supply_Order.findMany({
@@ -157,11 +176,13 @@ export class FinanceService {
     const payments = await this.prisma.payment.findMany({ where: { idClub, paymentStatus: 'Exitoso' } });
     const revenueByType: Record<number, number> = {};
     const commissionByType: Record<number, number> = {};
+    const gatewayByType: Record<number, number> = {};
     for (const p of payments) {
       const typeId = subTypeByUserSubId.get(p.idUserSubscription);
       if (!typeId) continue;
-      revenueByType[typeId] = (revenueByType[typeId] ?? 0) + Number(p.clubAmount);
+      revenueByType[typeId] = (revenueByType[typeId] ?? 0) + Number(p.totalAmountPaid);
       commissionByType[typeId] = (commissionByType[typeId] ?? 0) + Number(p.commissionAmount);
+      gatewayByType[typeId] = (gatewayByType[typeId] ?? 0) + gatewayFeeOf(p);
     }
 
     const shipments = await this.prisma.shipments.findMany({
@@ -182,10 +203,11 @@ export class FinanceService {
     const breakdown = subscriptionTypes.map((st) => {
       const revenue = revenueByType[st.id] ?? 0;
       const commission = commissionByType[st.id] ?? 0;
+      const gatewayFee = gatewayByType[st.id] ?? 0;
       const shipping = shippingByType[st.id] ?? 0;
       const revenueShare = totalRevenueAllTypes > 0 ? revenue / totalRevenueAllTypes : 0;
       const allocatedInventoryCost = totalSupplyCost * revenueShare;
-      const netMargin = revenue - commission - shipping - allocatedInventoryCost;
+      const netMargin = revenue - commission - gatewayFee - shipping - allocatedInventoryCost;
       return {
         idSubscriptionType: st.id,
         name: st.name,
@@ -193,6 +215,7 @@ export class FinanceService {
         activeSubscribers: activeCountByType[st.id] ?? 0,
         revenue,
         auraboxCommission: commission,
+        gatewayFee,
         shippingCost: shipping,
         allocatedInventoryCost,
         netMargin,
@@ -205,6 +228,7 @@ export class FinanceService {
       totals: {
         totalRevenue: totalRevenueAllTypes,
         totalCommission: Object.values(commissionByType).reduce((s, v) => s + v, 0),
+        totalGatewayFee: Object.values(gatewayByType).reduce((s, v) => s + v, 0),
         totalShipping: Object.values(shippingByType).reduce((s, v) => s + v, 0),
         totalInventoryCost: totalSupplyCost,
         totalNetMargin: breakdown.reduce((s, b) => s + b.netMargin, 0),

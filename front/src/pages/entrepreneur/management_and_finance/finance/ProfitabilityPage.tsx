@@ -34,6 +34,7 @@ const ProfitabilityPage: React.FC = () => {
       setTotals(data.totals || null);
     } catch (error) {
       console.error('Error fetching profitability data:', error);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -83,10 +84,10 @@ const ProfitabilityPage: React.FC = () => {
   return (
     <div className="px-4 py-6 lg:px-8">
       <h1 className="text-2xl font-serif font-bold text-aurora-navy mb-2">Costos y Rentabilidad — {clubName}</h1>
-      <p className="text-sm text-aurora-navy/60 mb-8">Margen real por suscripción: ingresos menos comisión AuraBox, costo de envío y una porción proporcional del gasto en insumos.</p>
+      <p className="text-sm text-aurora-navy/60 mb-8">Margen real por suscripción: lo cobrado menos la comisión de AuraBox, el costo de la pasarela de pago, el costo de envío y una porción proporcional del gasto en insumos.</p>
 
       {totals && (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
           <div className="bg-emerald-50 rounded-xl p-4 text-center">
             <p className="text-lg font-bold text-emerald-700">${totals.totalRevenue.toLocaleString('es-AR')}</p>
             <p className="text-xs text-aurora-navy/60 mt-1">Ingresos totales</p>
@@ -94,6 +95,10 @@ const ProfitabilityPage: React.FC = () => {
           <div className="bg-aurora-gold/10 rounded-xl p-4 text-center">
             <p className="text-lg font-bold text-aurora-terracottaDark">${totals.totalCommission.toLocaleString('es-AR')}</p>
             <p className="text-xs text-aurora-navy/60 mt-1">Comisión AuraBox</p>
+          </div>
+          <div className="bg-aurora-gold/10 rounded-xl p-4 text-center">
+            <p className="text-lg font-bold text-aurora-terracottaDark">${totals.totalGatewayFee.toLocaleString('es-AR')}</p>
+            <p className="text-xs text-aurora-navy/60 mt-1">Costo de pasarela</p>
           </div>
           <div className="bg-orange-50 rounded-xl p-4 text-center">
             <p className="text-lg font-bold text-orange-700">${totals.totalShipping.toLocaleString('es-AR')}</p>
@@ -116,7 +121,7 @@ const ProfitabilityPage: React.FC = () => {
           <select aria-label="Ordenar por" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} className="px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm">
             <option value="revenue">Ordenar: Ingresos</option>
             <option value="margin">Ordenar: Margen neto</option>
-            <option value="marginPercent">Ordenar: Margen %</option>
+            <option value="marginPercent">Ordenar: Margen sobre ingresos</option>
             <option value="name">Ordenar: Nombre</option>
           </select>
         </div>
@@ -129,10 +134,11 @@ const ProfitabilityPage: React.FC = () => {
                 <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Suscriptores activos</th>
                 <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Ingresos</th>
                 <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Comisión AuraBox</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Pasarela</th>
                 <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Envío</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Insumos (prorrateado)</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Insumos (reparto proporcional)</th>
                 <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Margen neto</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Margen %</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold text-aurora-navy/60 uppercase">Margen sobre ingresos</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-aurora-navy/10">
@@ -142,6 +148,7 @@ const ProfitabilityPage: React.FC = () => {
                   <td className="px-4 py-3 text-sm text-aurora-navy/70 text-right">{item.activeSubscribers}</td>
                   <td className="px-4 py-3 text-sm text-emerald-600 text-right">${item.revenue.toLocaleString('es-AR')}</td>
                   <td className="px-4 py-3 text-sm text-aurora-terracottaDark text-right">${item.auraboxCommission.toLocaleString('es-AR')}</td>
+                  <td className="px-4 py-3 text-sm text-aurora-terracottaDark text-right">${item.gatewayFee.toLocaleString('es-AR')}</td>
                   <td className="px-4 py-3 text-sm text-orange-600 text-right">${item.shippingCost.toLocaleString('es-AR')}</td>
                   <td className="px-4 py-3 text-sm text-red-500 text-right">${item.allocatedInventoryCost.toLocaleString('es-AR')}</td>
                   <td className={`px-4 py-3 text-sm font-semibold text-right ${item.netMargin >= 0 ? 'text-aurora-navy' : 'text-red-700'}`}>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import api, { getResponseData } from '../../../api/config';
 import { useAuth } from '../../../App';
 import Icon from './Icon';
@@ -50,6 +50,8 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const active = useMemo(() => resolveActiveNav(pathname, clubId), [pathname, clubId]);
+    const urlClubId = pathname.match(/^\/entrepreneur\/club\/(\d+)(?:\/|$)/)?.[1];
+  const foreignClub = !!clubId && !!urlClubId && urlClubId !== String(clubId);
   const title = active.section ? active.section.label : fallbackTitle(pathname);
   const mobilePrimary = ENTREPRENEUR_SECTIONS.filter((section) => section.mobilePrimary);
   const activeIsPrimary = !!active.section && !!active.section.mobilePrimary;
@@ -323,7 +325,7 @@ const EntrepreneurLayout: React.FC<EntrepreneurLayoutProps> = ({ children, onLog
               Tu cuenta todavía no tiene un club asociado. Completá el registro de tu club para usar el panel.
             </div>
           )}
-          {children}
+           {foreignClub ? <Navigate to="/entrepreneur/dashboard" replace /> : children}
         </main>
       </div>
 

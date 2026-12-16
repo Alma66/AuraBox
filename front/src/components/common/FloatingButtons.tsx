@@ -3,23 +3,29 @@ import { Link } from 'react-router-dom';
 import AssistantChat from './AssistantChat';
 import ChatIcon from './ChatIcon';
 
-const FloatingButtons: React.FC = () => {
+interface FloatingButtonsProps {
+  panel?: boolean;
+}
+
+const FloatingButtons: React.FC<FloatingButtonsProps> = ({ panel = false }) => {
   const [chatOpen, setChatOpen] = useState(false);
 
   return (
     <>
       {!chatOpen && (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
-          <Link
-            to="/faq"
-            className="floating-button group flex h-12 w-12 items-center justify-center rounded-full bg-aurora-navy font-display text-xl font-medium text-white shadow-aurora transition-all duration-300 hover:scale-110 hover:bg-aurora-navyLight active:scale-95"
-            aria-label="Preguntas frecuentes"
-          >
-            <span aria-hidden="true">?</span>
-            <span className="pointer-events-none absolute right-14 whitespace-nowrap rounded-lg bg-aurora-navyDark px-3 py-1.5 font-sans text-xs font-semibold opacity-0 shadow-aurora-sm transition-opacity duration-200 group-hover:opacity-100">
-              Preguntas frecuentes
-            </span>
-          </Link>
+        <div className={`fixed right-6 z-50 flex flex-col items-end gap-3 ${panel ? 'bottom-24 lg:bottom-6' : 'bottom-6'}`}>
+          {!panel && (
+            <Link
+              to="/faq"
+              className="floating-button group flex h-12 w-12 items-center justify-center rounded-full bg-aurora-navy font-display text-xl font-medium text-white shadow-aurora transition-all duration-300 hover:scale-110 hover:bg-aurora-navyLight active:scale-95"
+              aria-label="Preguntas frecuentes"
+            >
+              <span aria-hidden="true">?</span>
+              <span className="pointer-events-none absolute right-14 whitespace-nowrap rounded-lg bg-aurora-navyDark px-3 py-1.5 font-sans text-xs font-semibold opacity-0 shadow-aurora-sm transition-opacity duration-200 group-hover:opacity-100">
+                Preguntas frecuentes
+              </span>
+            </Link>
+          )}
 
           <button
             type="button"

@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../../api/config';
 import { Shipment, ShipmentStatusValue } from '../../../types/delivery';
 
@@ -9,15 +10,37 @@ interface ShipmentsListViewProps {
   defaultRangeDays: number | null;
 }
 
+interface PendingChange {
+  id: number;
+  next: ShipmentStatusValue;
+}
+
+const STATUS_LABEL: Record<ShipmentStatusValue, string> = {
+  Pendiente: 'Pendiente',
+  Asignado: 'Asignado',
+  En_Camino: 'En camino',
+  Entregado: 'Entregado',
+  Problema: 'Con problema',
+  Devuelto: 'Devuelto',
+};
+
 const STATUS_OPTIONS: { value: ShipmentStatusValue | 'all'; label: string }[] = [
   { value: 'all', label: 'Todos los estados' },
-  { value: 'Pendiente', label: 'Pendiente' },
-  { value: 'Asignado', label: 'Asignado' },
-  { value: 'En_Camino', label: 'En camino' },
-  { value: 'Entregado', label: 'Entregado' },
-  { value: 'Problema', label: 'Con problema' },
-  { value: 'Devuelto', label: 'Devuelto' },
+  { value: 'Pendiente', label: STATUS_LABEL.Pendiente },
+  { value: 'Asignado', label: STATUS_LABEL.Asignado },
+  { value: 'En_Camino', label: STATUS_LABEL.En_Camino },
+  { value: 'Entregado', label: STATUS_LABEL.Entregado },
+  { value: 'Problema', label: STATUS_LABEL.Problema },
+  { value: 'Devuelto', label: STATUS_LABEL.Devuelto },
 ];
+
+const NEXT_STATUS: Partial<Record<ShipmentStatusValue, ShipmentStatusValue[]>> = {
+  Asignado: ['En_Camino', 'Problema'],
+  En_Camino: ['Entregado', 'Problema', 'Devuelto'],
+  Problema: ['En_Camino', 'Entregado', 'Devuelto'],
+};
+
+const FINAL_STATUSES: ShipmentStatusValue[] = ['Entregado', 'Devuelto'];
 
 const getStatusColor = (status: ShipmentStatusValue) => {
   switch (status) {
@@ -36,6 +59,13 @@ const formatAddress = (s: Shipment) => {
   return parts.join(', ') || 'Sin dirección';
 };
 
+const readErrorMessage = (err: any, fallback: string) => {
+  const message = err?.response?.data?.message;
+  if (Array.isArray(message) && message.length > 0) return String(message[0]);
+  if (typeof message === 'string' && message) return message;
+  return fallback;
+};
+
 const ShipmentsListView: React.FC<ShipmentsListViewProps> = ({ clubId, clubName, title, defaultRangeDays }) => {
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,6 +73,8 @@ const ShipmentsListView: React.FC<ShipmentsListViewProps> = ({ clubId, clubName,
   const [statusFilter, setStatusFilter] = useState<ShipmentStatusValue | 'all'>('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [pending, setPending] = useState<PendingChange | null>(null);
 
   useEffect(() => {
     if (defaultRangeDays !== null) {
@@ -54,20 +86,44 @@ const ShipmentsListView: React.FC<ShipmentsListViewProps> = ({ clubId, clubName,
     }
   }, [defaultRangeDays]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await api.get(`/shipments/by-club/${clubId}`);
-        setShipments(getResponseData(res) || []);
-      } catch (err) {
-        console.error(err);
-        setError('No se pudieron cargar los envíos.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+  const loadShipments = useCallback(async () => {
+    try {
+      const res = await api.get(`/shipments/by-club/${clubId}`);
+      setShipments(getResponseData(res) || []);
+      setError(null);
+    } catch (err) {
+      console.error(err);
+      setError('No se pudieron cargar los envíos.');
+    } finally {
+      setLoading(false);
+    }
   }, [clubId]);
+
+  useEffect(() => {
+    loadShipments();
+  }, [loadShipments]);
+
+  const changeStatus = async (shipment: Shipment, next: ShipmentStatusValue) => {
+    setUpdatingId(shipment.id);
+    setPending(null);
+    try {
+      await api.put(`/clubs/${clubId}/deliveries/${shipment.id}`, { shipmentStatus: next });
+      toast.success(`Envío marcado como ${STATUS_LABEL[next].toLowerCase()}.`);
+      await loadShipments();
+    } catch (err) {
+      toast.error(readErrorMessage(err, 'No se pudo cambiar el estado del envío.'));
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const requestChange = (shipment: Shipment, next: ShipmentStatusValue) => {
+    if (FINAL_STATUSES.includes(next)) {
+      setPending({ id: shipment.id, next });
+      return;
+    }
+    changeStatus(shipment, next);
+  };
 
   const referenceDate = (s: Shipment) => s.actualDeliveryDate || s.estimatedDeliveryStartDate || s.deliveryWindowFrom;
 
@@ -99,7 +155,7 @@ const ShipmentsListView: React.FC<ShipmentsListViewProps> = ({ clubId, clubName,
       const client = s.user ? `${s.user.firstName} ${s.user.lastName}` : s.idUser;
       const courier = s.courier?.name ?? '';
       const rider = s.rider ? `${s.rider.firstName} ${s.rider.lastName}` : '';
-      return `"${s.id}","${date ? new Date(date).toLocaleDateString('es-AR') : ''}","${client}","${s.shipmentStatus}","${courier}","${rider}","${s.boxContent ?? ''}","${s.shippingCost ?? ''}"`;
+      return `"${s.id}","${date ? new Date(date).toLocaleDateString('es-AR') : ''}","${client}","${STATUS_LABEL[s.shipmentStatus] ?? s.shipmentStatus}","${courier}","${rider}","${s.boxContent ?? ''}","${s.shippingCost ?? ''}"`;
     });
     const csvContent = 'data:text/csv;charset=utf-8,' + header + rows.join('\n');
     const link = document.createElement('a');
@@ -170,6 +226,9 @@ const ShipmentsListView: React.FC<ShipmentsListViewProps> = ({ clubId, clubName,
             <tbody className="divide-y divide-aurora-navy/10">
               {filtered.map((s) => {
                 const date = referenceDate(s);
+                const options = s.courier ? NEXT_STATUS[s.shipmentStatus] ?? [] : [];
+                const busy = updatingId === s.id;
+                const awaiting = pending !== null && pending.id === s.id ? pending : null;
                 return (
                   <tr key={s.id} className="hover:bg-aurora-cream/60">
                     <td className="px-6 py-4 text-sm text-aurora-navy/80 whitespace-nowrap">{date ? new Date(date).toLocaleDateString('es-AR') : 'Sin fecha'}</td>
@@ -177,7 +236,44 @@ const ShipmentsListView: React.FC<ShipmentsListViewProps> = ({ clubId, clubName,
                     <td className="px-6 py-4 text-sm text-aurora-navy/70 max-w-xs truncate">{formatAddress(s)}</td>
                     <td className="px-6 py-4 text-sm text-aurora-navy/70 max-w-xs truncate">{s.boxContent || 'N/A'}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(s.shipmentStatus)}`}>{s.shipmentStatus}</span>
+                      <span className={`px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(s.shipmentStatus)}`}>{STATUS_LABEL[s.shipmentStatus] ?? s.shipmentStatus}</span>
+                      {options.length > 0 && !awaiting && (
+                        <select
+                          aria-label={`Cambiar estado del envío de ${s.user ? `${s.user.firstName} ${s.user.lastName}` : s.idUser}`}
+                          value=""
+                          disabled={busy}
+                          onChange={(e) => {
+                            if (e.target.value) requestChange(s, e.target.value as ShipmentStatusValue);
+                          }}
+                          className="mt-2 block min-h-[36px] w-full rounded-lg border border-aurora-navy/15 bg-white px-2 text-xs text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40 disabled:opacity-50"
+                        >
+                          <option value="">{busy ? 'Guardando...' : 'Cambiar estado'}</option>
+                          {options.map((next) => (
+                            <option key={next} value={next}>{STATUS_LABEL[next]}</option>
+                          ))}
+                        </select>
+                      )}
+                      {awaiting && (
+                        <div role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700">
+                          <p>¿Marcar como {STATUS_LABEL[awaiting.next].toLowerCase()}? Después no se puede modificar.</p>
+                          <div className="mt-2 flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => changeStatus(s, awaiting.next)}
+                              className="min-h-[36px] flex-1 rounded-lg bg-red-600 px-3 font-semibold text-white hover:bg-red-700"
+                            >
+                              Sí, confirmar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPending(null)}
+                              className="min-h-[36px] flex-1 rounded-lg border border-red-200 px-3 font-semibold text-red-700 hover:bg-red-100"
+                            >
+                              Volver
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-sm text-aurora-navy/70 whitespace-nowrap">{s.courier?.name ?? 'Sin asignar'}</td>
                     <td className="px-6 py-4 text-sm text-aurora-navy/70 whitespace-nowrap">{s.rider ? `${s.rider.firstName} ${s.rider.lastName}` : '—'}</td>

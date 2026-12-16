@@ -66,7 +66,7 @@ const NativeCartPage: React.FC = () => {
       setItems((previous) => previous.filter((item) => item.idSubscriptionTypes !== idSubscriptionTypes));
       notifyCartChanged();
     } catch {
-      toast.error('No pudimos quitar el plan. IntentÃ¡ de nuevo.');
+      toast.error('No pudimos quitar el plan. Intentá de nuevo.');
     } finally {
       setRemovingId(null);
     }
@@ -82,8 +82,8 @@ const NativeCartPage: React.FC = () => {
     if (!canCheckout) {
       toast.error(
         items.length === 0
-          ? 'Tu carrito estÃ¡ vacÃ­o.'
-          : 'QuitÃ¡ los planes que ya no estÃ¡n disponibles para continuar.',
+          ? 'Tu carrito está vacío.'
+          : 'Quitá los planes que ya no están disponibles para continuar.',
       );
       return;
     }
@@ -110,9 +110,9 @@ const NativeCartPage: React.FC = () => {
   if (loadFailed) {
     return (
       <div role="alert" className="px-6 py-16 text-center">
-        <p className="text-5xl" aria-hidden="true">ðŸ“¡</p>
+        <p className="text-5xl" aria-hidden="true">📡</p>
         <h1 className="mt-4 font-display text-2xl font-medium text-aurora-navy">No pudimos cargar tu carrito</h1>
-        <p className="mt-2 text-sm text-aurora-navy/60">RevisÃ¡ tu conexiÃ³n e intentÃ¡ de nuevo.</p>
+        <p className="mt-2 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
           onClick={() => {
@@ -131,10 +131,10 @@ const NativeCartPage: React.FC = () => {
     return (
       <div className="px-6 py-16 text-center">
         <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white text-5xl shadow-aurora-sm" aria-hidden="true">
-          ðŸ›’
+          🛒
         </div>
-        <h1 className="mt-6 font-display text-2xl font-medium text-aurora-navy">Tu carrito estÃ¡ vacÃ­o</h1>
-        <p className="mt-2 text-sm text-aurora-navy/60">EncontrÃ¡ un club que te guste y sumÃ¡ tu primera caja.</p>
+        <h1 className="mt-6 font-display text-2xl font-medium text-aurora-navy">Tu carrito está vacío</h1>
+        <p className="mt-2 text-sm text-aurora-navy/60">Encontrá un club que te guste y sumá tu primera caja.</p>
         <div className="mt-6 flex flex-col items-center gap-3">
           <button
             type="button"
@@ -172,7 +172,7 @@ const NativeCartPage: React.FC = () => {
 
       {unavailable.length > 0 && (
         <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
-          Hay planes que ya no estÃ¡n disponibles. Quitalos para poder continuar.
+          Hay planes que ya no están disponibles. Quitalos para poder continuar.
         </p>
       )}
 
@@ -197,7 +197,7 @@ const NativeCartPage: React.FC = () => {
                   }}
                   className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-aurora-cream"
                 >
-                  <SafeImage src={image} alt={item.plan.name} fallbackIcon="ðŸ“¦" className="h-full w-full object-cover" />
+                  <SafeImage src={image} alt={item.plan.name} fallbackIcon="📦" className="h-full w-full object-cover" />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <Link to={`/club/${item.club.id}`} className="block truncate text-xs font-bold uppercase tracking-wide text-aurora-terracotta">
@@ -229,7 +229,7 @@ const NativeCartPage: React.FC = () => {
                 </p>
               )}
               {!item.plan.active && (
-                <p className="mt-2 rounded-xl bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ya no estÃ¡ disponible</p>
+                <p className="mt-2 rounded-xl bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">Ya no está disponible</p>
               )}
             </li>
           );
@@ -256,7 +256,7 @@ const NativeCartPage: React.FC = () => {
             <p className="text-xs text-aurora-navy/55">Total estimado</p>
             <p className="truncate font-display text-2xl font-medium text-aurora-navy">{formatMoney(total)}</p>
             {savings > 0 && (
-              <p className="truncate text-xs font-semibold text-green-700">AhorrÃ¡s hasta {formatMoney(savings)} al pagar</p>
+              <p className="truncate text-xs font-semibold text-green-700">Ahorrás hasta {formatMoney(savings)} al pagar</p>
             )}
           </div>
           <button

@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Param, ParseIntPipe,
+  Body, Controller, Get, Param, ParseIntPipe,
   Post, Put, Patch, UseGuards, UsePipes, ValidationPipe,
   Request, UploadedFile, UseInterceptors, Query,
 } from '@nestjs/common';
@@ -133,12 +133,5 @@ export class ClubsController {
     @Request() req,
   ) {
     return this.clubsService.updateLogo(id, file, req.user.id);
-  }
-
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    return this.clubsService.remove(id);
   }
 }

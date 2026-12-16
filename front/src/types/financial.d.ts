@@ -1,5 +1,5 @@
 export type FinancialMovementType = 'Ingreso' | 'Egreso';
-export type FinancialMovementSource = 'payment_income' | 'payment_commission' | 'supply_order' | 'manual';
+export type FinancialMovementSource = 'payment_income' | 'payment_commission' | 'payment_gateway' | 'supply_order' | 'manual';
 
 export interface FinancialMovement {
   id: string;
@@ -40,6 +40,7 @@ export interface ProfitabilityBreakdownItem {
   activeSubscribers: number;
   revenue: number;
   auraboxCommission: number;
+  gatewayFee: number;
   shippingCost: number;
   allocatedInventoryCost: number;
   netMargin: number;
@@ -49,6 +50,7 @@ export interface ProfitabilityBreakdownItem {
 export interface ProfitabilityTotals {
   totalRevenue: number;
   totalCommission: number;
+  totalGatewayFee: number;
   totalShipping: number;
   totalInventoryCost: number;
   totalNetMargin: number;

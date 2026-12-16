@@ -110,7 +110,7 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
     tapFeedback();
     try {
       await navigator.clipboard.writeText(value);
-      toast.success('NÃºmero de seguimiento copiado');
+      toast.success('Número de seguimiento copiado');
     } catch {
       toast.error('No se pudo copiar');
     }
@@ -118,7 +118,7 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
 
   if (loading) {
     return (
-      <div className="space-y-4" role="status" aria-label="Cargando envÃ­os">
+      <div className="space-y-4" role="status" aria-label="Cargando envíos">
         {[0, 1].map((item) => (
           <div key={item} className="h-40 animate-pulse rounded-3xl bg-white shadow-aurora-sm" />
         ))}
@@ -129,9 +129,9 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
   if (failed) {
     return (
       <div role="alert" className="py-12 text-center">
-        <p className="text-5xl" aria-hidden="true">ðŸ“¡</p>
-        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">No pudimos cargar tus envÃ­os</h2>
-        <p className="mt-1 text-sm text-aurora-navy/60">RevisÃ¡ tu conexiÃ³n e intentÃ¡ de nuevo.</p>
+        <p className="text-5xl" aria-hidden="true">📡</p>
+        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">No pudimos cargar tus envíos</h2>
+        <p className="mt-1 text-sm text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
         <button
           type="button"
           onClick={() => {
@@ -149,9 +149,9 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
   if (sorted.length === 0) {
     return (
       <div className="py-12 text-center">
-        <p className="text-5xl" aria-hidden="true">ðŸ“¦</p>
-        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">TodavÃ­a no tenÃ©s envÃ­os</h2>
-        <p className="mt-1 text-sm text-aurora-navy/60">Cuando el club despache tu caja, vas a poder seguirla acÃ¡.</p>
+        <p className="text-5xl" aria-hidden="true">📦</p>
+        <h2 className="mt-4 font-display text-xl font-medium text-aurora-navy">Todavía no tenés envíos</h2>
+        <p className="mt-1 text-sm text-aurora-navy/60">Cuando el club despache tu caja, vas a poder seguirla acá.</p>
         <button type="button" onClick={() => navigate('/explore')} className="btn-primary mt-5">
           Explorar clubes
         </button>
@@ -203,12 +203,12 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
 
             {shipment.shipmentStatus === 'Problema' && (
               <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                Hubo un problema con este envÃ­o. Comunicate con el club para resolverlo.
+                Hubo un problema con este envío. Comunicate con el club para resolverlo.
               </p>
             )}
             {shipment.shipmentStatus === 'Devuelto' && (
               <p className="mt-4 rounded-2xl bg-orange-50 px-4 py-3 text-sm text-orange-700">
-                Este envÃ­o fue devuelto al club. Contactalo para coordinar una nueva entrega.
+                Este envío fue devuelto al club. Contactalo para coordinar una nueva entrega.
               </p>
             )}
 
@@ -217,7 +217,7 @@ const ShipmentsSection: React.FC<{ userId: number }> = ({ userId }) => {
             {shipment.trackingNumber && (
               <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-aurora-cream px-4 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-[11px] text-aurora-navy/50">NÃºmero de seguimiento</p>
+                  <p className="text-[11px] text-aurora-navy/50">Número de seguimiento</p>
                   <p className="truncate text-sm font-bold text-aurora-navy">{shipment.trackingNumber}</p>
                 </div>
                 <button

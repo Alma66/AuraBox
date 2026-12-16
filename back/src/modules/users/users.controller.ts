@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Param, ParseIntPipe,
+  Body, Controller, Get, Param, ParseIntPipe,
   Post, Put, Patch, UseGuards, UsePipes, ValidationPipe,
   Request, ForbiddenException,
 } from '@nestjs/common';
@@ -92,11 +92,5 @@ export class UsersController {
       delete (dto as any).active;
     }
     return this.usersService.update(id, dto, req.user.role !== 'admin');
-  }
-
-  @Roles('admin')
-  @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.remove(id);
   }
 }

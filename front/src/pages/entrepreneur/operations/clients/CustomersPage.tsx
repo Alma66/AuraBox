@@ -211,6 +211,7 @@ const CustomersPage: React.FC = () => {
 
       {selectedCustomer && (
         <CustomerDrawer
+          clubId={clubId ?? ''}
           customer={selectedCustomer}
           subscriptions={selectedSubs}
           plans={plans}

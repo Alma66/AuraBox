@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Subscription, SubscriptionStatus, normalizeStatus } from '../../../types/subscription';
 import { User } from '../../../types/user';
 import { SubscriptionPlan } from '../../../types/club';
@@ -16,6 +17,7 @@ import {
   } from './customerUtils';
 
 interface CustomerDrawerProps {
+  clubId: string;
   customer: User;
   subscriptions: Subscription[];
   plans: SubscriptionPlan[];
@@ -31,6 +33,7 @@ interface PendingConfirm {
 }
 
 const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
+  clubId,
   customer,
   subscriptions,
   plans,
@@ -300,18 +303,27 @@ const CustomerDrawer: React.FC<CustomerDrawerProps> = ({
                           </p>
                         )}
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setExpandedId(expanded ? null : sub.id);
-                            setConfirm(null);
-                          }}
-                          aria-expanded={expanded}
-                          className="mt-3 flex min-h-[44px] items-center gap-1 text-sm font-semibold text-aurora-terracotta hover:text-aurora-terracottaDark"
-                        >
-                          Cambiar estado
-                          <Icon name={expanded ? 'chevronDown' : 'chevronRight'} className="h-4 w-4" />
-                        </button>
+                        <div className="mt-3 flex flex-wrap items-center gap-x-5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExpandedId(expanded ? null : sub.id);
+                              setConfirm(null);
+                            }}
+                            aria-expanded={expanded}
+                            className="flex min-h-[44px] items-center gap-1 text-sm font-semibold text-aurora-terracotta hover:text-aurora-terracottaDark"
+                          >
+                            Cambiar estado
+                            <Icon name={expanded ? 'chevronDown' : 'chevronRight'} className="h-4 w-4" />
+                          </button>
+                          <Link
+                            to={`/entrepreneur/club/${clubId}/subscription/${sub.id}`}
+                            className="flex min-h-[44px] items-center gap-1 text-sm font-semibold text-aurora-navy hover:text-aurora-terracotta"
+                          >
+                            Ver detalle y cobros
+                            <Icon name="chevronRight" className="h-4 w-4" />
+                          </Link>
+                        </div>
 
                         {expanded && (
                           <div className="mt-2 space-y-3">

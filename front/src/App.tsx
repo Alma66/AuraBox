@@ -427,12 +427,13 @@ const AppContent: React.FC = () => {
     </a>
   );
 
-  if (isPanel) {
+    if (isPanel) {
     return (
       <>
         {skipLink}
         <PendingTermsGate />
         <EntrepreneurLayout onLogout={logout}>{routes}</EntrepreneurLayout>
+        <FloatingButtons panel />
       </>
     );
   }
