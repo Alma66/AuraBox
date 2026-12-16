@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { randomInt } from 'crypto';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { CreateMessageDto } from './dto/create-message.dto';
@@ -100,13 +101,16 @@ export class SupportService {
   }
 
   private async handleAutoReply(idConversation: number, idClub: number, content: string, isFirstMessage: boolean) {
-    const rules = await this.prisma.auto_Reply_Rule.findMany({ where: { idClub, active: true } });
-    const lower = content.toLowerCase();
-    const match = rules.find((r) => {
-      if (r.triggerType === 'Primer_Mensaje') return isFirstMessage;
-      if (r.triggerType === 'Contiene_Frase' && r.triggerValue) return lower.includes(r.triggerValue.toLowerCase());
-      return false;
+    const rules = await this.prisma.auto_Reply_Rule.findMany({
+      where: { idClub, active: true },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
+    const lower = content.toLowerCase();
+    const phraseMatch = rules.find(
+      (r) => r.triggerType === 'Contiene_Frase' && !!r.triggerValue?.trim() && lower.includes(r.triggerValue.trim().toLowerCase()),
+    );
+    const firstMessageMatch = isFirstMessage ? rules.find((r) => r.triggerType === 'Primer_Mensaje') : undefined;
+    const match = phraseMatch ?? firstMessageMatch;
     if (match) {
       await this.prisma.support_Message.create({
         data: { idConversation, senderType: 'System', senderId: 0, content: match.replyMessage, isAutoReply: true },
@@ -141,7 +145,7 @@ export class SupportService {
     });
   }
 
-    async findMine(user: RequestUser) {
+  async findMine(user: RequestUser) {
     if (user.role !== 'customer') throw new ForbiddenException('Solo el cliente puede ver sus conversaciones');
     const conversations = await this.prisma.support_Conversation.findMany({
       where: { idUser: user.id },
@@ -221,7 +225,7 @@ export class SupportService {
       return created;
     });
 
-   const club = await this.prisma.club.findUnique({ where: { id: conversation.idClub }, select: { name: true } });
+    const club = await this.prisma.club.findUnique({ where: { id: conversation.idClub }, select: { name: true } });
     void this.notifications.notify({
       idUser: conversation.idUser,
       type: 'support',
@@ -273,7 +277,6 @@ export class SupportService {
     const conversation = await this.prisma.support_Conversation.findUnique({ where: { id: idConversation } });
     if (!conversation) throw new NotFoundException('Conversación no encontrada');
     await this.assertConversationAccess(conversation, user);
-
     if (user.role === 'admin') return sanitize(conversation);
 
     const data = user.role === 'customer' ? { hasUnreadForUser: false } : { hasUnreadForEntrepreneur: false };
@@ -474,13 +477,22 @@ export class SupportService {
     if (!club) throw new NotFoundException('Club no encontrado');
     await this.assertClubAccess(dto.idClub, user);
 
+    const name = dto.name.trim();
+    const replyMessage = dto.replyMessage.trim();
+    if (!name) throw new BadRequestException('El nombre de la regla es obligatorio');
+    if (!replyMessage) throw new BadRequestException('El mensaje de respuesta es obligatorio');
+    const triggerValue = dto.triggerType === 'Contiene_Frase' ? dto.triggerValue?.trim() ?? '' : '';
+    if (dto.triggerType === 'Contiene_Frase' && !triggerValue) {
+      throw new BadRequestException('Escribí la frase que tiene que detectar la regla');
+    }
+
     return this.prisma.auto_Reply_Rule.create({
       data: {
         idClub: dto.idClub,
-        name: dto.name.trim(),
+        name,
         triggerType: dto.triggerType,
-        triggerValue: dto.triggerValue?.trim() ?? null,
-        replyMessage: dto.replyMessage.trim(),
+        triggerValue: triggerValue || null,
+        replyMessage,
         active: dto.active ?? true,
       },
     });
@@ -496,12 +508,31 @@ export class SupportService {
     if (!rule) throw new NotFoundException('Regla no encontrada');
     await this.assertClubAccess(rule.idClub, user);
 
-    const data: any = {};
-    if (dto.name !== undefined) data.name = dto.name.trim();
-    if (dto.triggerType !== undefined) data.triggerType = dto.triggerType;
-    if (dto.triggerValue !== undefined) data.triggerValue = dto.triggerValue?.trim() ?? null;
-    if (dto.replyMessage !== undefined) data.replyMessage = dto.replyMessage.trim();
+    const data: Prisma.Auto_Reply_RuleUpdateInput = {};
+    if (dto.name !== undefined) {
+      const name = dto.name.trim();
+      if (!name) throw new BadRequestException('El nombre de la regla es obligatorio');
+      data.name = name;
+    }
+    if (dto.replyMessage !== undefined) {
+      const replyMessage = dto.replyMessage.trim();
+      if (!replyMessage) throw new BadRequestException('El mensaje de respuesta es obligatorio');
+      data.replyMessage = replyMessage;
+    }
     if (dto.active !== undefined) data.active = dto.active;
+
+    const nextType = dto.triggerType ?? rule.triggerType;
+    if (dto.triggerType !== undefined || dto.triggerValue !== undefined) {
+      const nextValue = dto.triggerValue !== undefined ? dto.triggerValue.trim() : rule.triggerValue?.trim() ?? '';
+      if (nextType === 'Contiene_Frase') {
+        if (!nextValue) throw new BadRequestException('Escribí la frase que tiene que detectar la regla');
+        data.triggerType = nextType;
+        data.triggerValue = nextValue;
+      } else {
+        data.triggerType = nextType;
+        data.triggerValue = null;
+      }
+    }
 
     return this.prisma.auto_Reply_Rule.update({ where: { id }, data });
   }

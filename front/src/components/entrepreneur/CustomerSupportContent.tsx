@@ -47,6 +47,8 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
   const [newRuleTrigger, setNewRuleTrigger] = useState<AutoReplyTrigger>('Primer_Mensaje');
   const [newRuleValue, setNewRuleValue] = useState('');
   const [newRuleMessage, setNewRuleMessage] = useState('');
+  const [editingRuleId, setEditingRuleId] = useState<number | null>(null);
+  const [savingRule, setSavingRule] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -193,27 +195,64 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
     }
   };
 
-  const createAutoReply = async () => {
-    if (!newRuleName || !newRuleMessage) {
+  const resetRuleForm = () => {
+    setEditingRuleId(null);
+    setNewRuleName('');
+    setNewRuleTrigger('Primer_Mensaje');
+    setNewRuleValue('');
+    setNewRuleMessage('');
+  };
+
+  const startEditRule = (rule: AutoReplyRule) => {
+    setEditingRuleId(rule.id);
+    setNewRuleName(rule.name);
+    setNewRuleTrigger(rule.triggerType);
+    setNewRuleValue(rule.triggerValue ?? '');
+    setNewRuleMessage(rule.replyMessage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const saveAutoReply = async () => {
+    if (savingRule) return;
+    const name = newRuleName.trim();
+    const phrase = newRuleValue.trim();
+    const replyMessage = newRuleMessage.trim();
+    if (!name || !replyMessage) {
       toast.error('Completá el nombre y el mensaje de respuesta');
       return;
     }
+    if (newRuleTrigger === 'Contiene_Frase' && !phrase) {
+      toast.error('Escribí la frase que tiene que detectar la regla');
+      return;
+    }
+    setSavingRule(true);
     try {
-      await api.post('/support/auto-replies', {
-        idClub,
-        name: newRuleName,
-        triggerType: newRuleTrigger,
-        triggerValue: newRuleTrigger === 'Contiene_Frase' ? newRuleValue : undefined,
-        replyMessage: newRuleMessage,
-      });
-      setNewRuleName('');
-      setNewRuleValue('');
-      setNewRuleMessage('');
-      toast.success('Regla creada correctamente');
+      const triggerValue = newRuleTrigger === 'Contiene_Frase' ? phrase : undefined;
+      if (editingRuleId !== null) {
+        await api.put(`/support/auto-replies/${editingRuleId}`, {
+          name,
+          triggerType: newRuleTrigger,
+          triggerValue: triggerValue ?? '',
+          replyMessage,
+        });
+        toast.success('Regla actualizada correctamente');
+      } else {
+        await api.post('/support/auto-replies', {
+          idClub,
+          name,
+          triggerType: newRuleTrigger,
+          triggerValue,
+          replyMessage,
+        });
+        toast.success('Regla creada correctamente');
+      }
+      resetRuleForm();
       await fetchAutoReplies();
-    } catch (err) {
-      console.error(err);
-      toast.error('Error al crear la regla');
+    } catch (err: any) {
+      const message = err?.response?.data?.message;
+      toast.error(typeof message === 'string' ? message : 'No se pudo guardar la regla');
+    } finally {
+      setSavingRule(false);
     }
   };
 
@@ -228,44 +267,51 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
   };
 
   const removeAutoReply = async (id: number) => {
-  toast((t) => (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">¿Eliminar esta regla de mensaje automático?</p>
-      <div className="flex gap-2 justify-end">
-        <button onClick={() => toast.dismiss(t.id)} className="px-3 py-1 text-sm border border-aurora-navy/20 rounded-lg text-aurora-navy hover:bg-aurora-cream">
-          Cancelar
-        </button>
-        <button
-          onClick={async () => {
-            toast.dismiss(t.id);
-            try {
-              await api.delete(`/support/auto-replies/${id}`);
-              toast.success('Regla eliminada');
-              await fetchAutoReplies();
-            } catch (err) {
-              console.error(err);
-              toast.error('Error al eliminar la regla');
-            }
-          }}
-          className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
-        >
-          Eliminar
-        </button>
-      </div>
-    </div>
-  ), { duration: Infinity });
-};
+    toast(
+      (t) => (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-medium">¿Eliminar esta regla de mensaje automático?</p>
+          <div className="flex gap-2 justify-end">
+            <button onClick={() => toast.dismiss(t.id)} className="px-3 py-1 text-sm border border-aurora-navy/20 rounded-lg text-aurora-navy hover:bg-aurora-cream">
+              Cancelar
+            </button>
+            <button
+              onClick={async () => {
+                toast.dismiss(t.id);
+                try {
+                  await api.delete(`/support/auto-replies/${id}`);
+                  toast.success('Regla eliminada');
+                  if (editingRuleId === id) resetRuleForm();
+                  await fetchAutoReplies();
+                } catch (err) {
+                  console.error(err);
+                  toast.error('Error al eliminar la regla');
+                }
+              }}
+              className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
+            >
+              Eliminar
+            </button>
+          </div>
+        </div>
+      ),
+      { duration: Infinity },
+    );
+  };
 
   if (activeSection === 'automaticos') {
     return (
       <div className="animate-fadeInUp">
-      <h2 className="font-display text-2xl font-medium text-aurora-navy mb-2">Mensajes Automáticos</h2>
-        <p className="text-sm text-aurora-navy/60 mb-6">Configurá respuestas automáticas para el primer mensaje de cada cliente o cuando se detecte una frase específica.</p>
+        <h2 className="font-display text-2xl font-medium text-aurora-navy mb-2">Mensajes Automáticos</h2>
+        <p className="text-sm text-aurora-navy/60 mb-2">Configurá respuestas automáticas para el primer mensaje de cada cliente o cuando se detecte una frase específica.</p>
+        <p className="text-xs text-aurora-navy/50 mb-6">Si un mensaje coincide con varias reglas activas, se envía una sola: primero la de frase específica y después la del primer mensaje. Entre reglas del mismo tipo gana la más antigua.</p>
 
         <div className="border border-aurora-navy/10 rounded-xl p-5 mb-8 max-w-xl space-y-3">
+          <p className="text-sm font-semibold text-aurora-navy">{editingRuleId !== null ? 'Editar regla' : 'Nueva regla'}</p>
           <input
             type="text"
             placeholder="Nombre de la regla"
+            maxLength={100}
             value={newRuleName}
             onChange={(e) => setNewRuleName(e.target.value)}
             className="w-full px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm"
@@ -278,6 +324,7 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
             <input
               type="text"
               placeholder="Frase a detectar"
+              maxLength={200}
               value={newRuleValue}
               onChange={(e) => setNewRuleValue(e.target.value)}
               className="w-full px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm"
@@ -285,14 +332,29 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
           )}
           <textarea
             placeholder="Mensaje de respuesta automática"
+            maxLength={1000}
             value={newRuleMessage}
             onChange={(e) => setNewRuleMessage(e.target.value)}
             className="w-full px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm"
             rows={3}
           />
-          <button onClick={createAutoReply} className="px-4 py-2 bg-aurora-navy text-white text-sm font-medium rounded-lg hover:bg-aurora-navy/90">
-            Crear regla
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={saveAutoReply}
+              disabled={savingRule}
+              className="px-4 py-2 bg-aurora-navy text-white text-sm font-medium rounded-lg hover:bg-aurora-navy/90 disabled:opacity-60"
+            >
+              {savingRule ? 'Guardando...' : editingRuleId !== null ? 'Guardar cambios' : 'Crear regla'}
+            </button>
+            {editingRuleId !== null && (
+              <button
+                onClick={resetRuleForm}
+                className="px-4 py-2 border border-aurora-navy/20 text-aurora-navy text-sm font-medium rounded-lg hover:bg-aurora-cream"
+              >
+                Cancelar edición
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -313,6 +375,9 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
               <div className="flex gap-2">
                 <button onClick={() => toggleAutoReply(rule)} className="text-xs font-medium px-3 py-1 rounded bg-aurora-navy/5 text-aurora-navy hover:bg-aurora-navy/10">
                   {rule.active ? 'Desactivar' : 'Activar'}
+                </button>
+                <button onClick={() => startEditRule(rule)} className="text-xs font-medium px-3 py-1 rounded bg-aurora-cream text-aurora-terracottaDark hover:bg-aurora-creamDark">
+                  Editar
                 </button>
                 <button onClick={() => removeAutoReply(rule.id)} className="text-xs font-medium px-3 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100">
                   Eliminar

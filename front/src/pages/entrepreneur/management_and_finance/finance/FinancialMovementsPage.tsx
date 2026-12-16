@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../../../App';
@@ -42,6 +42,8 @@ const FinancialMovementsPage: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<FinancialMovement | null>(null);
@@ -98,11 +100,33 @@ const FinancialMovementsPage: React.FC = () => {
   };
 
   const toggleForm = () => {
-    setShowForm((current) => !current);
+    if (showForm) {
+      setShowForm(false);
+    } else {
+      setForm(emptyForm);
+      setEditingId(null);
+      setShowForm(true);
+    }
     setFormError('');
   };
 
-  const createEntry = async () => {
+  const startEdit = (movement: FinancialMovement) => {
+    const entryId = Number(movement.id.replace('manual-', ''));
+    if (!Number.isInteger(entryId)) return;
+    setEditingId(entryId);
+    setForm({
+      type: movement.type,
+      category: movement.category,
+      description: movement.description,
+      amount: String(movement.amount),
+      entryDate: movement.date.slice(0, 10),
+    });
+    setFormError('');
+    setShowForm(true);
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  };
+
+  const saveEntry = async () => {
     if (saving) return;
     const description = form.description.trim();
     const amount = Number(form.amount);
@@ -123,21 +147,32 @@ const FinancialMovementsPage: React.FC = () => {
     setFormError('');
     setSaving(true);
     try {
-      await api.post('/finance/entries', {
-        idClub: Number(actualClubId),
+      const payload = {
         type: form.type,
         category: form.category,
         description,
         amount: Math.round(amount * 100) / 100,
         entryDate: form.entryDate || undefined,
-      });
+      };
+      if (editingId !== null) {
+        await api.put(`/finance/entries/${editingId}`, payload);
+      } else {
+        await api.post('/finance/entries', { idClub: Number(actualClubId), ...payload });
+      }
       setForm(emptyForm);
+      setEditingId(null);
       setShowForm(false);
-      toast.success('Movimiento agregado correctamente');
+      toast.success(editingId !== null ? 'Movimiento actualizado' : 'Movimiento agregado correctamente');
       await fetchData();
     } catch (err: any) {
       const message = err?.response?.data?.message;
-      setFormError(typeof message === 'string' ? message : 'No se pudo crear el movimiento. Intentá de nuevo.');
+      setFormError(
+        typeof message === 'string'
+          ? message
+          : Array.isArray(message) && typeof message[0] === 'string'
+            ? message[0]
+            : 'No se pudo guardar el movimiento. Intentá de nuevo.',
+      );
     } finally {
       setSaving(false);
     }
@@ -149,6 +184,11 @@ const FinancialMovementsPage: React.FC = () => {
     try {
       await api.delete(`/finance/entries/${deleteTarget.id.replace('manual-', '')}`);
       toast.success('Movimiento eliminado');
+      if (editingId !== null && deleteTarget.id === `manual-${editingId}`) {
+        setEditingId(null);
+        setShowForm(false);
+        setForm(emptyForm);
+      }
       setDeleteTarget(null);
       await fetchData();
     } catch (err: any) {
@@ -285,13 +325,17 @@ const FinancialMovementsPage: React.FC = () => {
 
           {showForm && (
             <form
+              ref={formRef}
               onSubmit={(event) => {
                 event.preventDefault();
-                createEntry();
+                saveEntry();
               }}
               noValidate
               className="mb-6 space-y-3 rounded-xl border border-aurora-navy/10 bg-aurora-cream/40 p-4"
             >
+              <h3 className="font-display text-base font-medium text-aurora-navy">
+                {editingId !== null ? 'Editar movimiento manual' : 'Nuevo movimiento manual'}
+              </h3>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div>
                   <label htmlFor="entry-type" className="mb-1 block text-xs font-semibold text-aurora-navy/70">
@@ -317,7 +361,7 @@ const FinancialMovementsPage: React.FC = () => {
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className={inputClass}
                   >
-                    {CATEGORY_OPTIONS.map((c) => (
+                    {(CATEGORY_OPTIONS.includes(form.category) ? CATEGORY_OPTIONS : [...CATEGORY_OPTIONS, form.category]).map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>
@@ -380,7 +424,7 @@ const FinancialMovementsPage: React.FC = () => {
                 disabled={saving}
                 className="min-h-[44px] rounded-lg bg-aurora-terracotta px-5 text-sm font-semibold text-white transition-colors hover:bg-aurora-terracottaDark disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {saving ? 'Guardando...' : 'Guardar movimiento'}
+                {saving ? 'Guardando...' : editingId !== null ? 'Guardar cambios' : 'Guardar movimiento'}
               </button>
             </form>
           )}
@@ -414,14 +458,24 @@ const FinancialMovementsPage: React.FC = () => {
                     </td>
                     <td className="px-4 py-3 text-center">
                       {m.editable ? (
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(m)}
-                          aria-label={`Eliminar movimiento ${m.description}`}
-                          className="min-h-[44px] px-2 text-xs font-medium text-red-600 hover:text-red-800"
-                        >
-                          Eliminar
-                        </button>
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(m)}
+                            aria-label={`Editar movimiento ${m.description}`}
+                            className="min-h-[44px] px-2 text-xs font-medium text-aurora-terracotta hover:text-aurora-terracottaDark"
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(m)}
+                            aria-label={`Eliminar movimiento ${m.description}`}
+                            className="min-h-[44px] px-2 text-xs font-medium text-red-600 hover:text-red-800"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
                       ) : (
                         <span className="text-xs text-aurora-navy/40">Automático</span>
                       )}

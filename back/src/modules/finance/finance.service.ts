@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateFinancialEntryDto } from './dto/create-financial-entry.dto';
 import { UpdateFinancialEntryDto } from './dto/update-financial-entry.dto';
@@ -18,6 +19,10 @@ export interface UnifiedMovement {
 function gatewayFeeOf(payment: { totalAmountPaid: unknown; clubAmount: unknown; commissionAmount: unknown }) {
   const fee = Number(payment.totalAmountPaid) - Number(payment.clubAmount) - Number(payment.commissionAmount);
   return fee > 0 ? Math.round(fee * 100) / 100 : 0;
+}
+
+function entryDateFrom(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00.000Z`) : new Date(value);
 }
 
 function monthKey(date: Date) {
@@ -41,7 +46,7 @@ export class FinanceService {
     if (!entry) throw new NotFoundException('Movimiento no encontrado');
     await this.assertClubAccess(entry.idClub, user);
   }
-  
+
   async getMovements(idClub: number) {
     const movements: UnifiedMovement[] = [];
 
@@ -247,7 +252,7 @@ export class FinanceService {
         category: dto.category,
         description: dto.description,
         amount: dto.amount,
-        entryDate: dto.entryDate ? new Date(dto.entryDate) : new Date(),
+        entryDate: dto.entryDate ? entryDateFrom(dto.entryDate) : new Date(),
         status: dto.status ?? 'Confirmado',
       },
     });
@@ -257,8 +262,13 @@ export class FinanceService {
     const entry = await this.prisma.financial_Entry.findUnique({ where: { id } });
     if (!entry) throw new NotFoundException('Movimiento no encontrado');
 
-    const data: any = { ...dto };
-    if (dto.entryDate !== undefined) data.entryDate = new Date(dto.entryDate);
+    const data: Prisma.Financial_EntryUpdateInput = {};
+    if (dto.type !== undefined) data.type = dto.type;
+    if (dto.category !== undefined) data.category = dto.category;
+    if (dto.description !== undefined) data.description = dto.description;
+    if (dto.amount !== undefined) data.amount = dto.amount;
+    if (dto.status !== undefined) data.status = dto.status;
+    if (dto.entryDate !== undefined) data.entryDate = entryDateFrom(dto.entryDate);
 
     return this.prisma.financial_Entry.update({ where: { id }, data });
   }
