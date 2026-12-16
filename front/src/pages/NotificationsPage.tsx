@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AppNotification,
+  NOTIFICATIONS_PAGE_SIZE,
   fetchNotifications,
+  fetchUnreadCount,
   markAllNotificationsRead,
   markNotificationRead,
   timeAgo,
@@ -20,10 +22,20 @@ const NotificationsPage: React.FC = () => {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState('');
+  const [unread, setUnread] = useState(0);
 
   const load = useCallback(async () => {
     try {
-      setItems(await fetchNotifications());
+      const [first, count] = await Promise.all([
+        fetchNotifications(NOTIFICATIONS_PAGE_SIZE, 0),
+        fetchUnreadCount().catch(() => null),
+      ]);
+      setItems(first);
+      setHasMore(first.length === NOTIFICATIONS_PAGE_SIZE);
+      setUnread(count === null ? first.filter((item) => !item.readAt).length : count);
       setError('');
     } catch {
       setError('No pudimos cargar tus notificaciones. Probá de nuevo en un momento.');
@@ -32,15 +44,32 @@ const NotificationsPage: React.FC = () => {
     }
   }, []);
 
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    setMoreError('');
+    try {
+      const next = await fetchNotifications(NOTIFICATIONS_PAGE_SIZE, items.length);
+      setItems((prev) => {
+        const known = new Set(prev.map((entry) => entry.id));
+        return [...prev, ...next.filter((entry) => !known.has(entry.id))];
+      });
+      setHasMore(next.length === NOTIFICATIONS_PAGE_SIZE);
+    } catch {
+      setMoreError('No pudimos cargar más notificaciones. Probá de nuevo.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   useEffect(() => {
     load();
   }, [load]);
 
-  const unread = items.filter((item) => !item.readAt).length;
-
   const openItem = async (item: AppNotification) => {
     if (!item.readAt) {
       setItems((prev) => prev.map((entry) => (entry.id === item.id ? { ...entry, readAt: new Date().toISOString() } : entry)));
+      setUnread((count) => Math.max(0, count - 1));
       markNotificationRead(item.id).catch(() => undefined);
     }
     if (item.link && item.link.startsWith('/')) navigate(item.link);
@@ -49,6 +78,7 @@ const NotificationsPage: React.FC = () => {
   const readAll = async () => {
     const now = new Date().toISOString();
     setItems((prev) => prev.map((entry) => (entry.readAt ? entry : { ...entry, readAt: now })));
+    setUnread(0);
     try {
       await markAllNotificationsRead();
     } catch {
@@ -130,6 +160,24 @@ const NotificationsPage: React.FC = () => {
             );
           })}
         </ul>
+      )}
+
+      {!loading && !error && hasMore && (
+        <div className="mt-5 text-center">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="min-h-[44px] rounded-full border border-aurora-navy/20 px-6 text-sm font-semibold text-aurora-navy transition-colors hover:bg-white disabled:opacity-50"
+          >
+            {loadingMore ? 'Cargando...' : 'Ver más'}
+          </button>
+          {moreError && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              {moreError}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

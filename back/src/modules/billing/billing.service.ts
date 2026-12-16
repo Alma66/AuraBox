@@ -3,6 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { MIN_PLAN_PRICE, codeFromMethodName, splitPayment } from '../payments/payments.constants';
 import { nextFutureDate, priceFor } from '../../common/utils/billing';
 import { courierFee } from '../../common/utils/shipping';
+import { NotificationsService } from '../notifications/notifications.service';
 
 const RUN_EVERY_MS = 60 * 60 * 1000;
 const FIRST_RUN_DELAY_MS = 15 * 1000;
@@ -21,8 +22,10 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
   private firstRun: NodeJS.Timeout | null = null;
   private running = false;
 
-  constructor(private readonly prisma: PrismaService) {}
-
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
   onModuleInit() {
     if (process.env.BILLING_CRON === 'off') return;
     this.firstRun = setTimeout(() => this.run(), FIRST_RUN_DELAY_MS);
@@ -176,10 +179,23 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
         return true;
       });
 
-      if (charged) renewed += 1;
-      else skipped += 1;
-    }
-
+      if (charged) {
+        renewed += 1;
+        const formatted = amount.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        void this.notifications.notify({
+          idUser: sub.idUser,
+          type: 'renewal',
+          title: isCash ? 'Nueva caja a pagar en efectivo' : 'Se renovó tu suscripción',
+          message: isCash
+            ? `Tu suscripción a "${plan.name}" se renovó. Abonás $${formatted} en efectivo cuando recibas tu caja.`
+            : `Te cobramos $${formatted} por tu suscripción a "${plan.name}". Próximo cobro: ${next.toLocaleDateString('es-AR')}.`,
+          link: '/customer/subscriptions',
+          dedupeKey: `renewal-charged:${sub.id}:${dueDate.toISOString().slice(0, 10)}`,
+        });
+      } else {
+        skipped += 1;
+      }
+ }
     return { renewed, scheduled, skipped };
   }
 }

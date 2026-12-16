@@ -11,8 +11,12 @@ export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Get()
-  async list(@Request() req, @Query('limit') limit?: string) {
-    return this.notificationsService.listForUser(req.user.id, limit ? Number(limit) : undefined);
+  async list(@Request() req, @Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.notificationsService.listForUser(
+      req.user.id,
+      limit ? Number(limit) : undefined,
+      offset ? Number(offset) : undefined,
+    );
   }
 
   @Get('unread-count')

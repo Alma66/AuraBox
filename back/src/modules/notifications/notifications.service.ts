@@ -41,12 +41,13 @@ export class NotificationsService {
     }
   }
 
-  async listForUser(idUser: number, limit?: number) {
+  async listForUser(idUser: number, limit?: number, offset?: number) {
     const take = Number.isFinite(limit) && limit && limit > 0 ? Math.min(Math.floor(limit), MAX_LIMIT) : DEFAULT_LIMIT;
     const items = await this.prisma.notification.findMany({
       where: { idUser },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take,
+      skip: Number.isFinite(offset) && offset && offset > 0 ? Math.floor(offset) : 0,
       select: {
         id: true,
         type: true,

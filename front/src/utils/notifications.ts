@@ -29,8 +29,13 @@ export const onNotificationsChanged = (listener: () => void): (() => void) => {
   return () => window.removeEventListener(EVENT_NAME, listener);
 };
 
-export const fetchNotifications = async (): Promise<AppNotification[]> => {
-  const response = await api.get('/notifications');
+export const NOTIFICATIONS_PAGE_SIZE = 20;
+
+export const fetchNotifications = async (
+  limit: number = NOTIFICATIONS_PAGE_SIZE,
+  offset: number = 0,
+): Promise<AppNotification[]> => {
+  const response = await api.get('/notifications', { params: { limit, offset } });
   const data = getResponseData(response) as AppNotification[] | undefined;
   return Array.isArray(data) ? data : [];
 };
