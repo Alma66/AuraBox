@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../App';
 import api, { getResponseData } from '../../api/config';
@@ -17,6 +17,7 @@ const MisReviewsPage: React.FC = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [editRating, setEditRating] = useState(5);
   const [editTitle, setEditTitle] = useState('');
@@ -25,56 +26,60 @@ const MisReviewsPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!user) {
-        navigate('/login');
-        return;
-      }
-      try {
-        const [reviewsResponse, clubsResponse] = await Promise.all([
-          api.get(`/reviews/by-user/${user.id}`),
-          api.get('/clubs'),
-        ]);
-        setReviews(getResponseData(reviewsResponse));
-        setClubs(getResponseData(clubsResponse));
-      } catch (error) {
-        console.error('Error fetching reviews:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+  const fetchData = useCallback(async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      const [reviewsResponse, clubsResponse] = await Promise.all([
+        api.get(`/reviews/by-user/${user.id}`),
+        api.get('/clubs'),
+      ]);
+      setReviews(getResponseData(reviewsResponse));
+      setClubs(getResponseData(clubsResponse));
+    } catch (error) {
+      console.error('Error fetching reviews:', error);
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, [user, navigate]);
 
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   const handleDelete = (reviewId: number) => {
-  toast((t) => (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">¿Eliminar esta reseña permanentemente?</p>
-      <div className="flex gap-2 justify-end">
-        <button onClick={() => toast.dismiss(t.id)} className="px-3 py-1 text-sm border border-aurora-navy/20 rounded-lg text-aurora-navy hover:bg-aurora-cream">
-          Cancelar
-        </button>
-        <button
-          onClick={async () => {
-            toast.dismiss(t.id);
-            try {
-              await api.delete(`/reviews/${reviewId}`);
-              setReviews((prev) => prev.filter((r) => r.id !== reviewId));
-              toast.success('Reseña eliminada');
-            } catch (error) {
-              console.error('Error deleting review:', error);
-              toast.error('Error al eliminar la reseña.');
-            }
-          }}
-          className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
-        >
-          Eliminar
-        </button>
+    toast((t) => (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-medium">¿Eliminar esta reseña permanentemente?</p>
+        <div className="flex gap-2 justify-end">
+          <button onClick={() => toast.dismiss(t.id)} className="px-3 py-1 text-sm border border-aurora-navy/20 rounded-lg text-aurora-navy hover:bg-aurora-cream">
+            Cancelar
+          </button>
+          <button
+            onClick={async () => {
+              toast.dismiss(t.id);
+              try {
+                await api.delete(`/reviews/${reviewId}`);
+                setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+                toast.success('Reseña eliminada');
+              } catch (error) {
+                console.error('Error deleting review:', error);
+                toast.error('Error al eliminar la reseña.');
+              }
+            }}
+            className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
+          >
+            Eliminar
+          </button>
+        </div>
       </div>
-    </div>
-  ), { duration: Infinity });
-};
+    ), { duration: Infinity });
+  };
 
   const getClubName = (idClub: number) => {
     const club = clubs.find((c) => String(c.id) === String(idClub));
@@ -162,6 +167,20 @@ const MisReviewsPage: React.FC = () => {
         <div role="status" className="mx-auto max-w-4xl text-center">
           <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-aurora-navy/15 border-t-aurora-terracotta" />
           <p className="text-aurora-navy/70">Cargando tus reseñas...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="min-h-screen bg-aurora-cream px-4 py-16">
+        <div role="alert" className="mx-auto max-w-xl rounded-3xl bg-white p-10 text-center shadow-aurora ring-1 ring-aurora-navy/5">
+          <h1 className="mb-2 font-display text-3xl font-medium text-aurora-navy">No pudimos cargar tus reseñas</h1>
+          <p className="mb-6 text-aurora-navy/60">Revisá tu conexión e intentá de nuevo.</p>
+          <button onClick={fetchData} className="btn-primary btn-shine">
+            Reintentar
+          </button>
         </div>
       </div>
     );

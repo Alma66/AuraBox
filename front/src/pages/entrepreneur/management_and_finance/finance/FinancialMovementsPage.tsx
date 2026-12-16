@@ -20,6 +20,17 @@ const emptyForm = {
 
 const money = (value: number) => `$${value.toLocaleString('es-AR')}`;
 
+const monthLabel = (key: string) => {
+  const match = /^(\d{4})-(\d{2})$/.exec(key);
+  if (!match) return key;
+  const label = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1, 12)).toLocaleDateString('es-AR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
+
 const inputClass =
   'min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm text-aurora-navy focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40';
 
@@ -503,7 +514,7 @@ const FinancialMovementsPage: React.FC = () => {
                   .sort((a, b) => b[0].localeCompare(a[0]))
                   .map(([month, totals]) => (
                     <tr key={month}>
-                      <td className="px-4 py-3 text-sm text-aurora-navy">{month}</td>
+                      <td className="px-4 py-3 text-sm text-aurora-navy">{monthLabel(month)}</td>
                       <td className="px-4 py-3 text-right text-sm text-emerald-600">{money(totals.ingresos)}</td>
                       <td className="px-4 py-3 text-right text-sm text-red-600">{money(totals.egresos)}</td>
                       <td className="px-4 py-3 text-right text-sm font-medium text-aurora-navy">{money(totals.balance)}</td>
