@@ -18,13 +18,13 @@ const CLOSED_STATUSES = ['Cancelada', 'Finalizada'];
 
 const roundMoney = (value: number) => Math.round(value * 100) / 100;
 
-interface PlanPromotion {
+export interface PlanPromotion {
   discountPercent: number;
   discountName: string | null;
   freeShipping: boolean;
 }
 
-interface CouponResult {
+export interface CouponResult {
   code: string;
   valid: boolean;
   message: string;
