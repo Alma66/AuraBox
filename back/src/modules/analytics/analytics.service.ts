@@ -64,7 +64,7 @@ export class AnalyticsService {
       }),
       this.prisma.reviews.findMany({
         where: { idClub, isHidden: false },
-        select: { id: true, rating: true, mediaUrl: true, isHidden: true },
+        select: { id: true, rating: true, mediaUrl: true, isHidden: true, media: { select: { id: true } } },
       }),
       this.prisma.shipments.findMany({
         where: {
@@ -114,8 +114,16 @@ export class AnalyticsService {
 
     const totalReviews = reviews.length;
     const avgRating = totalReviews > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews : 0;
-    const withMedia = reviews.filter((r) => r.mediaUrl).length;
+    const withMedia = reviews.filter((r) => r.mediaUrl || r.media.length > 0).length;
     const withMediaPercent = totalReviews > 0 ? Math.round((withMedia / totalReviews) * 100) : 0;
+
+    const ratingDistribution = [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: reviews.filter((r) => r.rating === star).length,
+    }));
+    const promoters = reviews.filter((r) => r.rating >= 4).length;
+    const detractors = reviews.filter((r) => r.rating <= 2).length;
+    const nps = totalReviews > 0 ? Math.round(((promoters - detractors) / totalReviews) * 100) : null;
 
     const hiddenCount = await this.prisma.reviews.count({ where: { idClub, isHidden: true } });
 
@@ -140,8 +148,18 @@ export class AnalyticsService {
       reputationSummary: {
         avgRating: Number(avgRating.toFixed(2)),
         totalReviews,
+    const ratingDistribution = [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: reviews.filter((r) => r.rating === star).length,
+    }));
+    const promoters = reviews.filter((r) => r.rating >= 4).length;
+    const detractors = reviews.filter((r) => r.rating <= 2).length;
+    const nps = totalReviews > 0 ? Math.round(((promoters - detractors) / totalReviews) * 100) : null;
+
         withMediaPercent,
         hiddenCount,
+        ratingDistribution,
+        nps,
       },
       topSubscriptionTypes,
     };
@@ -393,6 +411,14 @@ export class AnalyticsService {
         mediaUrl: r.mediaUrl,
       }));
 
+    const ratingDistribution = [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: reviews.filter((r) => r.rating === star).length,
+    }));
+    const promoters = reviews.filter((r) => r.rating >= 4).length;
+    const detractors = reviews.filter((r) => r.rating <= 2).length;
+    const nps = reviews.length > 0 ? Math.round(((promoters - detractors) / reviews.length) * 100) : null;
+
     const wordCount = new Map<string, number>();
     for (const r of reviews) {
       const text = `${r.title ?? ''} ${r.comment ?? ''}`.toLowerCase();
@@ -413,6 +439,8 @@ export class AnalyticsService {
       topReviews,
       bottomReviews,
       frequentWords,
+      ratingDistribution,
+      nps,
     };
   }
 }

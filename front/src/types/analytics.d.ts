@@ -13,6 +13,8 @@ export interface ReputationSummary {
   totalReviews: number;
   withMediaPercent: number;
   hiddenCount: number;
+  ratingDistribution: { star: number; count: number }[];
+  nps: number | null;
 }
 
 export interface TopSubscriptionType {
@@ -106,4 +108,6 @@ export interface FeedbackTrendsData {
   topReviews: ReviewHighlight[];
   bottomReviews: ReviewHighlight[];
   frequentWords: FrequentWord[];
+  ratingDistribution: { star: number; count: number }[];
+  nps: number | null;
 }

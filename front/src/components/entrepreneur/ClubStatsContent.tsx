@@ -219,15 +219,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
   if (activeSection === 'reputacion') {
     const rep = data.reputationSummary;
     const totalRev = rep.totalReviews;
-    const positiveApprox = totalRev > 0 ? Math.round(totalRev * ((rep.avgRating - 1) / 4)) : 0;
-    const negativeApprox = totalRev > 0 ? Math.round(totalRev * ((5 - rep.avgRating) / 4) * 0.3) : 0;
-    const nps = totalRev > 0
-      ? (((positiveApprox / totalRev) * 100) - ((negativeApprox / totalRev) * 100)).toFixed(0)
-      : '—';
-    const ratingBars = [5, 4, 3, 2, 1].map((star) => {
-      const weight = star === 5 ? positiveApprox : star === 1 ? negativeApprox : Math.round((totalRev - positiveApprox - negativeApprox) / 3);
-      return { star, count: Math.max(0, weight) };
-    });
+    const nps = rep.nps === null || rep.nps === undefined ? '—' : String(rep.nps);
+    const ratingBars = rep.ratingDistribution ?? [];
 
     return (
       <div className="space-y-6">
@@ -251,12 +244,12 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
           </div>
         </div>
         <div className="border border-aurora-gold/40 bg-aurora-gold/10 rounded-xl p-5 inline-block">
-          <p className="text-xs text-aurora-navy/70 uppercase tracking-wide mb-1">NPS Estimado</p>
+          <p className="text-xs text-aurora-navy/70 uppercase tracking-wide mb-1">NPS de tus reseñas</p>
           <p className="text-3xl font-bold text-aurora-navy">{nps}</p>
           <p className="text-xs text-aurora-navy/60 mt-1">% ratings 4-5★ menos % ratings 1-2★</p>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución de ratings (estimada)</h3>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución de ratings</h3>
           <div className="space-y-2">
             {ratingBars.map((r) => (
               <div key={r.star} className="flex items-center gap-3">

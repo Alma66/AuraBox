@@ -32,15 +32,9 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
     const worst = [...evo].sort((a, b) => a.avgRating - b.avgRating)[0];
     const lastMonth = evo[evo.length - 1];
     const historicAvg = evo.length > 0 ? evo.reduce((s, r) => s + r.avgRating, 0) / evo.length : 0;
-    const allReviews = [...data.topReviews, ...data.bottomReviews];
-    const pos = allReviews.filter((r) => r.rating >= 4).length;
-    const neg = allReviews.filter((r) => r.rating <= 2).length;
-    const total = allReviews.length;
-    const nps = total > 0 ? (((pos / total) * 100) - ((neg / total) * 100)).toFixed(0) : '—';
-    const ratingDist = [5, 4, 3, 2, 1].map((star) => ({
-      star,
-      count: allReviews.filter((r) => r.rating === star).length,
-    }));
+    const ratingDist = data.ratingDistribution ?? [];
+    const total = ratingDist.reduce((sum, r) => sum + r.count, 0);
+    const nps = data.nps === null || data.nps === undefined ? '—' : String(data.nps);
 
     return (
       <div className="space-y-6">
@@ -52,9 +46,9 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
             <p className="text-xs text-aurora-terracottaDark/80 mt-1">de suscriptores dejaron una reseña</p>
           </div>
           <div className="border border-aurora-gold/40 bg-aurora-gold/10 rounded-xl px-5 py-4">
-            <p className="text-xs text-aurora-navy/70 uppercase tracking-wide mb-1">NPS Estimado</p>
+            <p className="text-xs text-aurora-navy/70 uppercase tracking-wide mb-1">NPS de tus reseñas</p>
             <p className="text-3xl font-bold text-aurora-navy">{nps}</p>
-            <p className="text-xs text-aurora-navy/60 mt-1">% 4-5★ menos % 1-2★</p>
+            <p className="text-xs text-aurora-navy/60 mt-1">% de reseñas de 4-5★ menos % de 1-2★</p>
           </div>
           {lastMonth && (
             <div className={`rounded-xl px-5 py-4 border ${lastMonth.avgRating >= historicAvg ? 'border-green-200 bg-green-50' : 'border-orange-200 bg-orange-50'}`}>
@@ -99,7 +93,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
           )}
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución de ratings (muestra)</h3>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución de ratings</h3>
           <div className="space-y-2">
             {ratingDist.map((r) => (
               <div key={r.star} className="flex items-center gap-3">
