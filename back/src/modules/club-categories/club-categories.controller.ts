@@ -16,6 +16,17 @@ export class ClubCategoriesController {
 
   @UseGuards(RolesGuard)
   @Roles('entrepreneur', 'admin')
+  @Delete('by-club/:idClub/:idCategory')
+  async removeFromClub(
+    @Param('idClub', ParseIntPipe) idClub: number,
+    @Param('idCategory', ParseIntPipe) idCategory: number,
+    @Request() req,
+  ) {
+    return this.service.removeFromClub(idClub, idCategory, req.user);
+  }
+
+  @UseGuards(RolesGuard)
+  @Roles('entrepreneur', 'admin')
   @Post()
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
   async create(@Body() dto: CreateClubCategoryDto, @Request() req) {

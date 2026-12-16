@@ -265,9 +265,6 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
               Ocultar
             </button>
           )}
-          <button onClick={() => deleteReview(review.id)} className="text-xs font-medium px-3 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100">
-            Eliminar
-          </button>
         </div>
       </div>
     );

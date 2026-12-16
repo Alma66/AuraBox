@@ -69,17 +69,26 @@ const ClubBusinessInfoSection: React.FC<ClubBusinessInfoSectionProps> = ({ clubI
 
   const handleToggleCategory = async (category: CategoryOption) => {
     const relation = relations.find((r) => r.idCategories === category.id);
-    if (relation) {
-      showFeedback(undefined, 'Para quitar una categoría ya asignada, contactá a soporte. Desde acá solo se pueden agregar nuevas.');
+    if (relation && relations.length <= 1) {
+      showFeedback(undefined, 'El club necesita al menos una categoría.');
       return;
     }
     setTogglingCategoryId(category.id);
     try {
-      await api.post('/club-categories', { idCategories: category.id, idClub: parseInt(clubId, 10) });
-      await load();
-      showFeedback('Categoría agregada correctamente');
-    } catch {
-      showFeedback(undefined, 'Error al agregar la categoría');
+      if (relation) {
+        await api.delete(`/club-categories/by-club/${clubId}/${category.id}`);
+        await load();
+        showFeedback('Categoría quitada correctamente');
+      } else {
+        await api.post('/club-categories', { idCategories: category.id, idClub: parseInt(clubId, 10) });
+        await load();
+        showFeedback('Categoría agregada correctamente');
+      }
+    } catch (err: any) {
+      showFeedback(
+        undefined,
+        err?.response?.data?.message ?? (relation ? 'Error al quitar la categoría' : 'Error al agregar la categoría'),
+      );
     } finally {
       setTogglingCategoryId(null);
     }

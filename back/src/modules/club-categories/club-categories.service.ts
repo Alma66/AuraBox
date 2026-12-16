@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateClubCategoryDto } from './dto/create-club-category.dto';
 import { UpdateClubCategoryDto } from './dto/update-club-category.dto';
@@ -94,6 +94,19 @@ export class ClubCategoriesService {
     });
   }
 
+    async removeFromClub(idClub: number, idCategory: number, user: RequestUser) {
+    await this.assertClubAccess(idClub, user);
+    const relations = await this.prisma.club_Categories.findMany({ where: { idClub } });
+    const relation = relations.find((r) => r.idCategories === idCategory);
+    if (!relation) throw new NotFoundException('Ese club no tiene esa categoría');
+    if (relations.length <= 1) {
+      throw new BadRequestException('El club necesita al menos una categoría');
+    }
+    await this.prisma.club_Categories.delete({ where: { id: relation.id } });
+    return { message: 'Categoría quitada correctamente' };
+  }
+
+ 
   async remove(id: number) {
     const existing = await this.prisma.club_Categories.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Relación no encontrada');

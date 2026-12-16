@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../../api/config';
+import { useAuth } from '../../../App';
 import { TeamUser } from '../../../types/financial';
 import Icon from '../layout/Icon';
 
@@ -19,6 +20,7 @@ const controlClass =
 
 const TeamTab: React.FC = () => {
   const { clubId } = useParams<{ clubId: string }>();
+  const { user } = useAuth();
   const [users, setUsers] = useState<TeamUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -132,17 +134,7 @@ const TeamTab: React.FC = () => {
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          disabled
-          title="Función en desarrollo"
-          className="flex min-h-[44px] cursor-not-allowed items-center gap-2 rounded-lg bg-aurora-navy/10 px-4 text-sm text-aurora-navy/50"
-        >
-          Agregar miembro
-          <span className="rounded-full bg-aurora-gold/20 px-2 py-0.5 text-xs font-semibold text-aurora-terracottaDark">
-            Próximamente
-          </span>
-        </button>
+
       </div>
 
       <p className="text-sm text-aurora-navy/55" aria-live="polite">
@@ -175,7 +167,7 @@ const TeamTab: React.FC = () => {
                 >
                   {member.status}
                 </span>
-                {confirmId === member.id ? (
+                {user?.role === 'entrepreneur' && String(user.id) === member.id ? null : confirmId === member.id ? (
                   <span className="flex items-center gap-2 text-sm">
                     <span className="text-aurora-navy/70">¿Eliminar?</span>
                     <button
