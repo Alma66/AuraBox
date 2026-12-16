@@ -287,7 +287,7 @@ export class ReviewsService {
     return { average: agg._avg.rating ?? 0, count: agg._count.rating };
   }
 
-    async findPublicByClub(
+  async findPublicByClub(
     idClub: number,
     user: OptionalRequestUser,
     limit = 10,
@@ -368,7 +368,7 @@ export class ReviewsService {
       },
     };
   }
-  
+
   async updateForRequester(id: number, dto: UpdateReviewDto, user: RequestUser) {
     const review = await this.findOne(id);
     const isOwner = user.role === 'customer' && user.id === review.idUser;
@@ -430,8 +430,13 @@ export class ReviewsService {
     const club = await this.prisma.club.findUnique({ where: { id: dto.idClub } });
     if (!club) throw new NotFoundException('Club no encontrado');
 
+    const word = dto.word.toLowerCase().trim();
+    if (word.length < 2) throw new BadRequestException('La palabra o frase debe tener al menos 2 caracteres');
+    const existing = await this.prisma.forbidden_Word.findFirst({ where: { idClub: dto.idClub, word } });
+    if (existing) throw new BadRequestException('Esa palabra o frase ya está en la lista');
+
     const created = await this.prisma.forbidden_Word.create({
-      data: { idClub: dto.idClub, word: dto.word.toLowerCase().trim(), active: dto.active ?? true },
+      data: { idClub: dto.idClub, word, active: dto.active ?? true },
     });
 
     const matches = await this.prisma.reviews.findMany({

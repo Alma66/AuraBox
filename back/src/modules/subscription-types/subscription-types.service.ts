@@ -11,7 +11,7 @@ import { WishlistAlertsService } from '../favorites/wishlist-alerts.service';
 type RequestUser = { id: number; role: string };
 
 function sanitize(nt: any) {
-  if (!nt) return nt; if (!nt) return nt;
+  if (!nt) return nt;
   for (const field of ['basePrice', 'cashDiscount', 'transferDiscount']) {
     if (nt[field] !== undefined && nt[field] !== null) {
       try { nt[field] = nt[field].toString(); } catch {}
@@ -61,7 +61,7 @@ export class SubscriptionTypesService {
       priceFor({ basePrice: base, cashDiscount: cash }, 'efectivo'),
     );
     if (lowestPrice <= MIN_PLAN_PRICE) {
-      throw new BadRequestException('Con los descuentos el precio queda por debajo del mínimo');
+      throw new BadRequestException(`Con los descuentos, el precio final debe seguir siendo mayor a $${MIN_PLAN_PRICE}`);
     }
   }
 
@@ -125,7 +125,7 @@ export class SubscriptionTypesService {
     return rows.map(sanitize);
   }
 
-    private async canSeeAllPlans(idClub: number, user?: RequestUser) {
+  private async canSeeAllPlans(idClub: number, user?: RequestUser) {
     if (!user) return false;
     if (user.role === 'admin') return true;
     if (user.role !== 'entrepreneur') return false;

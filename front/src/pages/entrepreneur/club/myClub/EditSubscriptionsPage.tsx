@@ -211,12 +211,15 @@ const EditSubscriptionsPage: React.FC = () => {
     const name = String(formData.name ?? '').trim();
     if (name.length < 2) return 'El nombre debe tener al menos 2 caracteres.';
     const price = Number(formData.price);
-    if (formData.price === '' || !Number.isFinite(price) || price <= 0) return 'Ingresá tu precio, mayor a 0.';
+    if (formData.price === '' || !Number.isFinite(price)) return 'Ingresá el precio del plan.';
     if (price <= MIN_PRICE) return `El precio debe ser mayor a $${MIN_PRICE}.`;
     if (price > MAX_PRICE) return 'El precio es demasiado alto.';
     const discounts = [Number(formData.descuentoEfectivo || 0), Number(formData.descuentoTransferencia || 0)];
     if (discounts.some((value) => !Number.isFinite(value) || value < 0 || value > MAX_DISCOUNT)) {
       return `Los descuentos deben estar entre 0 y ${MAX_DISCOUNT}%.`;
+    }
+    if (discounts.some((value) => price * (1 - value / 100) <= MIN_PRICE)) {
+      return `Con los descuentos, el precio final debe seguir siendo mayor a $${MIN_PRICE}.`;
     }
     return null;
   };

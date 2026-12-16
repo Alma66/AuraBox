@@ -112,15 +112,23 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
   };
 
   const addForbiddenWord = async () => {
-    if (!newWord.trim()) return;
+    const word = newWord.trim();
+    if (word.length < 2) {
+      toast.error('Escribí una palabra o frase de al menos 2 caracteres');
+      return;
+    }
+    if (forbiddenWords.some((item) => item.word.toLowerCase() === word.toLowerCase())) {
+      toast.error('Esa palabra o frase ya está en la lista');
+      return;
+    }
     try {
-      await api.post('/reviews/forbidden-words', { idClub, word: newWord.trim() });
+      await api.post('/reviews/forbidden-words', { idClub, word });
       setNewWord('');
       toast.success('Palabra agregada al filtro');
       await fetchAll();
-    } catch (err) {
-      console.error(err);
-      toast.error('Error al agregar la palabra');
+    } catch (err: any) {
+      const message = err?.response?.data?.message;
+      toast.error(typeof message === 'string' ? message : Array.isArray(message) && typeof message[0] === 'string' ? message[0] : 'Error al agregar la palabra');
     }
   };
 
@@ -252,6 +260,7 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
           <input
             type="text"
             placeholder="Agregar palabra o frase"
+            maxLength={60}
             value={newWord}
             onChange={(e) => setNewWord(e.target.value)}
             className="flex-1 px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm"
