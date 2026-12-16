@@ -62,6 +62,8 @@ const AdminPaymentsPage: React.FC = () => {
   const [data, setData] = useState<PaymentsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
     api
@@ -72,7 +74,6 @@ const AdminPaymentsPage: React.FC = () => {
       })
       .catch(() => setClubs([]));
   }, []);
-    const [exporting, setExporting] = useState(false); 
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -100,7 +101,27 @@ const AdminPaymentsPage: React.FC = () => {
     setMonth('');
   };
 
-    const exportCsv = async () => {
+  const loadMore = async () => {
+    if (!data || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const params = new URLSearchParams();
+      if (clubId) params.set('clubId', clubId);
+      if (month) params.set('month', month);
+      params.set('offset', String(data.payments.length));
+      const response = await api.get(`/admin/payments?${params.toString()}`);
+      const next = getResponseData(response) as PaymentsResponse;
+      setData((prev) =>
+        prev ? { ...prev, payments: [...prev.payments, ...next.payments], truncated: next.truncated } : prev,
+      );
+    } catch {
+      toast.error('No se pudieron cargar más pagos.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const exportCsv = async () => {
     setExporting(true);
     try {
       const params = new URLSearchParams({ full: '1' });
@@ -175,7 +196,7 @@ const AdminPaymentsPage: React.FC = () => {
             Limpiar filtros
           </button>
         )}
-                <button
+        <button
           type="button"
           onClick={exportCsv}
           disabled={exporting || loading || !data || data.payments.length === 0}
@@ -286,9 +307,16 @@ const AdminPaymentsPage: React.FC = () => {
                     </table>
                   </div>
                   {data.truncated && (
-                    <p className="mt-3 text-center text-xs text-aurora-navy/50">
-                      Se muestran los 200 pagos más recientes. Los totales incluyen todos. Usá los filtros para acotar.
-                    </p>
+                    <div className="mt-4 text-center">
+                      <button
+                        type="button"
+                        onClick={loadMore}
+                        disabled={loadingMore}
+                        className="min-h-[44px] rounded-lg border border-aurora-navy/15 bg-white px-5 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream disabled:opacity-50"
+                      >
+                        {loadingMore ? 'Cargando...' : 'Ver más pagos'}
+                      </button>
+                    </div>
                   )}
                 </>
               )}

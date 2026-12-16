@@ -148,14 +148,6 @@ export class AnalyticsService {
       reputationSummary: {
         avgRating: Number(avgRating.toFixed(2)),
         totalReviews,
-    const ratingDistribution = [5, 4, 3, 2, 1].map((star) => ({
-      star,
-      count: reviews.filter((r) => r.rating === star).length,
-    }));
-    const promoters = reviews.filter((r) => r.rating >= 4).length;
-    const detractors = reviews.filter((r) => r.rating <= 2).length;
-    const nps = totalReviews > 0 ? Math.round(((promoters - detractors) / totalReviews) * 100) : null;
-
         withMediaPercent,
         hiddenCount,
         ratingDistribution,

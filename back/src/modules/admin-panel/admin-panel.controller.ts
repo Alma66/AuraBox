@@ -58,8 +58,9 @@ export class AdminPanelController {
     @Query('type') type: string,
     @Query('search') search?: string,
     @Query('status') status?: string,
+    @Query('offset') offset?: string,
   ) {
-    return this.service.findAccounts(type, search, status);
+    return this.service.findAccounts(type, search, status, Math.max(0, Number(offset) || 0));
   }
 
   @Patch('accounts/:type/:id/active')
@@ -80,15 +81,17 @@ export class AdminPanelController {
     });
     return result;
   }
+
   @Get('payments')
   async findPayments(
     @Request() req: any,
     @Query('clubId') clubId?: string,
     @Query('month') month?: string,
     @Query('full') full?: string,
+    @Query('offset') offset?: string,
   ) {
     const isExport = full === '1';
-    const result = await this.service.findPayments(clubId, month, isExport);
+    const result = await this.service.findPayments(clubId, month, isExport, Math.max(0, Number(offset) || 0));
     if (isExport) {
       await this.audit.record({
         idAdmin: req.user.id,
@@ -101,8 +104,12 @@ export class AdminPanelController {
   }
 
   @Get('reviews')
-  async findReviews(@Query('filter') filter?: string) {
-    return this.service.findReviews(filter);
+  async findReviews(
+    @Query('filter') filter?: string,
+    @Query('search') search?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.service.findReviews(filter, search, Math.max(0, Number(offset) || 0));
   }
 
   @Patch('reviews/:id/visibility')

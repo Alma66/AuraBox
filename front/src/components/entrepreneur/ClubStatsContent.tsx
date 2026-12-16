@@ -246,7 +246,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
         <div className="border border-aurora-gold/40 bg-aurora-gold/10 rounded-xl p-5 inline-block">
           <p className="text-xs text-aurora-navy/70 uppercase tracking-wide mb-1">NPS de tus reseñas</p>
           <p className="text-3xl font-bold text-aurora-navy">{nps}</p>
-          <p className="text-xs text-aurora-navy/60 mt-1">% ratings 4-5★ menos % ratings 1-2★</p>
+          <p className="text-xs text-aurora-navy/60 mt-1">% de reseñas de 4-5★ menos % de 1-2★ (reseñas visibles)</p>
         </div>
         <div>
           <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución de ratings</h3>

@@ -111,35 +111,6 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
     }
   };
 
-  const deleteReview = async (id: number) => {
-  toast((t) => (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">¿Eliminar esta reseña permanentemente?</p>
-      <div className="flex gap-2 justify-end">
-        <button onClick={() => toast.dismiss(t.id)} className="px-3 py-1 text-sm border border-aurora-navy/20 rounded-lg text-aurora-navy hover:bg-aurora-cream">
-          Cancelar
-        </button>
-        <button
-          onClick={async () => {
-            toast.dismiss(t.id);
-            try {
-              await api.delete(`/reviews/${id}`);
-              toast.success('Reseña eliminada');
-              await fetchAll();
-            } catch (err) {
-              console.error(err);
-              toast.error('Error al eliminar la reseña');
-            }
-          }}
-          className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
-        >
-          Eliminar
-        </button>
-      </div>
-    </div>
-  ), { duration: Infinity });
-};
-
   const addForbiddenWord = async () => {
     if (!newWord.trim()) return;
     try {
@@ -164,33 +135,33 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
   };
 
   const removeWord = async (id: number) => {
-  toast((t) => (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">¿Eliminar esta palabra del filtro?</p>
-      <div className="flex gap-2 justify-end">
-        <button onClick={() => toast.dismiss(t.id)} className="px-3 py-1 text-sm border border-aurora-navy/20 rounded-lg text-aurora-navy hover:bg-aurora-cream">
-          Cancelar
-        </button>
-        <button
-          onClick={async () => {
-            toast.dismiss(t.id);
-            try {
-              await api.delete(`/reviews/forbidden-words/${id}`);
-              toast.success('Palabra eliminada');
-              await fetchAll();
-            } catch (err) {
-              console.error(err);
-              toast.error('Error al eliminar la palabra');
-            }
-          }}
-          className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
-        >
-          Eliminar
-        </button>
+    toast((t) => (
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-medium">¿Eliminar esta palabra del filtro?</p>
+        <div className="flex gap-2 justify-end">
+          <button onClick={() => toast.dismiss(t.id)} className="px-3 py-1 text-sm border border-aurora-navy/20 rounded-lg text-aurora-navy hover:bg-aurora-cream">
+            Cancelar
+          </button>
+          <button
+            onClick={async () => {
+              toast.dismiss(t.id);
+              try {
+                await api.delete(`/reviews/forbidden-words/${id}`);
+                toast.success('Palabra eliminada');
+                await fetchAll();
+              } catch (err) {
+                console.error(err);
+                toast.error('Error al eliminar la palabra');
+              }
+            }}
+            className="px-3 py-1 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
+          >
+            Eliminar
+          </button>
+        </div>
       </div>
-    </div>
-  ), { duration: Infinity });
-};
+    ), { duration: Infinity });
+  };
 
   const renderFilters = () => (
     <div className="flex flex-wrap gap-3 mb-6">
@@ -231,7 +202,7 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
         : [];
 
     return (
-    <div className="rounded-2xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+      <div className="rounded-2xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
         <div className="flex justify-between items-start mb-2">
           <div>
             <p className="font-semibold text-aurora-navy">{userName(review)}</p>
@@ -275,8 +246,8 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
   if (activeSection === 'palabras') {
     return (
       <div className="animate-fadeInUp">
-      <h2 className="font-display text-2xl font-medium text-aurora-navy mb-2">Palabras Filtro</h2>
-        <p className="text-sm text-aurora-navy/60 mb-6">Las reseñas que contengan estas palabras o frases se ocultarán automáticamente de los clientes. Solo vos podés verlas en "Reseñas Ocultas" y decidir si mostrarlas o eliminarlas.</p>
+        <h2 className="font-display text-2xl font-medium text-aurora-navy mb-2">Palabras Filtro</h2>
+        <p className="text-sm text-aurora-navy/60 mb-6">Las reseñas que contengan estas palabras o frases se ocultarán automáticamente de los clientes. Solo vos podés verlas en "Reseñas Ocultas" y decidir si volver a mostrarlas.</p>
         <div className="flex gap-3 mb-6 max-w-md">
           <input
             type="text"
@@ -313,7 +284,7 @@ const ModerateReviewsContent: React.FC<ModerateReviewsContentProps> = ({ activeS
 
   return (
     <div className="animate-fadeInUp">
-    <h2 className="font-display text-2xl font-medium text-aurora-navy mb-6">{activeSection === 'ocultas' ? 'Reseñas Ocultas' : 'Reseñas Visibles'}</h2>
+      <h2 className="font-display text-2xl font-medium text-aurora-navy mb-6">{activeSection === 'ocultas' ? 'Reseñas Ocultas' : 'Reseñas Visibles'}</h2>
       {renderFilters()}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {list.map((r) => (

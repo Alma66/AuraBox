@@ -17,7 +17,7 @@ interface Account {
   club: { id: number; name: string; clubStatus: string } | null;
 }
 
-const LIMIT = 200;
+const PAGE_SIZE = 50;
 
 const TABS: { id: AccountType; label: string }[] = [
   { id: 'customer', label: 'Clientes' },
@@ -49,6 +49,8 @@ const AdminUsersPage: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const [target, setTarget] = useState<Account | null>(null);
   const [saving, setSaving] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const requestRef = useRef(0);
 
   useEffect(() => {
@@ -73,7 +75,9 @@ const AdminUsersPage: React.FC = () => {
         params: { type, ...(query ? { search: query } : {}), ...(status ? { status } : {}) },
       });
       if (requestId !== requestRef.current) return;
-      setAccounts(getResponseData(res) || []);
+      const list: Account[] = getResponseData(res) || [];
+      setAccounts(list);
+      setHasMore(list.length >= PAGE_SIZE);
     } catch {
       if (requestId !== requestRef.current) return;
       setFailed(true);
@@ -86,14 +90,36 @@ const AdminUsersPage: React.FC = () => {
     load();
   }, [load]);
 
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await api.get('/admin/accounts', {
+        params: {
+          type,
+          offset: accounts.length,
+          ...(query ? { search: query } : {}),
+          ...(status ? { status } : {}),
+        },
+      });
+      const list: Account[] = getResponseData(res) || [];
+      setAccounts((prev) => [...prev, ...list.filter((item) => !prev.some((current) => current.id === item.id))]);
+      setHasMore(list.length >= PAGE_SIZE);
+    } catch {
+      toast.error('No se pudieron cargar más cuentas.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   const confirmToggle = async () => {
     if (!target) return;
     setSaving(true);
     try {
       await api.patch(`/admin/accounts/${type}/${target.id}/active`, { active: !target.active });
       toast.success(target.active ? 'Cuenta desactivada.' : 'Cuenta activada.');
+      setAccounts((prev) => prev.map((item) => (item.id === target.id ? { ...item, active: !target.active } : item)));
       setTarget(null);
-      load();
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'No se pudo cambiar el estado de la cuenta.');
     } finally {
@@ -238,10 +264,17 @@ const AdminUsersPage: React.FC = () => {
         </ul>
       )}
 
-      {!failed && !loading && accounts.length >= LIMIT && (
-        <p className="text-center text-xs text-aurora-navy/50">
-          Se muestran las {LIMIT} cuentas más recientes. Usá la búsqueda o los filtros para encontrar otras.
-        </p>
+      {!failed && !loading && hasMore && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="min-h-[44px] rounded-lg border border-aurora-navy/15 bg-white px-5 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream disabled:opacity-50"
+          >
+            {loadingMore ? 'Cargando...' : 'Ver más cuentas'}
+          </button>
+        </div>
       )}
 
       {target && (

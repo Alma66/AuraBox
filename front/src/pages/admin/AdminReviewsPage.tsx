@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../api/config';
@@ -21,6 +21,8 @@ interface DialogState {
   kind: 'hide' | 'delete';
   review: AdminReview;
 }
+
+const PAGE_SIZE = 50;
 
 const FILTERS = [
   { id: '', label: 'Todas' },
@@ -45,37 +47,60 @@ const AdminReviewsPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const requestId = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const load = useCallback(async () => {
     const current = ++requestId.current;
     setLoading(true);
     setFailed(false);
     try {
-      const res = await api.get('/admin/reviews', { params: filter ? { filter } : {} });
+      const res = await api.get('/admin/reviews', {
+        params: { ...(filter ? { filter } : {}), ...(query ? { search: query } : {}) },
+      });
       if (current !== requestId.current) return;
-      setReviews(getResponseData(res) || []);
+      const list: AdminReview[] = getResponseData(res) || [];
+      setReviews(list);
+      setHasMore(list.length >= PAGE_SIZE);
     } catch {
       if (current !== requestId.current) return;
       setFailed(true);
     } finally {
       if (current === requestId.current) setLoading(false);
     }
-  }, [filter]);
+  }, [filter, query]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const visibleReviews = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) return reviews;
-    return reviews.filter((review) =>
-      [review.title, review.comment, review.customer, review.club]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(term)),
-    );
-  }, [reviews, search]);
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await api.get('/admin/reviews', {
+        params: {
+          ...(filter ? { filter } : {}),
+          ...(query ? { search: query } : {}),
+          offset: reviews.length,
+        },
+      });
+      const list: AdminReview[] = getResponseData(res) || [];
+      setReviews((prev) => [...prev, ...list.filter((item) => !prev.some((current) => current.id === item.id))]);
+      setHasMore(list.length >= PAGE_SIZE);
+    } catch (err) {
+      toast.error(errorMessage(err, 'No se pudieron cargar más reseñas.'));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const showAgain = async (review: AdminReview) => {
     if (busyId !== null) return;
@@ -146,7 +171,7 @@ const AdminReviewsPage: React.FC = () => {
 
       {!failed && !loading && reviews.length > 0 && (
         <p className="text-xs text-aurora-navy/50" aria-live="polite">
-          {visibleReviews.length} de {reviews.length} reseña{reviews.length === 1 ? '' : 's'}
+          Mostrando {reviews.length} reseña{reviews.length === 1 ? '' : 's'}
         </p>
       )}
 
@@ -171,9 +196,9 @@ const AdminReviewsPage: React.FC = () => {
         </div>
       )}
 
-      {!failed && !loading && visibleReviews.length === 0 && (
+      {!failed && !loading && reviews.length === 0 && (
         <div className="rounded-2xl border border-aurora-navy/10 bg-white px-6 py-16 text-center text-sm text-aurora-navy/55">
-          {search.trim()
+          {query
             ? 'Ninguna reseña coincide con la búsqueda.'
             : filter
               ? 'No hay reseñas ocultas.'
@@ -181,9 +206,9 @@ const AdminReviewsPage: React.FC = () => {
         </div>
       )}
 
-      {!failed && visibleReviews.length > 0 && (
+      {!failed && reviews.length > 0 && (
         <ul className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          {visibleReviews.map((review) => (
+          {reviews.map((review) => (
             <li key={review.id} className="rounded-2xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
@@ -243,6 +268,19 @@ const AdminReviewsPage: React.FC = () => {
             </li>
           ))}
         </ul>
+      )}
+
+      {!failed && !loading && hasMore && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="min-h-[44px] rounded-lg border border-aurora-navy/15 bg-white px-5 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream disabled:opacity-50"
+          >
+            {loadingMore ? 'Cargando...' : 'Ver más reseñas'}
+          </button>
+        </div>
       )}
 
       {dialog && (
