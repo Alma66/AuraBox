@@ -73,8 +73,12 @@ interface Detail {
   payments: PaymentRow[];
   shipments: ShipmentRow[];
   reviews: ReviewRow[];
-  historyLimit: number;
+  pageSize: number;
 }
+
+type SectionKey = 'subscriptions' | 'payments' | 'shipments' | 'reviews';
+
+const NO_MORE: Record<SectionKey, boolean> = { subscriptions: false, payments: false, shipments: false, reviews: false };
 
 const STATUS_LABEL: Record<string, string> = {
   Activa: 'Activa',
@@ -128,22 +132,37 @@ const Tile: React.FC<{ label: string; value: React.ReactNode; hint?: string; ton
   </div>
 );
 
-const Section: React.FC<{ title: string; note?: string; empty: string; isEmpty: boolean; children: React.ReactNode }> = ({
-  title,
-  note,
-  empty,
-  isEmpty,
-  children,
-}) => (
+interface SectionProps {
+  title: string;
+  empty: string;
+  isEmpty: boolean;
+  hasMore: boolean;
+  loadingMore: boolean;
+  onMore: () => void;
+  children: React.ReactNode;
+}
+
+const Section: React.FC<SectionProps> = ({ title, empty, isEmpty, hasMore, loadingMore, onMore, children }) => (
   <section className="space-y-3">
-    <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="font-display text-lg font-medium text-aurora-navy">{title}</h2>
-      {note && <p className="text-xs text-aurora-navy/50">{note}</p>}
-    </div>
+    <h2 className="font-display text-lg font-medium text-aurora-navy">{title}</h2>
     {isEmpty ? (
       <div className="rounded-2xl border border-aurora-navy/10 bg-white px-6 py-8 text-center text-sm text-aurora-navy/55">{empty}</div>
     ) : (
-      children
+      <>
+        {children}
+        {hasMore && (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={onMore}
+              disabled={loadingMore}
+              className="min-h-[44px] rounded-lg border border-aurora-navy/15 bg-white px-5 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream disabled:opacity-50"
+            >
+              {loadingMore ? 'Cargando...' : 'Ver más'}
+            </button>
+          </div>
+        )}
+      </>
     )}
   </section>
 );
@@ -155,6 +174,8 @@ const AdminCustomerDetailPage: React.FC = () => {
   const [error, setError] = useState<'' | 'notfound' | 'failed'>('');
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [exhausted, setExhausted] = useState<Record<SectionKey, boolean>>(NO_MORE);
+  const [loadingSection, setLoadingSection] = useState<SectionKey | null>(null);
   const requestId = useRef(0);
 
   const load = useCallback(async () => {
@@ -164,7 +185,14 @@ const AdminCustomerDetailPage: React.FC = () => {
     try {
       const res = await api.get(`/admin/customers/${id}`);
       if (current !== requestId.current) return;
-      setDetail(getResponseData(res));
+      const data: Detail = getResponseData(res);
+      setDetail(data);
+      setExhausted({
+        subscriptions: data.subscriptions.length < data.pageSize,
+        payments: data.payments.length < data.pageSize,
+        shipments: data.shipments.length < data.pageSize,
+        reviews: data.reviews.length < data.pageSize,
+      });
     } catch (err) {
       if (current !== requestId.current) return;
       const status = (err as { response?: { status?: number } })?.response?.status;
@@ -178,14 +206,31 @@ const AdminCustomerDetailPage: React.FC = () => {
     load();
   }, [load]);
 
+  const loadMore = async (section: SectionKey) => {
+    if (!detail || loadingSection) return;
+    setLoadingSection(section);
+    try {
+      const current = detail[section] as { id: number }[];
+      const res = await api.get(`/admin/customers/${id}/${section}`, { params: { offset: current.length } });
+      const rows: { id: number }[] = getResponseData(res) || [];
+      const merged = [...current, ...rows.filter((row) => !current.some((item) => item.id === row.id))];
+      setDetail((prev) => (prev ? ({ ...prev, [section]: merged } as unknown as Detail) : prev));
+      setExhausted((prev) => ({ ...prev, [section]: rows.length < detail.pageSize }));
+    } catch {
+      toast.error('No se pudieron cargar más registros.');
+    } finally {
+      setLoadingSection(null);
+    }
+  };
+
   const toggleActive = async () => {
     if (!detail) return;
     setSaving(true);
     try {
       await api.patch(`/admin/accounts/customer/${detail.profile.id}/active`, { active: !detail.profile.active });
       toast.success(detail.profile.active ? 'Cuenta desactivada.' : 'Cuenta activada.');
+      setDetail((prev) => (prev ? { ...prev, profile: { ...prev.profile, active: !prev.profile.active } } : prev));
       setConfirming(false);
-      await load();
     } catch (err) {
       const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       toast.error(message || 'No se pudo cambiar el estado de la cuenta.');
@@ -308,7 +353,14 @@ const AdminCustomerDetailPage: React.FC = () => {
         />
       </div>
 
-      <Section title="Suscripciones" empty="Este cliente no tiene suscripciones." isEmpty={detail.subscriptions.length === 0}>
+      <Section
+        title="Suscripciones"
+        empty="Este cliente no tiene suscripciones."
+        isEmpty={detail.subscriptions.length === 0}
+        hasMore={!exhausted.subscriptions}
+        loadingMore={loadingSection === 'subscriptions'}
+        onMore={() => loadMore('subscriptions')}
+      >
         <div className="overflow-x-auto rounded-2xl border border-aurora-navy/10 bg-white shadow-aurora-sm">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-aurora-navy/10 text-xs uppercase tracking-wide text-aurora-navy/55">
@@ -342,9 +394,11 @@ const AdminCustomerDetailPage: React.FC = () => {
 
       <Section
         title="Pagos"
-        note={detail.payments.length >= detail.historyLimit ? `Últimos ${detail.historyLimit}` : undefined}
         empty="Este cliente no tiene pagos."
         isEmpty={detail.payments.length === 0}
+        hasMore={!exhausted.payments}
+        loadingMore={loadingSection === 'payments'}
+        onMore={() => loadMore('payments')}
       >
         <div className="overflow-x-auto rounded-2xl border border-aurora-navy/10 bg-white shadow-aurora-sm">
           <table className="w-full min-w-[520px] text-left text-sm">
@@ -374,9 +428,11 @@ const AdminCustomerDetailPage: React.FC = () => {
 
       <Section
         title="Envíos"
-        note={detail.shipments.length >= detail.historyLimit ? `Últimos ${detail.historyLimit}` : undefined}
         empty="Este cliente no tiene envíos."
         isEmpty={detail.shipments.length === 0}
+        hasMore={!exhausted.shipments}
+        loadingMore={loadingSection === 'shipments'}
+        onMore={() => loadMore('shipments')}
       >
         <div className="overflow-x-auto rounded-2xl border border-aurora-navy/10 bg-white shadow-aurora-sm">
           <table className="w-full min-w-[520px] text-left text-sm">
@@ -406,9 +462,11 @@ const AdminCustomerDetailPage: React.FC = () => {
 
       <Section
         title="Reseñas"
-        note={detail.reviews.length >= detail.historyLimit ? `Últimas ${detail.historyLimit}` : undefined}
         empty="Este cliente no escribió reseñas."
         isEmpty={detail.reviews.length === 0}
+        hasMore={!exhausted.reviews}
+        loadingMore={loadingSection === 'reviews'}
+        onMore={() => loadMore('reviews')}
       >
         <ul className="space-y-3">
           {detail.reviews.map((item) => (
@@ -426,9 +484,6 @@ const AdminCustomerDetailPage: React.FC = () => {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-aurora-navy/50">
-          Para ocultar o eliminar una reseña usá la sección <Link to="/admin/reviews" className="font-semibold text-aurora-terracotta hover:text-aurora-terracottaDark">Reseñas</Link>.
-        </p>
       </Section>
 
       {confirming && (

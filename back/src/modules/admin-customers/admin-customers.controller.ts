@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, Request, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query, Request, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -25,5 +25,14 @@ export class AdminCustomersController {
       detail: `Consulta de la ficha del cliente #${id}`,
     });
     return detail;
+  }
+
+  @Get(':id/:section')
+  async getSection(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('section') section: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.service.getSection(id, section, Math.max(0, Number(offset) || 0));
   }
 }
