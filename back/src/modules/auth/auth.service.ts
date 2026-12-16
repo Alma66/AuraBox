@@ -6,6 +6,7 @@ import { createHash, randomBytes } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailerService } from '../mailer/mailer.service';
+import { PASSWORD_HASH_ROUNDS } from '../../common/utils/password';
 import {
   CompleteCustomerProfileDto,
   CreateClubDto,
@@ -19,8 +20,7 @@ type AccountAudience = 'customer' | 'entrepreneur';
 const MAX_FAILED_LOGINS = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_TRACKED_EMAILS = 5000;
-const DUMMY_HASH = bcrypt.hashSync('aurabox-dummy-password', 10);
-const PASSWORD_HASH_ROUNDS = 12;
+const DUMMY_HASH = bcrypt.hashSync('aurabox-dummy-password', PASSWORD_HASH_ROUNDS);
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const RESET_COOLDOWN_MS = 60 * 1000;
 const RESET_REQUEST_MESSAGE = 'Si el email está registrado, te enviamos un enlace para restablecer tu contraseña.';
@@ -90,7 +90,7 @@ export class AuthService {
     }
     this.loginAttempts.set(key, attempt);
   }
-  
+
   async validateUser(email: string, pass: string): Promise<any> {
     const lookup = { equals: email.trim(), mode: 'insensitive' as const };
     let user: any = null;
@@ -146,7 +146,7 @@ export class AuthService {
     return this.buildToken(user);
   }
 
-    private hashResetToken(token: string) {
+  private hashResetToken(token: string) {
     return createHash('sha256').update(token).digest('hex');
   }
 
@@ -257,6 +257,7 @@ export class AuthService {
     );
     return { message: 'Contraseña actualizada. Ya podés iniciar sesión.' };
   }
+
   async buildToken(user: any) {
     let managedClubId: number | null = null;
 
@@ -452,7 +453,7 @@ export class AuthService {
     return { ...safe, role: 'entrepreneur', entrepreneurToken };
   }
 
-    private async createClubFor(entrepreneurId: number, dto: CreateClubDto) {
+  private async createClubFor(entrepreneurId: number, dto: CreateClubDto) {
     const entrepreneur = await this.prisma.entrepreneurs.findUnique({
       where: { id: entrepreneurId },
     });

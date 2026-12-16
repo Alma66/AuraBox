@@ -4,6 +4,7 @@ import { CreateEntrepreneurDto } from './dto/create-entrepreneurs.dto';
 import { UpdateEntrepreneurDto } from './dto/update-entrepreneurs.dto';
 import * as bcrypt from 'bcryptjs';
 import { ageOn, isValidBirthDate } from '../../common/utils/age.util';
+import { PASSWORD_HASH_ROUNDS } from '../../common/utils/password';
 
 const MIN_ENTREPRENEUR_AGE = 18;
 
@@ -34,7 +35,7 @@ export class EntrepreneursService {
       throw new BadRequestException('Debes tener al menos 18 años para registrarte como emprendedor.');
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, PASSWORD_HASH_ROUNDS);
     const created = await this.prisma.entrepreneurs.create({
       data: {
         firstName: dto.firstName,
@@ -75,7 +76,7 @@ export class EntrepreneursService {
     };
   }
 
-    async exportMyData(id: number, club: unknown) {
+  async exportMyData(id: number, club: unknown) {
     const profile = await this.findOne(id);
     const licenses = await this.prisma.entrepreneur_Licenses.findMany({
       where: { idEntrepreneurs: id },
@@ -94,7 +95,7 @@ export class EntrepreneursService {
       ),
     );
   }
-  
+
   async findByEmail(email: string) {
     return this.prisma.entrepreneurs.findUnique({ where: { email } });
   }
@@ -117,12 +118,12 @@ export class EntrepreneursService {
     }
 
     const data: any = { ...dto };
-     delete data.currentPassword;
+    delete data.currentPassword;
     if (data.password) {
-      data.passwordHash = await bcrypt.hash(data.password, 10);
+      data.passwordHash = await bcrypt.hash(data.password, PASSWORD_HASH_ROUNDS);
       delete data.password;
     }
-       if (data.birthDate) {
+    if (data.birthDate) {
       const birthDate = new Date(data.birthDate);
       if (!isValidBirthDate(birthDate)) throw new BadRequestException('La fecha de nacimiento no es válida.');
       if (ageOn(birthDate) < MIN_ENTREPRENEUR_AGE) {
@@ -152,7 +153,7 @@ export class EntrepreneursService {
     return sanitize(updated);
   }
 
-    async deactivateSelf(id: number, password: string) {
+  async deactivateSelf(id: number, password: string) {
     await this.verifyPassword(id, password);
 
     const links = await this.prisma.entrepreneur_Club.findMany({
@@ -185,7 +186,7 @@ export class EntrepreneursService {
     await this.prisma.entrepreneurs.update({ where: { id }, data: { active: false } });
     return { ok: true };
   }
-  
+
   async remove(id: number) {
     const entrepreneur = await this.prisma.entrepreneurs.findUnique({ where: { id } });
     if (!entrepreneur) throw new NotFoundException('Emprendedor no encontrado');

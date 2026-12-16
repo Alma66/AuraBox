@@ -42,6 +42,15 @@ const EMPTY_FORM: NewAdminForm = {
 const INPUT_CLASS =
   'min-h-[44px] w-full rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta';
 
+const passwordProblem = (value: string): string | null => {
+  if (value.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+  if (value.length > 72) return 'La contraseña puede tener hasta 72 caracteres.';
+  if (!/[A-Z]/.test(value) || !/[a-z]/.test(value) || !/\d/.test(value)) {
+    return 'La contraseña debe incluir una mayúscula, una minúscula y un número.';
+  }
+  return null;
+};
+
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString('es-AR');
 
 const errorMessage = (error: unknown, fallback: string) => {
@@ -104,8 +113,9 @@ const AdminAdminsPage: React.FC = () => {
       setFormError('El teléfono debe tener entre 8 y 15 dígitos.');
       return;
     }
-    if (form.password.length < 8) {
-      setFormError('La contraseña debe tener al menos 8 caracteres.');
+    const passwordIssue = passwordProblem(form.password);
+    if (passwordIssue) {
+      setFormError(passwordIssue);
       return;
     }
 
@@ -118,7 +128,7 @@ const AdminAdminsPage: React.FC = () => {
         password: form.password,
         documentType: form.documentType,
         documentNumber: Number(form.documentNumber),
-         ...(phoneDigits ? { phoneNumber: phoneDigits } : {}),
+        ...(phoneDigits ? { phoneNumber: phoneDigits } : {}),
         ...(form.notes.trim() ? { notes: form.notes.trim() } : {}),
       });
       setForm(EMPTY_FORM);
@@ -149,8 +159,9 @@ const AdminAdminsPage: React.FC = () => {
   };
 
   const handleSetPassword = async (admin: AdminAccount) => {
-    if (newPassword.length < 8) {
-      setError('La nueva contraseña debe tener al menos 8 caracteres.');
+    const passwordIssue = passwordProblem(newPassword);
+    if (passwordIssue) {
+      setError(passwordIssue);
       return;
     }
     setBusyId(admin.id);

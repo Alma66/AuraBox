@@ -4,8 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAdminDto } from './dto/create-admin.dto';
 import { UpdateAdminDto } from './dto/update-admin.dto';
 import * as bcrypt from 'bcryptjs';
-
-const SALT_ROUNDS = 10;
+import { PASSWORD_HASH_ROUNDS } from '../../common/utils/password';
 
 const ADMIN_SELECT = {
   id: true,
@@ -55,7 +54,7 @@ export class AdminsService {
     });
     if (documentTaken) throw new BadRequestException('Ya existe un admin con ese documento');
 
-    const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
+    const passwordHash = await bcrypt.hash(dto.password, PASSWORD_HASH_ROUNDS);
 
     try {
       const created = await this.prisma.admins.create({
@@ -152,7 +151,7 @@ export class AdminsService {
     if (currentPassword === newPassword) {
       throw new BadRequestException('La nueva contraseña debe ser distinta de la actual');
     }
-    const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    const passwordHash = await bcrypt.hash(newPassword, PASSWORD_HASH_ROUNDS);
     await this.prisma.admins.update({
       where: { id },
       data: { passwordHash, updatedAt: new Date() },
@@ -164,7 +163,7 @@ export class AdminsService {
     const exists = await this.prisma.admins.findUnique({ where: { id }, select: { id: true } });
     if (!exists) throw new NotFoundException('Admin no encontrado');
 
-    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    const passwordHash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS);
     await this.prisma.admins.update({
       where: { id },
       data: { passwordHash, updatedAt: new Date() },

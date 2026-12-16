@@ -5,6 +5,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcryptjs';
 import { Prisma, DocumentType } from '@prisma/client';
 import { ageOn, isValidBirthDate } from '../../common/utils/age.util';
+import { PASSWORD_HASH_ROUNDS } from '../../common/utils/password';
 
 const MIN_USER_AGE = 16;
 const USER_SELECT = {
@@ -68,7 +69,7 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateUserDto) {
-    const hashed = await bcrypt.hash(dto.password, 10);
+    const hashed = await bcrypt.hash(dto.password, PASSWORD_HASH_ROUNDS);
     const data: Prisma.UserCreateInput = {
       firstName: dto.firstName,
       lastName: dto.lastName,
@@ -112,7 +113,7 @@ export class UsersService {
     const data: any = {};
     if (dto.firstName !== undefined)     data.firstName     = dto.firstName;
     if (dto.lastName !== undefined)      data.lastName      = dto.lastName;
-    if (dto.password)                    data.passwordHash  = await bcrypt.hash(dto.password, 10);
+    if (dto.password)                    data.passwordHash  = await bcrypt.hash(dto.password, PASSWORD_HASH_ROUNDS);
     if (dto.documentType !== undefined)  data.documentType  = dto.documentType as DocumentType;
     if (dto.documentNumber !== undefined) data.documentNumber = dto.documentNumber;
     if (dto.phoneNumber !== undefined)   data.phoneNumber   = dto.phoneNumber;
@@ -132,7 +133,7 @@ export class UsersService {
     if (dto.addressDetails !== undefined) data.addressDetails = dto.addressDetails;
     if (dto.city !== undefined)          data.city          = dto.city;
     if (dto.province !== undefined)      data.province      = dto.province;
-    if (dto.locality !== undefined)      data.locality      = dto.locality;   
+    if (dto.locality !== undefined)      data.locality      = dto.locality;
     if (dto.postalCode !== undefined)    data.postalCode    = dto.postalCode;
     if (dto.acceptsNewsletter !== undefined) data.acceptsNewsletter = dto.acceptsNewsletter;
     if (dto.emailReminders !== undefined) data.emailReminders = dto.emailReminders;
@@ -166,7 +167,7 @@ export class UsersService {
     return { ok: true };
   }
 
-    async deactivate(id: number, password: string) {
+  async deactivate(id: number, password: string) {
     await this.verifyPassword(id, password);
     await this.prisma.$transaction([
       this.prisma.user_Subscriptions.updateMany({
@@ -273,13 +274,14 @@ export class UsersService {
     const userIds = Array.from(new Set(activeSubs.map((s) => s.idUser)));
     if (userIds.length === 0) return [];
 
-   const users = await this.prisma.user.findMany({
+    const users = await this.prisma.user.findMany({
       where: { id: { in: userIds }, acceptsNewsletter: true },
       select: NEWSLETTER_SELECT,
     });
     return users.map(sanitizeUser);
   }
-    async findNewsletterRecipients(idClub: number, requester: { id: number; role: string }) {
+
+  async findNewsletterRecipients(idClub: number, requester: { id: number; role: string }) {
     if (requester.role !== 'admin') {
       const link = await this.prisma.entrepreneur_Club.findFirst({
         where: { idClub, idEntrepreneurs: requester.id },
