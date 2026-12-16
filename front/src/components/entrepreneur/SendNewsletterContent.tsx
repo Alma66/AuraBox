@@ -270,7 +270,7 @@ const SendNewsletterContent: React.FC<SendNewsletterContentProps> = ({ activeSec
         </div>
         <div className="bg-aurora-gold/10 rounded-2xl p-5 text-center">
           <p className="font-display text-4xl font-medium text-aurora-terracottaDark">{subscriberCount ?? '—'}</p>
-          <p className="text-sm text-aurora-navy/60 mt-1">Suscriptores actuales con opt-in</p>
+          <p className="text-sm text-aurora-navy/60 mt-1">Suscriptores que aceptaron recibir novedades</p>
         </div>
       </div>
       <h3 className="font-display text-xl font-medium text-aurora-navy mb-3">Historial de Envíos</h3>

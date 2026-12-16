@@ -11,7 +11,7 @@ const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({ idConversation, o
   const [basicInfo, setBasicInfo] = useState<BasicCustomerInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState<'basic' | 'request' | 'confirm' | 'sensitive'>('basic');
-  const [channel, setChannel] = useState<VerificationChannel>('Email');
+  const channel: VerificationChannel = 'Email';
   const [codeRequestedAt, setCodeRequestedAt] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [enteredCode, setEnteredCode] = useState('');
@@ -110,11 +110,8 @@ const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({ idConversation, o
 
               {step === 'request' && (
                 <div className="space-y-3">
-                  <p className="text-sm text-aurora-navy/60">Elegí cómo enviarle el código al cliente. Avisale por el chat que le va a llegar un código de un solo uso.</p>
-                  <select value={channel} onChange={(e) => setChannel(e.target.value as VerificationChannel)} className="w-full px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-aurora-terracotta/40">
-                    <option value="Email">Email del club</option>
-                    <option value="SMS">SMS / WhatsApp del club</option>
-                  </select>
+                  <p className="text-sm text-aurora-navy/60">Le enviamos un código de un solo uso al email del cliente. Avisale por el chat que le va a llegar.</p>
+                  {error && <p className="text-xs text-red-600">{error}</p>}
                   <button onClick={requestCode} disabled={requesting} className="w-full px-4 py-2 bg-aurora-terracotta text-white text-sm font-medium rounded-lg hover:bg-aurora-terracottaDark disabled:opacity-50">
                     {requesting ? 'Generando...' : 'Generar código'}
                   </button>
@@ -128,14 +125,12 @@ const CustomerInfoPanel: React.FC<CustomerInfoPanelProps> = ({ idConversation, o
                       El código se envió por email al cliente{codeRequestedAt ? ` (vence a las ${new Date(codeRequestedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })})` : ''}. Pedile ese código por el chat.
                     </div>
                   ) : (
-                    <>
-                      <div className="bg-aurora-gold/10 border border-aurora-gold/40 rounded-lg p-3 text-sm text-aurora-terracottaDark">
-                        Se generó un código para enviar por <strong>SMS/WhatsApp</strong>{codeRequestedAt ? ` (vence a las ${new Date(codeRequestedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })})` : ''}.
-                      </div>
-                      <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700">
-                        El envío automático por SMS/WhatsApp todavía no está implementado. Avisale al equipo técnico si necesitás usarlo con un cliente real.
-                      </div>
-                    </>
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
+                      No se pudo enviar el email con el código{codeRequestedAt ? ` (vence a las ${new Date(codeRequestedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })})` : ''}.
+                      <button type="button" onClick={() => setStep('request')} className="mt-2 block font-semibold underline">
+                        Generar otro código
+                      </button>
+                    </div>
                   )}
                   <input
                     type="text"

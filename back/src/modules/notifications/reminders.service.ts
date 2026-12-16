@@ -148,7 +148,7 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
 <p style="margin:0 0 12px">Tu suscripción <strong>${escapeHtml(plan.name)}</strong> se renueva ${when}, el ${escapeHtml(dueLabel)}.</p>
 <p style="margin:0 0 20px">${escapeHtml(payNote)}</p>
 <p style="margin:0 0 20px"><a href="${siteUrl}/customer/subscriptions" style="background:#C1622B;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;display:inline-block">Ver mis suscripciones</a></p>
-<p style="margin:0;font-size:12px;color:#6b7a90">Si querés pausar o cancelar, podés hacerlo desde tu cuenta antes de la fecha de renovación.</p>
+<p style="margin:0;font-size:12px;color:#6b7a90">Si querés cancelar, podés hacerlo desde tu cuenta antes de la fecha de renovación.</p>
 </div>`;
         const sent = await this.mailer.sendRaw(user.email, `${title} - AuraBox`, html);
         if (sent) emailed += 1;

@@ -82,7 +82,7 @@ GLOSARIO (explicalo con simpleza cuando lo pregunten)
 - Insumo: cualquier cosa que consumís para armar una caja. Stock: cuántas unidades tenés.
 - Margen o rentabilidad: lo que te queda de ganancia después de descontar todos los costos.
 - Suscripción activa: el cliente está pagando y recibe sus cajas. Pago pendiente: falta confirmar el cobro. Pausada: el cliente la frenó por un tiempo.
-- Opt-in: el cliente aceptó recibir novedades por email; solo a esas personas se les puede enviar newsletters.
+- Aceptó recibir novedades: el cliente dio su consentimiento para recibir emails del club; solo a esas personas se les pueden enviar newsletters.
 - Rider: repartidor propio del club. Empresa de envío: servicio de correo o mensajería externo.
 - Cumplimiento: documentación que el club presenta y que un administrador revisa; estados de documentos: Sin presentar, En revisión, Aprobada, Rechazada y Vencida; estados del club: Pendiente de aprobación, Aprobado, Suspendido e Inactivo.
 

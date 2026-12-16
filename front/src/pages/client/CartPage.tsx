@@ -73,8 +73,12 @@ const CartPage: React.FC = () => {
     try {
       await api.delete(`/cart-items/${idSubscriptionTypes}`);
       setItems((prev) => prev.filter((item) => item.idSubscriptionTypes !== idSubscriptionTypes));
-    } catch {
-      setActionError('No se pudo quitar el plan del carrito. Intentá de nuevo.');
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        setItems((prev) => prev.filter((item) => item.idSubscriptionTypes !== idSubscriptionTypes));
+      } else {
+        setActionError('No se pudo quitar el plan del carrito. Intentá de nuevo.');
+      }
     } finally {
       setRemovingId(null);
     }

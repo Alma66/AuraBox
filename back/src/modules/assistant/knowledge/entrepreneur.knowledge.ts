@@ -224,11 +224,11 @@ Se pueden activar y desactivar. Una promoción no reemplaza los descuentos por t
   {
     id: 'marketing-newsletters',
     title: 'Newsletters (emails a tus suscriptores)',
-    keywords: ['newsletter', 'newsletters', 'email masivo', 'mail', 'borrador', 'plantilla', 'opt-in', 'optin', 'enviar novedades', 'limite diario'],
+    keywords: ['newsletter', 'newsletters', 'email masivo', 'mail', 'borrador', 'plantilla', 'opt-in', 'optin', 'aceptaron recibir novedades', 'enviar novedades', 'limite diario'],
     paths: ['group=newsletters'],
     body: `Dónde: Marketing, Newsletters. Vistas: Nuevo, Borradores, Plantillas e Historial y métricas.
 Nuevo: escribís asunto y contenido, ves una vista previa y lo enviás. Antes de enviar se indica a cuántas personas va a llegar.
-Solo le llega a quienes aceptaron recibir novedades (opt-in). No se puede escribir a quien no aceptó.
+Solo le llega a quienes aceptaron recibir novedades. No se puede escribir a quien no aceptó.
 Plantillas: hay modelos como Bienvenida, Promoción mensual y Aviso de envío que cargan asunto y texto listos para editar.
 Borradores: se guardan en el navegador que estés usando, así que no aparecen si entrás desde otra computadora o celular.
 Historial y métricas: cuántos newsletters enviaste, cuántos destinatarios alcanzaste y el estado de cada envío (Enviando, Completado o Con errores).

@@ -90,7 +90,7 @@ const faqs = [
   },
   {
     q: '¿Puedo cancelar cuando quiera?',
-    a: 'Sí. Podés pausar o cancelar tu suscripción desde tu cuenta, sin permanencia mínima.',
+    a: 'Sí. Podés cancelar tu suscripción desde tu cuenta, sin permanencia mínima.',
   },
   {
     q: '¿Cómo registro mi club?',

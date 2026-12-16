@@ -320,6 +320,14 @@ export class CartItemService {
     const items = await this.prisma.cart_Item.findMany({ where: { idUser } });
     if (items.length === 0) throw new BadRequestException('Tu carrito está vacío');
 
+    if (
+      dto.paymentMethod === 'mercadopago' &&
+      !this.mercadoPago.isEnabled() &&
+      process.env.NODE_ENV === 'production'
+    ) {
+      throw new BadRequestException('Mercado Pago no está disponible en este momento. Elegí otro medio de pago.');
+    }
+
     const planIds = items.map((i) => i.idSubscriptionTypes);
     const options = await this.buildPaymentOptions(planIds);
     if (!options.methods.includes(dto.paymentMethod)) {

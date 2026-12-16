@@ -45,11 +45,11 @@ const faqData: FAQItem[] = [
   },
   {
     id: '5',
-    question: '¿Puedo pausar o cancelar mi suscripción?',
+    question: '¿Puedo cancelar mi suscripción?',
     answer:
-      'Sí. Desde "Mis suscripciones" podés pausar o cancelar cada suscripción activa. No hay permanencia mínima.',
+      'Sí. Desde "Mis suscripciones" podés cancelar cada suscripción activa. No hay permanencia mínima.',
     category: 'Suscriptores',
-    keywords: ['pausar', 'cancelar', 'suscripción', 'baja', 'permanencia'],
+    keywords: ['cancelar', 'suscripción', 'baja', 'permanencia'],
   },
   {
     id: '6',
