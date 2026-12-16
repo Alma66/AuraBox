@@ -54,10 +54,25 @@ interface ShippingClub {
   selectedCourierId: number | null;
 }
 
+interface PlanPromotion {
+  idSubscriptionTypes: number;
+  discountPercent: number;
+  discountName: string | null;
+  freeShipping: boolean;
+}
+
+interface CouponState {
+  code: string;
+  valid: boolean;
+  message: string;
+}
+
 interface ReceiptItem {
   planName: string;
   clubName: string;
   planAmount: number;
+  promotionDiscount?: number;
+  promotionName?: string | null;
   shippingFee: number;
   courierName: string | null;
   total: number;
@@ -177,7 +192,8 @@ const primaryButtonClass =
 
 const secondaryButtonClass =
   'min-h-[48px] border-2 border-aurora-navy/20 text-aurora-navy px-6 py-3 rounded-full hover:bg-white transition-colors font-semibold disabled:opacity-50';
-const discountFor = (plan: CartPlan, method: string) => {
+const MIN_PLAN_AMOUNT = 200;
+  const discountFor = (plan: CartPlan, method: string) => {
   if (method === 'transferencia') return plan.transferDiscount ?? 0;
   if (method === 'efectivo') return plan.cashDiscount ?? 0;
   return 0;
@@ -576,6 +592,11 @@ const CheckoutPage: React.FC = () => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('');
   const [card, setCard] = useState<CardData>({ number: '', holder: '', expiry: '', cvv: '' });
   const [transferConfirmed, setTransferConfirmed] = useState(false);
+  const [promotions, setPromotions] = useState<Record<number, PlanPromotion>>({});
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponState, setCouponState] = useState<CouponState | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
   const [geo, setGeo] = useState<GeoResult | null>(null);
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle');
   const [geoNonce, setGeoNonce] = useState(0);
@@ -618,12 +639,19 @@ const CheckoutPage: React.FC = () => {
         }
         setCartItems(cartData);
 
-        const [optionsResponse, shippingResponse] = await Promise.all([
+        const [optionsResponse, shippingResponse, promotionsResponse] = await Promise.all([
           api.get('/cart-items/payment-options'),
           api.get('/cart-items/shipping-options'),
+          api.get('/cart-items/promotions').catch(() => null),
         ]);
         const optionsData: PaymentOptions = getResponseData(optionsResponse);
         const shippingData: ShippingClub[] = getResponseData(shippingResponse) || [];
+        const promotionsData = promotionsResponse ? getResponseData(promotionsResponse) : null;
+        const promotionsMap: Record<number, PlanPromotion> = {};
+        ((promotionsData?.items as PlanPromotion[]) || []).forEach((entry) => {
+          promotionsMap[entry.idSubscriptionTypes] = entry;
+        });
+        setPromotions(promotionsMap);
         setOptions(optionsData);
         setShippingClubs(shippingData);
 
@@ -722,11 +750,21 @@ const CheckoutPage: React.FC = () => {
     return club?.couriers.find((entry) => entry.id === selectedCouriers[clubId])?.name ?? null;
   };
 
-  const planPrice = (item: CartEntry) => item.plan.price * (1 - discountFor(item.plan, selectedPaymentMethod) / 100);
+  const promotionFor = (item: CartEntry) => promotions[item.idSubscriptionTypes];
+  const listPrice = (item: CartEntry) => item.plan.price * (1 - discountFor(item.plan, selectedPaymentMethod) / 100);
+  const planPrice = (item: CartEntry) => {
+    const base = listPrice(item);
+    const percent = promotionFor(item)?.discountPercent ?? 0;
+    if (percent <= 0) return base;
+    return Math.max(MIN_PLAN_AMOUNT, Math.round(base * (1 - percent / 100) * 100) / 100);
+  };
+  const feeForItem = (item: CartEntry) => (promotionFor(item)?.freeShipping ? 0 : feeForClub(item.club.id));
   const plansSubtotal = cartItems.reduce((sum, item) => sum + planPrice(item), 0);
   const originalSubtotal = cartItems.reduce((sum, item) => sum + item.plan.price, 0);
-  const savings = originalSubtotal - plansSubtotal;
-  const shippingTotal = cartItems.reduce((sum, item) => sum + feeForClub(item.club.id), 0);
+  const methodSavings = originalSubtotal - cartItems.reduce((sum, item) => sum + listPrice(item), 0);
+  const promotionSavings = cartItems.reduce((sum, item) => sum + (listPrice(item) - planPrice(item)), 0);
+  const shippingTotal = cartItems.reduce((sum, item) => sum + feeForItem(item), 0);
+  const shippingSavings = cartItems.reduce((sum, item) => sum + feeForClub(item.club.id) - feeForItem(item), 0);
   const grandTotal = plansSubtotal + shippingTotal;
 
   const availableMethods = PAYMENT_METHODS.filter((method) => options.methods.includes(method.id));
@@ -737,6 +775,46 @@ const CheckoutPage: React.FC = () => {
   const methodLabel = PAYMENT_METHODS.find((method) => method.id === selectedPaymentMethod)?.label ?? '';
   const maskedCard = `${cardBrand(card.number)} terminada en ${digitsOnly(card.number).slice(-4)}`;
 
+    const applyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code || couponLoading) return;
+    setCouponLoading(true);
+    try {
+      const res = await api.get('/cart-items/promotions', { params: { coupon: code } });
+      const data = getResponseData(res);
+      const map: Record<number, PlanPromotion> = {};
+      ((data?.items as PlanPromotion[]) || []).forEach((entry) => {
+        map[entry.idSubscriptionTypes] = entry;
+      });
+      const result: CouponState | null = data?.coupon ?? null;
+      setCouponState(result);
+      if (result?.valid) {
+        setPromotions(map);
+        setAppliedCoupon(code);
+      }
+    } catch (err) {
+      setCouponState({ code, valid: false, message: 'No pudimos validar el cupón. Intentá de nuevo.' });
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const removeCoupon = async () => {
+    setAppliedCoupon(null);
+    setCouponState(null);
+    setCouponInput('');
+    try {
+      const res = await api.get('/cart-items/promotions');
+      const data = getResponseData(res);
+      const map: Record<number, PlanPromotion> = {};
+      ((data?.items as PlanPromotion[]) || []).forEach((entry) => {
+        map[entry.idSubscriptionTypes] = entry;
+      });
+      setPromotions(map);
+    } catch (err) {
+      setPromotions({});
+    }
+  };
   const validateAddress = () => {
     const errors: AddressErrors = {};
     (Object.keys(REQUIRED_MESSAGES) as (keyof typeof REQUIRED_MESSAGES)[]).forEach((name) => {
@@ -813,6 +891,7 @@ const CheckoutPage: React.FC = () => {
     try {
       const res = await api.post('/cart-items/checkout', {
         paymentMethod: selectedPaymentMethod,
+        couponCode: appliedCoupon ?? undefined,
         address: {
           street: address.street.trim(),
           streetNumber: address.streetNumber.trim(),
@@ -940,6 +1019,11 @@ if (!redirecting) setIsProcessing(false);
                           Plan {money(item.planAmount)} + envío {money(item.shippingFee)}
                         </p>
                       )}
+                                            {item.promotionDiscount !== undefined && item.promotionDiscount > 0 && (
+                        <p className="text-xs text-green-700">
+                          {item.promotionName ?? 'Promoción'}: -{money(item.promotionDiscount)}
+                        </p>
+                      )}
                     </div>
                     <p className="font-semibold text-aurora-navy whitespace-nowrap">{money(item.total)}</p>
                   </li>
@@ -1005,8 +1089,10 @@ if (!redirecting) setIsProcessing(false);
       <div className="space-y-3 mb-4">
         {cartItems.map((item) => {
           const discount = discountFor(item.plan, selectedPaymentMethod);
-          const fee = feeForClub(item.club.id);
+          const fee = feeForItem(item);
           const courierName = courierNameForClub(item.club.id);
+          const promotion = promotionFor(item);
+          const hasPromotion = !!promotion && promotion.discountPercent > 0;
           return (
             <div
               key={item.cartItemId}
@@ -1019,12 +1105,18 @@ if (!redirecting) setIsProcessing(false);
                 </p>
                 {step > 1 && courierName && (
                   <p className="text-xs text-aurora-navy/50">
-                    {courierName} · {fee > 0 ? money(fee) : 'Sin costo'}
+                     {courierName} · {fee > 0 ? money(fee) : 'Sin costo'}
                   </p>
                 )}
+                {hasPromotion && promotion && promotion.discountName && (
+                  <p className="text-xs text-green-700">
+                    {promotion.discountName}: {promotion.discountPercent}% menos
+                  </p>
+                )}
+                {promotion && promotion.freeShipping && <p className="text-xs text-green-700">Envío gratis en tu primer pago</p>}
               </div>
               <div className="text-right whitespace-nowrap">
-                {discount > 0 && <p className="text-xs text-aurora-navy/40 line-through">{money(item.plan.price)}</p>}
+                {(discount > 0 || hasPromotion) && <p className="text-xs text-aurora-navy/40 line-through">{money(item.plan.price)}</p>}
                 <p className="font-semibold text-aurora-navy">{money(planPrice(item))}</p>
               </div>
             </div>
@@ -1036,10 +1128,16 @@ if (!redirecting) setIsProcessing(false);
           <span>Planes</span>
           <span>{money(originalSubtotal)}</span>
         </div>
-        {savings > 0 && (
+         {methodSavings > 0 && (
           <div className="flex justify-between text-green-700">
             <span>Descuento por medio de pago</span>
-            <span>-{money(savings)}</span>
+            <span>-{money(methodSavings)}</span>
+          </div>
+        )}
+        {promotionSavings > 0 && (
+          <div className="flex justify-between text-green-700">
+            <span>Promociones</span>
+            <span>-{money(promotionSavings)}</span>
           </div>
         )}
         <div className="flex justify-between text-aurora-navy/70">
@@ -1052,10 +1150,27 @@ if (!redirecting) setIsProcessing(false);
               : 'Se calcula en el paso 2'}
           </span>
         </div>
+                {shippingSavings > 0 && (
+          <div className="flex justify-between text-green-700">
+            <span>Envío gratis (promoción)</span>
+            <span>-{money(shippingSavings)}</span>
+          </div>
+        )}
+                {shippingSavings > 0 && (
+          <div className="flex justify-between text-green-700">
+            <span>Envío gratis (promoción)</span>
+            <span>-{money(shippingSavings)}</span>
+          </div>
+        )}
         <div className="flex justify-between pt-3 text-xl font-bold text-aurora-navy">
           <span>Total</span>
           <span>{money(grandTotal)}</span>
         </div>
+        {(promotionSavings > 0 || shippingSavings > 0) && (
+          <p className="pt-1 text-xs text-aurora-navy/50">
+            Las promociones valen para tu primer pago. Las renovaciones se cobran al precio del plan.
+          </p>
+        )}
       </div>
     </>
   );
@@ -1183,7 +1298,57 @@ if (!redirecting) setIsProcessing(false);
         <p className="text-sm text-red-600">
           Los planes de tu carrito no comparten un medio de pago. Volvé al carrito y quitá alguno para continuar.
         </p>
-      ) : (
+          ) : (
+        <>
+        <div className="mb-5 rounded-xl border border-aurora-navy/10 bg-white p-4">
+          <label htmlFor="coupon-code" className="mb-1 block text-sm font-medium text-aurora-navy/80">
+            ¿Tenés un cupón?
+          </label>
+          {appliedCoupon ? (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-green-700">Cupón {appliedCoupon} aplicado</p>
+              <button
+                type="button"
+                onClick={removeCoupon}
+                className="min-h-[44px] px-2 text-sm font-semibold text-aurora-terracotta hover:underline"
+              >
+                Quitar
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <input
+                id="coupon-code"
+                type="text"
+                value={couponInput}
+                maxLength={40}
+                autoComplete="off"
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyCoupon();
+                  }
+                }}
+                className={`${inputClass()} uppercase`}
+                placeholder="Código del cupón"
+              />
+              <button
+                type="button"
+                onClick={applyCoupon}
+                disabled={couponLoading || !couponInput.trim()}
+                className="min-h-[48px] flex-shrink-0 rounded-xl border-2 border-aurora-navy/20 px-5 text-sm font-semibold text-aurora-navy hover:bg-aurora-cream disabled:opacity-50"
+              >
+                {couponLoading ? 'Validando...' : 'Aplicar'}
+              </button>
+            </div>
+          )}
+          {couponState && (
+            <p role="status" className={`mt-2 text-sm ${couponState.valid ? 'text-green-700' : 'text-red-600'}`}>
+              {couponState.message}
+            </p>
+          )}
+        </div>
         <div className="space-y-3" role="radiogroup" aria-label="Medio de pago">
           {availableMethods.map((method) => (
             <RadioCard
@@ -1311,12 +1476,12 @@ if (!redirecting) setIsProcessing(false);
                 </p>
               )}
             </RadioCard>
-          ))}
+                ))}
         </div>
+        </>
       )}
     </SectionCard>
   );
-
   const renderReview = () => (
     <div className="space-y-6">
       <SectionCard icon="shield" title="Revisá tu compra" subtitle="Confirmá que todo esté bien antes de finalizar.">
@@ -1351,8 +1516,10 @@ if (!redirecting) setIsProcessing(false);
                 <p className="font-semibold text-aurora-navy">Envío</p>
                 {shippingClubs.map((club) => {
                   const name = courierNameForClub(club.clubId);
-                  const fee = feeForClub(club.clubId);
-                  return (
+                  const clubItems = cartItems.filter((entry) => entry.club.id === club.clubId);
+                  const freeForClub = clubItems.length > 0 && clubItems.every((entry) => promotionFor(entry)?.freeShipping);
+                  const fee = freeForClub ? 0 : feeForClub(club.clubId);
+                                    return (
                     <p key={club.clubId} className="text-aurora-navy/80">
                       {club.clubName}: {name ?? 'Coordinado por el club'}
                       {name ? ` · ${fee > 0 ? `${money(fee)} por caja` : 'Sin costo'}` : ''}

@@ -73,6 +73,12 @@ export class CheckoutCartDto {
   @IsIn(PAYMENT_METHOD_CODES)
   paymentMethod!: string;
 
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  couponCode?: string;
+
   @ValidateNested()
   @Type(() => CheckoutAddressDto)
   address!: CheckoutAddressDto;

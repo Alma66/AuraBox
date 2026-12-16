@@ -16,6 +16,20 @@ import { MercadoPagoService } from '../mercadopago/mercadopago.service';
 
 const CLOSED_STATUSES = ['Cancelada', 'Finalizada'];
 
+const roundMoney = (value: number) => Math.round(value * 100) / 100;
+
+interface PlanPromotion {
+  discountPercent: number;
+  discountName: string | null;
+  freeShipping: boolean;
+}
+
+interface CouponResult {
+  code: string;
+  valid: boolean;
+  message: string;
+}
+
 function mapPlan(p: any) {
   let includes: string[] = [];
   if (p.includes) {
@@ -126,6 +140,93 @@ export class CartItemService {
     });
   }
 
+  private async resolvePromotions(
+    plans: { id: number; idClub: number }[],
+    couponRaw?: string | null,
+  ): Promise<{ byPlan: Map<number, PlanPromotion>; coupon: CouponResult | null }> {
+    const byPlan = new Map<number, PlanPromotion>();
+    plans.forEach((plan) => byPlan.set(plan.id, { discountPercent: 0, discountName: null, freeShipping: false }));
+    const now = new Date();
+    const inWindow = (promo: { startDate: Date | null; endDate: Date | null }) =>
+      (!promo.startDate || promo.startDate.getTime() <= now.getTime()) &&
+      (!promo.endDate || promo.endDate.getTime() >= now.getTime());
+    const matches = (promo: { idClub: number; idSubscriptionTypes: number | null }, plan: { id: number; idClub: number }) =>
+      promo.idClub === plan.idClub && (promo.idSubscriptionTypes === null || promo.idSubscriptionTypes === plan.id);
+
+    const clubIds = Array.from(new Set(plans.map((plan) => plan.idClub)));
+    const automatic = clubIds.length
+      ? await this.prisma.promotion.findMany({
+          where: {
+            idClub: { in: clubIds },
+            active: true,
+            promotionType: { in: ['Descuento_Temporal', 'Envio_Gratis'] as any },
+          },
+        })
+      : [];
+
+    for (const plan of plans) {
+      const current = byPlan.get(plan.id)!;
+      for (const promo of automatic) {
+        if (!inWindow(promo) || !matches(promo, plan)) continue;
+        if (promo.promotionType === 'Envio_Gratis') {
+          current.freeShipping = true;
+        } else {
+          const percent = promo.discountPercentage ? Number(promo.discountPercentage) : 0;
+          if (percent > current.discountPercent) {
+            current.discountPercent = percent;
+            current.discountName = promo.name;
+          }
+        }
+      }
+    }
+
+    const code = (couponRaw ?? '').trim().toUpperCase();
+    if (!code) return { byPlan, coupon: null };
+
+    const promo = await this.prisma.promotion.findFirst({
+      where: { couponCode: { equals: code, mode: 'insensitive' }, promotionType: 'Cupon_Proxima' as any },
+    });
+    if (!promo || !promo.active) {
+      return { byPlan, coupon: { code, valid: false, message: 'El cupón no existe o no está activo.' } };
+    }
+    if (promo.startDate && promo.startDate.getTime() > now.getTime()) {
+      return { byPlan, coupon: { code, valid: false, message: 'El cupón todavía no está vigente.' } };
+    }
+    if (promo.endDate && promo.endDate.getTime() < now.getTime()) {
+      return { byPlan, coupon: { code, valid: false, message: 'El cupón venció.' } };
+    }
+    const percent = promo.discountPercentage ? Number(promo.discountPercentage) : 0;
+    const applicable = plans.filter((plan) => matches(promo, plan));
+    if (applicable.length === 0 || percent <= 0) {
+      return { byPlan, coupon: { code, valid: false, message: 'El cupón no aplica a los planes de tu carrito.' } };
+    }
+    for (const plan of applicable) {
+      const current = byPlan.get(plan.id)!;
+      if (percent > current.discountPercent) {
+        current.discountPercent = percent;
+        current.discountName = `Cupón ${code}`;
+      }
+    }
+    return { byPlan, coupon: { code, valid: true, message: `Cupón aplicado: ${percent}% de descuento.` } };
+  }
+
+  async getPromotions(idUser: number, couponRaw?: string) {
+    const items = await this.prisma.cart_Item.findMany({ where: { idUser } });
+    if (items.length === 0) return { coupon: null, items: [] };
+    const plans = await this.prisma.subscription_Types.findMany({
+      where: { id: { in: items.map((item) => item.idSubscriptionTypes) } },
+      select: { id: true, idClub: true },
+    });
+    const { byPlan, coupon } = await this.resolvePromotions(plans, couponRaw);
+    return {
+      coupon,
+      items: plans.map((plan) => ({
+        idSubscriptionTypes: plan.id,
+        ...byPlan.get(plan.id)!,
+      })),
+    };
+  }
+
   async addToCart(idUser: number, dto: CreateCartItemDto) {
     await this.assertPlanAvailable(dto.idSubscriptionTypes);
 
@@ -233,6 +334,11 @@ export class CartItemService {
     const planById = new Map(plans.map((p) => [p.id, p] as [number, typeof p]));
     const clubById = new Map(clubs.map((c) => [c.id, c] as [number, typeof c]));
 
+    const promotions = await this.resolvePromotions(plans, dto.couponCode);
+    if (promotions.coupon && !promotions.coupon.valid) {
+      throw new BadRequestException(promotions.coupon.message);
+    }
+
     const shippingOptions = await this.buildShippingOptions(idUser, planIds);
     const shippingByClub = new Map(shippingOptions.map((entry) => [entry.clubId, entry] as [number, typeof entry]));
     const chosenByClub = new Map(
@@ -269,6 +375,8 @@ export class CartItemService {
       shippingFee: number;
       courier: { id: number; name: string; fee: number } | null;
       amount: number;
+      promotionDiscount: number;
+      promotionName: string | null;
     }[] = [];
 
     for (const item of items) {
@@ -280,10 +388,18 @@ export class CartItemService {
         throw new BadRequestException(`"${plan.name}" ya no está disponible. Quitalo del carrito para continuar.`);
       }
 
-      const planAmount = priceFor(plan, code);
-      if (!Number.isFinite(planAmount) || planAmount <= MIN_PLAN_PRICE) {
+      const listAmount = priceFor(plan, code);
+      if (!Number.isFinite(listAmount) || listAmount <= MIN_PLAN_PRICE) {
         throw new BadRequestException(`El precio de "${plan.name}" no es válido`);
       }
+
+      const promotion = promotions.byPlan.get(plan.id);
+      const discountPercent = promotion ? promotion.discountPercent : 0;
+      const planAmount =
+        discountPercent > 0
+          ? Math.max(MIN_PLAN_PRICE, roundMoney(listAmount * (1 - discountPercent / 100)))
+          : listAmount;
+      const promotionDiscount = roundMoney(listAmount - planAmount);
 
       let courier: { id: number; name: string; fee: number } | null = null;
       const clubShipping = shippingByClub.get(plan.idClub);
@@ -296,15 +412,23 @@ export class CartItemService {
         courier = { id: match.id, name: match.name, fee: match.fee };
       }
 
-      const shippingFee = courier ? courier.fee : 0;
-      toCreate.push({ plan, club, planAmount, shippingFee, courier, amount: planAmount + shippingFee });
+      const shippingFee = courier && !(promotion && promotion.freeShipping) ? courier.fee : 0;
+      toCreate.push({
+        plan,
+        club,
+        planAmount,
+        shippingFee,
+        courier,
+        amount: planAmount + shippingFee,
+        promotionDiscount,
+        promotionName: promotionDiscount > 0 && promotion ? promotion.discountName : null,
+      });
     }
 
     if (toCreate.length === 0) {
       throw new BadRequestException('Ya tenés una suscripción vigente a los planes de tu carrito');
     }
 
-  
     const method = await findOrCreateMethod(this.prisma, code);
     const now = new Date();
     const mpRef = useMercadoPago ? `AB-${idUser}-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}` : null;
@@ -333,7 +457,7 @@ export class CartItemService {
 
       const results: any[] = [];
 
-            for (const { plan, amount, planAmount } of toCreate) {
+      for (const { plan, amount, planAmount } of toCreate) {
         const split = splitPayment({ planAmount, totalAmount: amount, code });
         const sub = await tx.user_Subscriptions.create({
           data: {
@@ -393,12 +517,11 @@ export class CartItemService {
           addressNumber: Number.isNaN(streetNumber) ? undefined : streetNumber,
           city: dto.address.city,
           province: dto.address.province,
-          locality: dto.address.locality,          
+          locality: dto.address.locality,
           postalCode: dto.address.postalCode,
           addressDetails: dto.address.instructions || null,
         },
       });
-
 
       return results;
     });
@@ -426,6 +549,8 @@ export class CartItemService {
           planName: entry.plan.name,
           clubName: entry.club.name,
           planAmount: entry.planAmount,
+          promotionDiscount: entry.promotionDiscount,
+          promotionName: entry.promotionName,
           shippingFee: entry.shippingFee,
           courierName: entry.courier ? entry.courier.name : null,
           total: entry.amount,

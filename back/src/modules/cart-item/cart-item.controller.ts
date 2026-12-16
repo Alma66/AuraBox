@@ -1,6 +1,6 @@
 import {
   Body, Controller, Delete, Get, Param, ParseIntPipe,
-  Post, UseGuards, Request, UsePipes, ValidationPipe,
+  Post, Query, UseGuards, Request, UsePipes, ValidationPipe,
 } from '@nestjs/common';
 import { CartItemService } from './cart-item.service';
 import { CreateCartItemDto } from './dto/create-cart-item.dto';
@@ -37,6 +37,11 @@ export class CartItemController {
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
   async checkout(@Body() dto: CheckoutCartDto, @Request() req) {
     return this.cartItemService.checkout(req.user.id, dto);
+  }
+
+  @Get('promotions')
+  async promotions(@Request() req, @Query('coupon') coupon?: string) {
+    return this.cartItemService.getPromotions(req.user.id, coupon);
   }
 
   @Get('shipping-options')
