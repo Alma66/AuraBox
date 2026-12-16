@@ -5,6 +5,7 @@ export const AUDIT_ACTIONS = [
   'club.status',
   'account.active',
   'review.visibility',
+  'review.delete',
   'billing.run',
   'admin.create',
   'admin.active',

@@ -29,6 +29,7 @@ const ACTION_LABELS: Record<string, string> = {
   'club.status': 'Cambio de estado de club',
   'account.active': 'Activación o desactivación de cuenta',
   'review.visibility': 'Moderación de reseña',
+  'review.delete': 'Eliminación de reseña',
   'billing.run': 'Cobros recurrentes manuales',
   'admin.create': 'Alta de administrador',
   'admin.active': 'Activación de administrador',

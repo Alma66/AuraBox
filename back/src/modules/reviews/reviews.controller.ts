@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { AdminAuditService } from '../admin-audit/admin-audit.service';
 
 const MAX_MEDIA_FILES = 5;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -22,7 +23,10 @@ const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
 @Controller('reviews')
 @UseGuards(JwtAuthGuard)
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) {}
+  constructor(
+    private readonly reviewsService: ReviewsService,
+    private readonly audit: AdminAuditService,
+  ) {}
 
   @UseGuards(RolesGuard)
   @Roles('customer')
@@ -171,7 +175,7 @@ export class ReviewsController {
     return this.reviewsService.removeForbiddenWord(id, req.user);
   }
 
-    @Public()
+  @Public()
   @Get('public/by-club/:idClub')
   async findPublicByClub(
     @Param('idClub', ParseIntPipe) idClub: number,
@@ -193,7 +197,7 @@ export class ReviewsController {
       validRating,
     );
   }
-  
+
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number, @Request() req) {
     return this.reviewsService.findOneForRequester(id, req.user);
@@ -212,6 +216,16 @@ export class ReviewsController {
     if (!isOwner && req.user.role !== 'admin') {
       throw new ForbiddenException('No autorizado para eliminar esta reseña');
     }
-    return this.reviewsService.remove(id);
+    const result = await this.reviewsService.remove(id);
+    if (req.user.role === 'admin' && !isOwner) {
+      await this.audit.record({
+        idAdmin: req.user.id,
+        action: 'review.delete',
+        entityType: 'Reseña',
+        entityId: id,
+        detail: `Reseña #${id} del club #${review.idClub} eliminada (${review.rating} estrellas)`,
+      });
+    }
+    return result;
   }
 }
