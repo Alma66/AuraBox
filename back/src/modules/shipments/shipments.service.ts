@@ -100,6 +100,24 @@ export class ShipmentsService {
     return { ...courier, fee: courierFee(courier.isInternal, clubCourier.baseFee) };
   }
 
+  private async activePreferredCourierIds(idClub: number, idUser: number) {
+    const preferences = await this.prisma.user_Courier_Preference.findMany({
+      where: { idClub, idUser, active: true },
+    });
+    if (preferences.length === 0) return { hasPreference: false, activeIds: [] as number[] };
+    const preferredIds = preferences.map((p) => p.idCourier);
+    const links = await this.prisma.club_Courier.findMany({
+      where: { idClub, active: true, idCourier: { in: preferredIds } },
+    });
+    const couriers = links.length
+      ? await this.prisma.courier.findMany({
+          where: { id: { in: links.map((l) => l.idCourier) }, active: true },
+          select: { id: true },
+        })
+      : [];
+    return { hasPreference: true, activeIds: couriers.map((c) => c.id) };
+  }
+
   private async validateRiderForClub(idClub: number, idAssignedRider: number) {
     const role = await this.prisma.role.findUnique({ where: { code: 'DELIVERY_RIDER' } });
     if (!role) throw new BadRequestException('No existe el rol DELIVERY_RIDER configurado');
@@ -167,6 +185,10 @@ export class ShipmentsService {
     const club = await this.prisma.club.findUnique({ where: { id: dto.idClub } });
     if (!club) throw new NotFoundException('Club no encontrado');
     const courier = await this.validateCourierForClub(dto.idClub, dto.idCourier);
+    const preferred = await this.activePreferredCourierIds(dto.idClub, dto.idUser);
+    if (preferred.activeIds.length > 0 && !preferred.activeIds.includes(dto.idCourier)) {
+      throw new BadRequestException('El cliente eligió su empresa de envío y no se puede cambiar mientras esté habilitada');
+    }
     if (courier.isInternal) {
       if (!dto.idAssignedRider) throw new BadRequestException('Debe seleccionar un rider para este courier interno');
       await this.validateRiderForClub(dto.idClub, dto.idAssignedRider);
@@ -198,9 +220,18 @@ export class ShipmentsService {
         boxContent: boxContentEntry?.productName ?? null,
       },
     });
+    if (preferred.hasPreference && preferred.activeIds.length === 0) {
+      void this.notifications.notify({
+        idUser: dto.idUser,
+        type: 'shipment',
+        title: 'Cambió tu empresa de envío',
+        message: `La empresa que elegiste ya no está disponible. Tu caja de ${boxLabel(boxMonthYear)} se enviará con ${courier.name}.`,
+        link: '/customer/orders',
+        dedupeKey: `courier-changed:${created.id}:${dto.idCourier}`,
+      });
+    }
     return sanitize(created);
   }
-
   async getPendingForClub(idClub: number) {
     const boxMonthYear = currentBoxMonthYear();
     const subscriptionTypes = await this.prisma.subscription_Types.findMany({
@@ -257,9 +288,11 @@ export class ShipmentsService {
       const subType = subTypesById.get(sub.idSubscriptionTypes);
       const userPrefs = preferencesByUser.get(sub.idUser);
       const hasPreference = !!userPrefs && userPrefs.length > 0;
-      const allowedCourierIds = hasPreference
-        ? courierIds.filter((id) => userPrefs!.includes(id))
-        : courierIds;
+      const preferredAvailable = hasPreference
+        ? courierIds.filter((id) => userPrefs!.includes(id) && couriersById.has(id))
+        : [];
+      const preferredUnavailable = hasPreference && preferredAvailable.length === 0;
+      const allowedCourierIds = preferredAvailable.length > 0 ? preferredAvailable : courierIds;
       const availableCouriers = allowedCourierIds.map((id) => couriersById.get(id)).filter((c): c is NonNullable<typeof c> => !!c);
       return {
         idUserSubscriptions: sub.id,
@@ -267,7 +300,8 @@ export class ShipmentsService {
         idSubscriptionTypes: sub.idSubscriptionTypes,
         subscriptionName: subType?.name ?? null,
         boxMonthYear,
-        preferredCourierId: hasPreference && availableCouriers.length > 0 ? availableCouriers[0].id : null,
+        preferredCourierId: preferredAvailable.length > 0 ? availableCouriers[0].id : null,
+        preferredUnavailable,
         user: user
           ? {
               id: user.id,
@@ -368,11 +402,20 @@ export class ShipmentsService {
     let idCourier = shipment.idCourier;
     let idAssignedRider = shipment.idAssignedRider;
     let shippingCost: number | undefined;
+    let courierChangedTo: string | null = null;
 
     if (dto.idCourier !== undefined) {
       const courier = await this.validateCourierForClub(idClub, dto.idCourier);
+      const courierChanged = dto.idCourier !== shipment.idCourier;
+      if (courierChanged) {
+        const preferred = await this.activePreferredCourierIds(idClub, shipment.idUser);
+        if (preferred.activeIds.length > 0 && !preferred.activeIds.includes(dto.idCourier)) {
+          throw new BadRequestException('El cliente eligió su empresa de envío y no se puede cambiar mientras esté habilitada');
+        }
+        shippingCost = courier.fee;
+        if (shipment.idCourier) courierChangedTo = courier.name;
+      }
       idCourier = dto.idCourier;
-      shippingCost = courier.fee;
       if (courier.isInternal) {
         if (dto.idAssignedRider) {
           await this.validateRiderForClub(idClub, dto.idAssignedRider);
@@ -404,7 +447,17 @@ export class ShipmentsService {
         ...(shippingCost !== undefined ? { shippingCost } : {}),
       },
     });
-        this.notifyStatusChange(updated, shipment.shipmentStatus, updated.shipmentStatus);
+    this.notifyStatusChange(updated, shipment.shipmentStatus, updated.shipmentStatus);
+    if (courierChangedTo) {
+      void this.notifications.notify({
+        idUser: updated.idUser,
+        type: 'shipment',
+        title: 'Cambió tu empresa de envío',
+        message: `Tu caja de ${boxLabel(updated.boxMonthYear)} se enviará con ${courierChangedTo}.`,
+        link: '/customer/orders',
+        dedupeKey: `courier-changed:${updated.id}:${updated.idCourier}`,
+      });
+    }
     return sanitize(updated);
   }
 

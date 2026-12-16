@@ -3,7 +3,10 @@ import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../../api/config';
 import { PendingDelivery, RiderProfile } from '../../../types/delivery';
 
-type PendingWithPreference = PendingDelivery & { preferredCourierId?: number | null };
+type PendingWithPreference = PendingDelivery & {
+  preferredCourierId?: number | null;
+  preferredUnavailable?: boolean;
+};
 type CourierWithFee = PendingDelivery['availableCouriers'][number] & { fee?: number };
 
 interface Selection {
@@ -152,8 +155,7 @@ const PendingAssignments: React.FC<PendingAssignmentsProps> = ({ clubId, refresh
         const busy = assigningId === delivery.idUserSubscriptions;
         const couriers = couriersOf(delivery);
         const preferred = couriers.find((c) => c.id === delivery.preferredCourierId);
-        const choseOther =
-          !!preferred && selection.idCourier !== '' && selection.idCourier !== preferred.id;
+
         const address =
           delivery.user &&
           [delivery.user.address.street, delivery.user.address.addressNumber, delivery.user.address.city, delivery.user.address.province]
@@ -218,12 +220,12 @@ const PendingAssignments: React.FC<PendingAssignmentsProps> = ({ clubId, refresh
                 </button>
               </div>
             </div>
-            {choseOther && (
+            {delivery.preferredUnavailable && couriers.length > 0 && (
               <p className="mt-3 text-sm text-amber-700">
-                El cliente eligió {preferred?.name}. Si usás otra empresa, el costo de envío registrado va a ser el de la nueva.
+                La empresa que eligió el cliente ya no está habilitada en este club. Elegí otra y le avisamos del cambio.
               </p>
             )}
-            {delivery.availableCouriers.length === 0 && (
+            {couriers.length === 0 && (
               <p className="mt-3 text-sm text-amber-700">
                 Este club todavía no tiene métodos de envío configurados.{' '}
                 <button type="button" onClick={onOpenRiders} className="font-semibold underline">
