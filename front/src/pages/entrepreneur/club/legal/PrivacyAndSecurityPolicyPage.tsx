@@ -4,7 +4,7 @@ import api, { getResponseData } from '../../../../api/config';
 import LegalContentRenderer from '../../../../components/club/LegalContentRenderer';
 import { LegalSection } from '../../../../types/legalSection';
 
-const TermsAndConditionsPage: React.FC = () => {
+const PrivacyAndSecurityPolicyPage: React.FC = () => {
   const { clubId } = useParams<{ clubId: string }>();
   const navigate = useNavigate();
   const [sections, setSections] = useState<LegalSection[]>([]);
@@ -19,10 +19,10 @@ const TermsAndConditionsPage: React.FC = () => {
           api.get(`/club-legal-content/by-club/${clubId}`),
           api.get(`/clubs/${clubId}`),
         ]);
-        setSections(getResponseData(legalResponse).termsAndConditions ?? []);
+        setSections(getResponseData(legalResponse).privacyAndSecurityPolicy ?? []);
         setClubName(getResponseData(clubResponse).name ?? '');
       } catch (error) {
-        console.error('Error fetching terms:', error);
+        console.error('Error fetching privacy policy:', error);
         setNotFound(true);
       } finally {
         setLoading(false);
@@ -43,7 +43,7 @@ const TermsAndConditionsPage: React.FC = () => {
     return (
       <div className="container mx-auto px-4 py-8 text-center min-h-screen bg-aurora-cream">
         <h1 className="font-display text-4xl font-medium text-red-500 mb-4">Club no encontrado</h1>
-        <p className="text-lg text-aurora-navy/60 mb-8">No se pudieron cargar los términos y condiciones.</p>
+        <p className="text-lg text-aurora-navy/60 mb-8">No se pudo cargar la política de privacidad.</p>
         <button onClick={() => navigate('/')} className="btn-primary">
           Volver al inicio
         </button>
@@ -56,14 +56,14 @@ const TermsAndConditionsPage: React.FC = () => {
       <button onClick={() => navigate(-1)} className="mb-6 flex items-center text-aurora-navy hover:text-aurora-terracotta transition-colors duration-200 text-sm font-medium">
         &larr; Volver al Club
       </button>
-      <h1 className="font-display text-2xl font-medium text-aurora-navy mb-6 text-center">Términos y Condiciones de {clubName}</h1>
+      <h1 className="font-display text-2xl font-medium text-aurora-navy mb-6 text-center">Política de Privacidad y Seguridad de {clubName}</h1>
       {sections.length > 0 ? (
         <LegalContentRenderer sections={sections} />
       ) : (
-        <p className="text-aurora-navy/50 text-center">Este club aún no ha proporcionado sus términos y condiciones.</p>
+        <p className="text-aurora-navy/50 text-center">Este club aún no ha proporcionado su política de privacidad y seguridad.</p>
       )}
     </div>
   );
 };
 
-export default TermsAndConditionsPage;
+export default PrivacyAndSecurityPolicyPage;
