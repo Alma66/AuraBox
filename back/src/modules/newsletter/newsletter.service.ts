@@ -7,6 +7,26 @@ type RequestUser = { id: number; role: string };
 
 const DAILY_EMAIL_LIMIT = Number(process.env.MAIL_DAILY_LIMIT) || 450;
 
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildNewsletterHtml(clubName: string, content: string) {
+  const body = escapeHtml(content).replace(/\r?\n/g, '<br>');
+  const club = escapeHtml(clubName);
+  return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1f2937">
+<h2 style="font-size:18px;margin:0 0 16px">${club}</h2>
+<p style="font-size:15px;line-height:1.6;margin:0 0 24px">${body}</p>
+<hr style="border:none;border-top:1px solid #e5e7eb;margin:0 0 12px">
+<p style="font-size:12px;color:#6b7280;margin:0">Recibís este correo porque estás suscripto a ${club} en AuraBox. Podés dejar de recibir novedades desde tu perfil, en la sección de preferencias.</p>
+</div>`;
+}
+
 function sanitize(item: any) {
   if (!item) return item;
   for (const k of ['createdAt', 'completedAt']) {
@@ -77,6 +97,10 @@ export class NewsletterService {
       );
     }
 
+    const club = await this.prisma.club.findUnique({ where: { id: dto.idClub }, select: { name: true } });
+    if (!club) throw new BadRequestException('Club no encontrado');
+    const html = buildNewsletterHtml(club.name, dto.content.trim());
+
     const recipients = subscribers.slice(0, remainingQuota);
     const truncated = subscribers.length > recipients.length;
 
@@ -94,7 +118,7 @@ export class NewsletterService {
     let sentCount = 0;
     let failedCount = 0;
     for (const recipient of recipients) {
-      const ok = await this.mailer.sendRaw(recipient.email, dto.subject.trim(), dto.content.trim());
+      const ok = await this.mailer.sendRaw(recipient.email, dto.subject.trim(), html);
       if (ok) sentCount += 1;
       else failedCount += 1;
     }
