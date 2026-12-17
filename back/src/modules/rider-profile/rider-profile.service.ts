@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { VehicleType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateRiderProfileDto } from './dto/create-rider-profile.dto';
 import { UpdateRiderProfileDto } from './dto/update-rider-profile.dto';
@@ -149,6 +150,36 @@ export class RiderProfileService {
       data: rest,
     });
     return sanitize(updated);
+  }
+
+  async saveForClubRider(idClub: number, idEntrepreneur: number, dto: UpdateRiderProfileDto, user: RequestUser) {
+    await this.assertClubAccess(idClub, user);
+
+    const riders = await this.findByClub(idClub);
+    if (!riders.some((rider) => rider.id === idEntrepreneur)) {
+      throw new NotFoundException('Ese rider no pertenece al club');
+    }
+
+    const { idEntrepreneur: ignored, ...fields } = dto as any;
+    const profile = await this.prisma.rider_Profile.findUnique({ where: { idEntrepreneur } });
+
+    if (profile) {
+      const updated = await this.prisma.rider_Profile.update({ where: { id: profile.id }, data: fields });
+      return sanitize(updated);
+    }
+
+    const created = await this.prisma.rider_Profile.create({
+      data: {
+        idEntrepreneur,
+        vehicleType: fields.vehicleType ?? VehicleType.Moto,
+        licensePlate: fields.licensePlate,
+        availability: fields.availability ?? true,
+        zonesCovered: fields.zonesCovered,
+        isActive: fields.isActive ?? true,
+        costPerKm: fields.costPerKm ?? null,
+      },
+    });
+    return sanitize(created);
   }
 
   async updateForRequester(id: number, dto: UpdateRiderProfileDto, user: RequestUser) {

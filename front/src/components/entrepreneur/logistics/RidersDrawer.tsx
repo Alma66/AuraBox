@@ -114,8 +114,8 @@ const RidersDrawer: React.FC<RidersDrawerProps> = ({ open, onClose, clubId, onCh
   const saveRider = async () => {
     if (!editing) return;
     try {
-      await api.put(`/rider-profile/${editing.id}`, {
-        vehicleType: editing.vehicleType,
+      await api.put(`/rider-profile/by-club/${clubId}/rider/${editing.id}`, {
+        vehicleType: editing.vehicleType ?? 'Moto',
         licensePlate: editing.licensePlate,
         availability: editing.availability,
         zonesCovered: editing.zonesCovered,
@@ -134,7 +134,7 @@ const RidersDrawer: React.FC<RidersDrawerProps> = ({ open, onClose, clubId, onCh
 
   const deactivateRider = async (riderId: number) => {
     try {
-      await api.put(`/rider-profile/${riderId}`, { isActive: false, availability: false });
+      await api.put(`/rider-profile/by-club/${clubId}/rider/${riderId}`, { isActive: false, availability: false });
       setRiders((prev) => prev.map((r) => (r.id === riderId ? { ...r, isActive: false, availability: false } : r)));
       setConfirmId(null);
       onChanged();
@@ -267,7 +267,7 @@ const RidersDrawer: React.FC<RidersDrawerProps> = ({ open, onClose, clubId, onCh
                     : 'border-red-200 bg-red-50 text-red-700'
                 }`}
               >
-                {rider.isActive ? 'Activo' : 'Inactivo'}
+                {rider.isActive ? 'Activo' : rider.vehicleType ? 'Inactivo' : 'Sin configurar'}
               </span>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-aurora-navy/70">
@@ -297,7 +297,11 @@ const RidersDrawer: React.FC<RidersDrawerProps> = ({ open, onClose, clubId, onCh
             <div className="mt-3 flex items-center gap-4">
               <button
                 type="button"
-                onClick={() => setEditing(rider)}
+                onClick={() =>
+                  setEditing(
+                    rider.vehicleType ? rider : { ...rider, vehicleType: 'Moto', isActive: true, availability: true },
+                  )
+                }
                 className="min-h-[44px] text-sm font-semibold text-aurora-terracotta hover:text-aurora-terracottaDark"
               >
                 Editar

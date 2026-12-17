@@ -36,6 +36,17 @@ export class RiderProfileController {
     return this.svc.findByClub(idClub);
   }
 
+  @Put('by-club/:idClub/rider/:idEntrepreneur')
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  async saveClubRider(
+    @Param('idClub', ParseIntPipe) idClub: number,
+    @Param('idEntrepreneur', ParseIntPipe) idEntrepreneur: number,
+    @Body() dto: UpdateRiderProfileDto,
+    @Request() req,
+  ) {
+    return this.svc.saveForClubRider(idClub, idEntrepreneur, dto, req.user);
+  }
+
   @Get('by-entrepreneur/:idEntrepreneur')
   async findByEntrepreneur(@Param('idEntrepreneur', ParseIntPipe) idEntrepreneur: number, @Request() req) {
     if (req.user.role !== 'admin' && req.user.id !== idEntrepreneur) {
