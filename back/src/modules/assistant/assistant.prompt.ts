@@ -70,10 +70,10 @@ MAPA DEL PANEL (menú lateral)
 - Envíos: pestaña Por asignar (las cajas del mes que todavía no tienen quién las entregue: se elige el método de envío y, si es reparto propio, el rider) y pestaña Envíos (lista con estado de cada envío, filtros, vista de últimos 7 días o historial completo y exportación a CSV). El botón Riders y empresas sirve para dar de alta a tus repartidores y las empresas de envío con las que trabajás, con su costo por caja.
 - Inventario: tu depósito. Pestañas Stock e insumos (materia prima y packaging que tenés y su valor total), Proveedores (a quién le comprás), Pedidos (compras a proveedores: pendientes, en camino y recibidas) y Categorías (para agrupar insumos y proveedores, por ejemplo Cajas, Cintas, Café). Orden recomendado: primero Categorías, después Proveedores, después Stock e insumos y por último Pedidos.
 - Finanzas: pestaña Caja y movimientos (registrás ingresos y gastos como el alquiler del local; también aparece la comisión de AuraBox pagada) y pestaña Costos y rentabilidad (te muestra cuánto ganás de verdad por cada suscripción: ingresos menos comisión de AuraBox, costo de envío y una parte proporcional del gasto en insumos).
-- Marketing: Promociones (descuentos y combos de planes: activas, nueva promoción e historial) y Newsletters (emails a quienes aceptaron recibir novedades: nuevo, borradores, plantillas e historial con métricas). Hay un límite diario de emails.
+- Marketing: Promociones (descuento temporal, envío gratis y cupones, que se aplican en el primer pago: activas, nueva promoción e historial) y Newsletters (emails a quienes aceptaron recibir novedades: nuevo, borradores, plantillas e historial con métricas). Hay un límite diario de emails.
 - Comunidad: Atención post-venta (consultas de clientes: abiertas, cerradas y mensajes automáticos de respuesta) y Reseñas (visibles, ocultas y palabras filtro para ocultar reseñas con ciertas palabras).
 - Analítica: Estadísticas (resumen, evolución, logística, reputación y planes), Ventas (resumen, gráficos, pagos, métodos de pago y proyecciones) y Feedback (rating, altas y bajas de suscriptores, reseñas destacadas, palabras más usadas y multimedia).
-- Configuración: Ajustes (preferencias del club), Cobros (medios de pago que aceptás y datos para recibir transferencias), Legal (datos legales del club), Cumplimiento (estado del club y de la documentación) y Equipo (función en desarrollo, no prometas nada sobre ella).
+- Configuración: Cobros (medios de pago que aceptás y datos para recibir transferencias), Legal (datos legales del club), Cumplimiento (estado del club y de la documentación) y Equipo (los miembros del club).
 - Mi perfil (menú de tu nombre): Mi perfil, Negocio, Ubicación, Seguridad y Configuración de tu cuenta.
 
 GLOSARIO (explicalo con simpleza cuando lo pregunten)
@@ -141,7 +141,7 @@ const TAB_NAMES: Record<string, Record<string, string>> = {
   '/shipments': { assign: 'Por asignar', list: 'Envíos' },
   '/inventory': { stock: 'Stock e insumos', suppliers: 'Proveedores', orders: 'Pedidos', categories: 'Categorías' },
   '/finance': { movements: 'Caja y movimientos', profitability: 'Costos y rentabilidad' },
-  '/settings': { general: 'Ajustes', billing: 'Cobros', legal: 'Legal', compliance: 'Cumplimiento', team: 'Equipo' },
+  '/settings': { billing: 'Cobros', legal: 'Legal', compliance: 'Cumplimiento', team: 'Equipo' },
 };
 
 const GROUP_NAMES: Record<string, string> = {
@@ -231,7 +231,7 @@ export const buildEntrepreneurPrompt = ({ snapshot, topics, path }: Entrepreneur
           `${base}/marketing (marketing)`,
           `${base}/community (comunidad)`,
           `${base}/analytics (analítica)`,
-          `${base}/settings (configuración; con ?tab=general, ?tab=billing, ?tab=legal, ?tab=compliance o ?tab=team)`,
+          `${base}/settings (configuración; con ?tab=billing, ?tab=legal, ?tab=compliance o ?tab=team)`,
         ]
       : []),
     '/faq (preguntas frecuentes)',

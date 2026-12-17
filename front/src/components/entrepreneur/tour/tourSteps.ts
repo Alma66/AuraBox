@@ -87,7 +87,7 @@ const SECTION_TOURS: SectionTour[] = [
     navLabel: 'Marketing',
     goBody: 'Tocá Marketing. Acá hacés crecer tu club.',
     title: 'Marketing',
-    body: 'Promociones: descuentos, combos, cupones y envío gratis. Newsletters: emails para quienes aceptaron recibir novedades, con plantillas y métricas.',
+    body: 'Promociones: descuento temporal, envío gratis y cupones. Newsletters: emails para quienes aceptaron recibir novedades, con plantillas y métricas.',
     target: 'page-tabs',
   },
   {
@@ -114,7 +114,7 @@ const SECTION_TOURS: SectionTour[] = [
     navLabel: 'Configuración',
     goBody: 'Tocá Configuración. Acá dejás el club listo para operar.',
     title: 'Configuración',
-    body: 'Cobros: qué medios de pago aceptás y tus datos para transferencias. Cumplimiento: la documentación que revisa un administrador para aprobar tu club. También están Ajustes, Legal y Equipo.',
+    body: 'Cobros: qué medios de pago aceptás y tus datos para transferencias. Cumplimiento: la documentación que revisa un administrador para aprobar tu club. También están Legal y Equipo.',
     target: 'page-tabs',
   },
 ];

@@ -208,18 +208,15 @@ Un margen bajo o negativo en un plan significa que ese plan cuesta más de lo qu
   {
     id: 'marketing-promociones',
     title: 'Promociones y cupones',
-    keywords: ['promocion', 'promociones', 'descuento', 'cupon', 'combo', 'envio gratis', 'oferta', 'descuento temporal', 'primeros meses', 'por cantidad'],
+    keywords: ['promocion', 'promociones', 'descuento', 'cupon', 'envio gratis', 'oferta', 'descuento temporal', 'codigo'],
     paths: ['/marketing'],
     body: `Dónde: Marketing, Promociones. Vistas: Activas, Nueva promoción e Historial.
-Tipos de promoción:
-- Descuento temporal: un porcentaje de descuento durante un período de fechas.
-- Combo de suscripciones: descuento al contratar varios planes juntos (elegís cuáles integran el combo).
-- Descuento por cantidad de suscripciones: se aplica al llegar a una cantidad mínima.
-- Envío gratis.
-- Cupón para próxima suscripción: se genera un código con un porcentaje de descuento.
-- Descuento en primeros meses: dura una cantidad de meses.
-Campos: nombre, descripción, tipo, suscripción a la que aplica (o todas), porcentaje, código del cupón, fechas de inicio y fin.
-Se pueden activar y desactivar. Una promoción no reemplaza los descuentos por transferencia o efectivo que se configuran en cada plan.`,
+Hay tres tipos de promoción:
+- Descuento temporal: un porcentaje de descuento que se aplica solo en el primer pago, mientras la promoción esté activa y dentro de las fechas.
+- Envío gratis: el cliente no paga el envío en su primer pago, mientras la promoción esté activa y dentro de las fechas.
+- Cupón de descuento: se crea un código (entre 3 y 30 letras, números, guiones o guiones bajos; cada código es único). El cliente lo escribe al pagar y obtiene el descuento en su primer pago.
+Campos: nombre, descripción, tipo, suscripción a la que aplica (o todas), porcentaje de descuento, código del cupón, fecha de inicio y fecha de fin.
+Se pueden activar y desactivar. Las promociones no se aplican a las renovaciones, solo al primer pago. No reemplazan los descuentos por transferencia o efectivo que se configuran en cada plan.`,
   },
   {
     id: 'marketing-newsletters',
@@ -280,15 +277,14 @@ También se puede abrir una paleta de comandos para saltar rápido entre pantall
   },
   {
     id: 'ajustes',
-    title: 'Configuración: Ajustes, Legal, Equipo y notificaciones',
-    keywords: ['ajustes', 'configuracion', 'notificaciones', 'equipo', 'legal', 'terminos y condiciones', 'politica de privacidad', 'impuestos'],
+    title: 'Configuración: Cobros, Legal, Cumplimiento y Equipo',
+    keywords: ['configuracion', 'cobros', 'equipo', 'legal', 'terminos y condiciones', 'politica de privacidad', 'impuestos'],
     paths: ['/settings'],
-    body: `Dónde: menú lateral, Configuración. Cinco pestañas.
-Ajustes: preferencias del club en secciones, como Finanzas (parámetros de cobros, impuestos y comisiones), Equipo y Notificaciones (qué avisos querés recibir).
+    body: `Dónde: menú lateral, Configuración. Cuatro pestañas.
 Cobros: medios de pago y datos para transferencias.
 Legal: los textos legales del club, como términos y condiciones y política de privacidad.
 Cumplimiento: estado del club y documentación.
-Equipo: es una función en desarrollo; no prometas nada sobre ella.`,
+Equipo: los miembros del club y sus roles.`,
   },
   {
     id: 'perfil-cuenta',
