@@ -5,27 +5,6 @@ interface EntrepreneurSettingsSectionProps {
   clubId: string;
 }
 
-interface PaymentMethodOption {
-  id: number;
-  method: string;
-  active: boolean;
-}
-
-interface ClubPaymentMethodRelation {
-  id: number;
-  idClub: number;
-  idPaymentMethod: number;
-}
-
-interface CourierOption {
-  id: number;
-  code: string;
-  name: string;
-  isInternal: boolean;
-  active: boolean;
-  baseFee?: string | null;
-}
-
 const EntrepreneurSettingsSection: React.FC<EntrepreneurSettingsSectionProps> = ({ clubId }) => {
   const [contactEmail, setContactEmail] = useState('');
   const [whatsappContact, setWhatsappContact] = useState('');
@@ -36,41 +15,14 @@ const EntrepreneurSettingsSection: React.FC<EntrepreneurSettingsSectionProps> = 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const [allPaymentMethods, setAllPaymentMethods] = useState<PaymentMethodOption[]>([]);
-  const [clubPaymentRelations, setClubPaymentRelations] = useState<ClubPaymentMethodRelation[]>([]);
-  const [togglingPaymentMethodId, setTogglingPaymentMethodId] = useState<number | null>(null);
-
-  const [allCouriers, setAllCouriers] = useState<CourierOption[]>([]);
-  const [selectedCourierIds, setSelectedCourierIds] = useState<number[]>([]);
-  const [courierFees, setCourierFees] = useState<Record<number, string>>({});
-  const [savingCouriers, setSavingCouriers] = useState(false);
-
   const load = useCallback(async () => {
     try {
-      const [clubRes, paymentMethodsRes, clubPaymentRes, allCouriersRes, clubCouriersRes] = await Promise.all([
-        api.get(`/clubs/${clubId}`),
-        api.get('/payment-methods/active'),
-        api.get(`/club-payment-method/by-club/${clubId}`),
-        api.get('/courier'),
-        api.get(`/courier/by-club/${clubId}`),
-      ]);
+      const clubRes = await api.get(`/clubs/${clubId}`);
       const clubData = getResponseData(clubRes);
       setContactEmail(clubData.contactEmail || '');
       setWhatsappContact(clubData.whatsappContact || '');
       setShippingWindowStartDay(clubData.shippingWindowStartDay ? String(clubData.shippingWindowStartDay) : '');
       setShippingWindowEndDay(clubData.shippingWindowEndDay ? String(clubData.shippingWindowEndDay) : '');
-
-      setAllPaymentMethods(getResponseData(paymentMethodsRes) || []);
-      setClubPaymentRelations(getResponseData(clubPaymentRes) || []);
-
-      setAllCouriers(getResponseData(allCouriersRes) || []);
-      const clubCouriers: CourierOption[] = getResponseData(clubCouriersRes) || [];
-      setSelectedCourierIds(clubCouriers.map((c) => c.id));
-      const fees: Record<number, string> = {};
-      clubCouriers.forEach((c) => {
-        fees[c.id] = c.baseFee ? String(c.baseFee) : '';
-      });
-      setCourierFees(fees);
     } catch {
       setError('No se pudo cargar la configuración del club');
     } finally {
@@ -104,58 +56,6 @@ const EntrepreneurSettingsSection: React.FC<EntrepreneurSettingsSectionProps> = 
       showFeedback(undefined, 'Error al guardar la configuración');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const isPaymentMethodSelected = (idPaymentMethod: number) =>
-    clubPaymentRelations.some((r) => r.idPaymentMethod === idPaymentMethod);
-
-  const handleTogglePaymentMethod = async (method: PaymentMethodOption) => {
-    setTogglingPaymentMethodId(method.id);
-    try {
-      const relation = clubPaymentRelations.find((r) => r.idPaymentMethod === method.id);
-      if (relation) {
-        await api.delete(`/club-payment-method/${relation.id}`);
-        showFeedback('Método de pago quitado correctamente');
-      } else {
-        await api.post('/club-payment-method', { idClub: parseInt(clubId, 10), idPaymentMethod: method.id });
-        showFeedback('Método de pago agregado correctamente');
-      }
-      const clubPaymentRes = await api.get(`/club-payment-method/by-club/${clubId}`);
-      setClubPaymentRelations(getResponseData(clubPaymentRes) || []);
-    } catch {
-      showFeedback(undefined, 'Error al actualizar los métodos de pago');
-    } finally {
-      setTogglingPaymentMethodId(null);
-    }
-  };
-
-  const toggleCourierSelection = (courierId: number) => {
-    setSelectedCourierIds((prev) =>
-      prev.includes(courierId) ? prev.filter((id) => id !== courierId) : [...prev, courierId],
-    );
-  };
-
-  const handleCourierFeeChange = (courierId: number, value: string) => {
-    setCourierFees((prev) => ({ ...prev, [courierId]: value }));
-  };
-
-  const handleSaveCouriers = async () => {
-    setSavingCouriers(true);
-    setError('');
-    setSuccess('');
-    try {
-      await api.put(`/courier/by-club/${clubId}`, { courierIds: selectedCourierIds });
-      const feeUpdates = selectedCourierIds
-        .filter((id) => courierFees[id] !== undefined && courierFees[id] !== '')
-        .map((id) => api.put(`/courier/by-club/${clubId}/fee/${id}`, { baseFee: parseFloat(courierFees[id]) }));
-      await Promise.all(feeUpdates);
-      showFeedback('Couriers guardados correctamente');
-      await load();
-    } catch {
-      showFeedback(undefined, 'Error al guardar los couriers');
-    } finally {
-      setSavingCouriers(false);
     }
   };
 
@@ -239,91 +139,8 @@ const EntrepreneurSettingsSection: React.FC<EntrepreneurSettingsSectionProps> = 
         </button>
       </div>
 
-      <div className="bg-white p-6 rounded-xl shadow-aurora-sm border border-aurora-navy/10">
-        <h3 className="text-xl font-semibold text-aurora-navy mb-2">Métodos de Pago Aceptados</h3>
-        <p className="text-aurora-navy/60 text-sm mb-4">
-          Elegí qué formas de pago aceptás para las suscripciones de tu club.
-        </p>
-        {allPaymentMethods.length === 0 ? (
-          <p className="text-aurora-navy/50 text-sm">No hay métodos de pago disponibles en la plataforma todavía.</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {allPaymentMethods.map((method) => {
-              const selected = isPaymentMethodSelected(method.id);
-              return (
-                <label
-                  key={method.id}
-                  className={`flex items-center gap-2 border rounded-lg px-3 py-2 text-sm cursor-pointer ${
-                    selected ? 'border-aurora-navy bg-aurora-navy/5 text-aurora-navy' : 'border-aurora-navy/15 text-aurora-navy/80'
-                  } ${togglingPaymentMethodId === method.id ? 'opacity-50' : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selected}
-                    disabled={togglingPaymentMethodId === method.id}
-                    onChange={() => handleTogglePaymentMethod(method)}
-                    className="h-4 w-4 text-aurora-navy rounded focus:ring-aurora-navy"
-                  />
-                  {method.method}
-                </label>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="bg-white p-6 rounded-xl shadow-aurora-sm border border-aurora-navy/10">
-        <h3 className="text-xl font-semibold text-aurora-navy mb-2">Couriers y Mensajerías</h3>
-        <p className="text-aurora-navy/60 text-sm mb-4">
-          Elegí con qué servicios de envío trabaja tu club y, si querés, definí una tarifa base para cada uno.
-        </p>
-        {allCouriers.length === 0 ? (
-          <p className="text-aurora-navy/50 text-sm">No hay couriers disponibles en la plataforma todavía.</p>
-        ) : (
-          <div className="space-y-3">
-            {allCouriers.map((courier) => {
-              const selected = selectedCourierIds.includes(courier.id);
-              return (
-                <div
-                  key={courier.id}
-                  className={`flex flex-col sm:flex-row sm:items-center gap-3 border rounded-lg px-4 py-3 ${
-                    selected ? 'border-aurora-navy bg-aurora-navy/5' : 'border-aurora-navy/15'
-                  }`}
-                >
-                  <label className="flex items-center gap-2 text-sm font-medium text-aurora-navy flex-1 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selected}
-                      onChange={() => toggleCourierSelection(courier.id)}
-                      className="h-4 w-4 text-aurora-navy rounded focus:ring-aurora-navy"
-                    />
-                    {courier.name} {courier.isInternal && <span className="text-xs text-aurora-navy/50">(interno)</span>}
-                  </label>
-                  {selected && (
-                    <div className="flex items-center gap-2">
-                      <label className="text-xs text-aurora-navy/60">Tarifa base ($)</label>
-                      <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        value={courierFees[courier.id] ?? ''}
-                        onChange={(e) => handleCourierFeeChange(courier.id, e.target.value)}
-                        className="w-28 rounded-lg border-aurora-navy/15 shadow-sm focus:border-aurora-navy focus:ring-aurora-navy sm:text-sm"
-                      />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        <button
-          onClick={handleSaveCouriers}
-          disabled={savingCouriers}
-          className={`mt-4 bg-aurora-navy text-white px-6 py-2 rounded-lg hover:bg-aurora-navy/90 transition-colors duration-200 text-sm font-semibold ${savingCouriers ? 'opacity-50 cursor-not-allowed' : ''}`}
-        >
-          {savingCouriers ? 'Guardando...' : 'Guardar Couriers'}
-        </button>
+      <div className="bg-aurora-cream p-5 rounded-xl border border-aurora-navy/10 text-sm text-aurora-navy/70">
+        Los métodos de pago se configuran en el menú Configuración del club, pestaña Cobros. Las empresas de envío y los riders se administran desde Envíos.
       </div>
     </div>
   );
