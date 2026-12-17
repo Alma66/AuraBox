@@ -44,6 +44,7 @@ export interface MonthlyRevenuePoint {
 export interface ByMethodPoint {
   method: string;
   amount: number;
+  count: number;
 }
 
 export interface ByTypePoint {
@@ -57,6 +58,7 @@ export interface PaymentRow {
   idUser: number;
   idUserSubscription: number;
   idPaymentMethods: number | null;
+  paymentMethodName: string;
   totalAmountPaid: string;
   clubAmount: string;
   commissionAmount: string;
@@ -66,7 +68,10 @@ export interface PaymentRow {
 
 export interface SalesReportData {
   totalRevenue: string;
+  grossRevenue: string;
+  commissionsTotal: string;
   successfulPaymentsCount: number;
+  allPaymentsCount: number;
   avgTicket: string;
   monthlyRevenue: MonthlyRevenuePoint[];
   byPaymentMethod: ByMethodPoint[];

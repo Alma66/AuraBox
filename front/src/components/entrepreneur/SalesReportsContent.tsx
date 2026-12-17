@@ -34,10 +34,9 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
   const pageSize = 20;
 
   if (activeSection === 'resumen') {
-    const netRevenue = data.payments.reduce((s, p) => s + Number(p.clubAmount), 0);
-    const commissions = data.payments.reduce((s, p) => s + Number(p.commissionAmount ?? 0), 0);
-    const exitosos = data.payments.filter((p) => p.paymentStatus === 'Exitoso').length;
-    const tasaExito = data.payments.length > 0 ? ((exitosos / data.payments.length) * 100).toFixed(1) : '0.0';
+    const exitosos = data.successfulPaymentsCount;
+    const totalPagosFiltrados = data.allPaymentsCount;
+    const tasaExito = totalPagosFiltrados > 0 ? ((exitosos / totalPagosFiltrados) * 100).toFixed(1) : '0.0';
     return (
       <div className="space-y-6">
         <h2 className="font-display text-xl font-medium text-aurora-navy">Resumen de Ventas</h2>
@@ -77,8 +76,8 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-gradient-to-br from-aurora-navy to-aurora-navyDark rounded-xl p-5 text-white">
-            <p className="text-xs uppercase tracking-wide mb-1 opacity-80">Ingresos totales</p>
-            <p className="text-3xl font-bold">{fmt(data.totalRevenue)}</p>
+            <p className="text-xs uppercase tracking-wide mb-1 opacity-80">Total cobrado a clientes</p>
+            <p className="text-3xl font-bold">{fmt(data.grossRevenue)}</p>
           </div>
           <div className="border border-aurora-navy/10 rounded-xl p-5 bg-white shadow-aurora-sm">
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Pagos exitosos</p>
@@ -90,17 +89,17 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
           </div>
           <div className="border border-green-200 bg-green-50 rounded-xl p-5">
             <p className="text-xs text-green-600 uppercase tracking-wide mb-1">Ingreso neto del club</p>
-            <p className="text-3xl font-bold text-green-700">{fmt(netRevenue)}</p>
+            <p className="text-3xl font-bold text-green-700">{fmt(data.totalRevenue)}</p>
             <p className="text-xs text-green-500 mt-1">Después de comisiones AuraBox</p>
           </div>
           <div className="border border-orange-200 bg-orange-50 rounded-xl p-5">
             <p className="text-xs text-orange-600 uppercase tracking-wide mb-1">Comisiones AuraBox</p>
-            <p className="text-3xl font-bold text-orange-700">{fmt(commissions)}</p>
+            <p className="text-3xl font-bold text-orange-700">{fmt(data.commissionsTotal)}</p>
           </div>
           <div className={`border rounded-xl p-5 ${parseFloat(tasaExito) >= 90 ? 'border-green-200 bg-green-50' : 'border-yellow-200 bg-yellow-50'}`}>
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Tasa de pagos exitosos</p>
             <p className={`text-3xl font-bold ${parseFloat(tasaExito) >= 90 ? 'text-green-700' : 'text-yellow-700'}`}>{tasaExito}%</p>
-            <p className="text-xs text-aurora-navy/40 mt-1">{exitosos} de {data.payments.length} en este período</p>
+            <p className="text-xs text-aurora-navy/40 mt-1">{exitosos} de {totalPagosFiltrados} pagos con los filtros aplicados</p>
           </div>
         </div>
       </div>
@@ -209,7 +208,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap text-aurora-navy/80">#{p.idUser}</td>
                   <td className="px-4 py-2 whitespace-nowrap text-aurora-navy/80">#{p.idUserSubscription}</td>
-                  <td className="px-4 py-2 whitespace-nowrap text-aurora-navy/80">{p.idPaymentMethods ?? '—'}</td>
+                  <td className="px-4 py-2 whitespace-nowrap text-aurora-navy/80">{p.paymentMethodName}</td>
                   <td className="px-4 py-2 whitespace-nowrap text-right font-medium text-aurora-navy">{fmt(p.totalAmountPaid)}</td>
                   <td className="px-4 py-2 whitespace-nowrap text-right font-medium text-green-700">{fmt(p.clubAmount)}</td>
                   <td className="px-4 py-2 whitespace-nowrap text-right font-medium text-orange-600">{fmt(p.commissionAmount ?? 0)}</td>
@@ -262,18 +261,15 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
   if (activeSection === 'metodos') {
     const metodos = data.byPaymentMethod;
     const totalMonto = metodos.reduce((s, m) => s + m.amount, 0);
-    const totalPagos = data.payments.length;
-    const metodosConStats = metodos.map((m) => {
-      const pagosDelMetodo = data.payments.filter((p) => String(p.idPaymentMethods ?? '') === m.method);
-      return {
-        method: m.method,
-        amount: m.amount,
-        count: pagosDelMetodo.length,
-        avgTicket: pagosDelMetodo.length > 0 ? m.amount / pagosDelMetodo.length : 0,
-        pctMonto: totalMonto > 0 ? ((m.amount / totalMonto) * 100).toFixed(1) : '0.0',
-        pctPagos: totalPagos > 0 ? ((pagosDelMetodo.length / totalPagos) * 100).toFixed(1) : '0.0',
-      };
-    });
+    const totalPagos = metodos.reduce((s, m) => s + m.count, 0);
+    const metodosConStats = metodos.map((m) => ({
+      method: m.method,
+      amount: m.amount,
+      count: m.count,
+      avgTicket: m.count > 0 ? m.amount / m.count : 0,
+      pctMonto: totalMonto > 0 ? ((m.amount / totalMonto) * 100).toFixed(1) : '0.0',
+      pctPagos: totalPagos > 0 ? ((m.count / totalPagos) * 100).toFixed(1) : '0.0',
+    }));
     const masUsado = [...metodosConStats].sort((a, b) => b.count - a.count)[0];
     const masRentable = [...metodosConStats].sort((a, b) => b.amount - a.amount)[0];
     return (

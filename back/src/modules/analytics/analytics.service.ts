@@ -197,6 +197,11 @@ export class AnalyticsService {
 
     const successfulPayments = allForSummary.filter((p) => p.paymentStatus === 'Exitoso');
     const totalRevenue = successfulPayments.reduce((sum, p) => sum + Number(p.clubAmount), 0);
+    const grossRevenue = successfulPayments.reduce((sum, p) => sum + Number(p.totalAmountPaid), 0);
+    const commissionsTotal = successfulPayments.reduce((sum, p) => sum + Number(p.commissionAmount ?? 0), 0);
+    const paymentMethods = await this.prisma.payment_Methods.findMany({ select: { id: true, method: true } });
+    const methodNames = new Map(paymentMethods.map((m) => [m.id, m.method]));
+    const methodLabel = (id: number | null) => (id ? (methodNames.get(id) ?? `Método #${id}`) : 'Sin método');
     const avgTicket = successfulPayments.length > 0 ? totalRevenue / successfulPayments.length : 0;
 
     const months = last12Months();
@@ -218,14 +223,18 @@ export class AnalyticsService {
       return { month: key, current: Number(current.toFixed(2)), previous: Number(previous.toFixed(2)) };
     });
 
-    const methodMap: Record<string, number> = {};
-    for (const p of allForSummary.filter((p) => p.paymentStatus === 'Exitoso')) {
-      const m = String(p.idPaymentMethods ?? 'Desconocido');
-      methodMap[m] = (methodMap[m] ?? 0) + Number(p.clubAmount);
+    const methodMap: Record<string, { amount: number; count: number }> = {};
+    for (const p of successfulPayments) {
+      const m = methodLabel(p.idPaymentMethods);
+      const entry = methodMap[m] ?? { amount: 0, count: 0 };
+      entry.amount += Number(p.clubAmount);
+      entry.count += 1;
+      methodMap[m] = entry;
     }
-    const byPaymentMethod = Object.entries(methodMap).map(([method, amount]) => ({
+    const byPaymentMethod = Object.entries(methodMap).map(([method, entry]) => ({
       method,
-      amount: Number(amount.toFixed(2)),
+      amount: Number(entry.amount.toFixed(2)),
+      count: entry.count,
     }));
 
     const subTypeIds = filters.idSubscriptionTypes
@@ -268,6 +277,7 @@ export class AnalyticsService {
       idUser: p.idUser,
       idUserSubscription: p.idUserSubscription,
       idPaymentMethods: p.idPaymentMethods,
+      paymentMethodName: methodLabel(p.idPaymentMethods),
       totalAmountPaid: sanitizeDecimal(p.totalAmountPaid),
       clubAmount: sanitizeDecimal(p.clubAmount),
       commissionAmount: sanitizeDecimal(p.commissionAmount),
@@ -277,7 +287,10 @@ export class AnalyticsService {
 
     return {
       totalRevenue: totalRevenue.toFixed(2),
+      grossRevenue: grossRevenue.toFixed(2),
+      commissionsTotal: commissionsTotal.toFixed(2),
       successfulPaymentsCount: successfulPayments.length,
+      allPaymentsCount: allForSummary.length,
       avgTicket: avgTicket.toFixed(2),
       monthlyRevenue,
       byPaymentMethod,
@@ -312,13 +325,15 @@ export class AnalyticsService {
     }
 
     const payments = await this.prisma.payment.findMany({ where, orderBy: { paymentDate: 'desc' } });
+    const paymentMethods = await this.prisma.payment_Methods.findMany({ select: { id: true, method: true } });
+    const methodNames = new Map(paymentMethods.map((m) => [m.id, m.method]));
 
     return payments.map((p) => ({
       id: p.id,
       fecha: sanitizeDate(p.paymentDate),
       idUsuario: p.idUser,
       idSuscripcion: p.idUserSubscription,
-      metodoPago: p.idPaymentMethods ?? '',
+      metodoPago: p.idPaymentMethods ? (methodNames.get(p.idPaymentMethods) ?? `Método #${p.idPaymentMethods}`) : 'Sin método',
       montoTotal: sanitizeDecimal(p.totalAmountPaid),
       montoClub: sanitizeDecimal(p.clubAmount),
       comision: sanitizeDecimal(p.commissionAmount),
