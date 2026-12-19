@@ -1,10 +1,12 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
+import HelpHint from '../../common/HelpHint';
 
 export interface SimpleTab {
   id: string;
   label: string;
   element: React.ReactNode;
+  hint?: string;
 }
 
 interface SimpleTabsPageProps {
@@ -41,6 +43,11 @@ const SimpleTabsPage: React.FC<SimpleTabsPageProps> = ({ label, tabs }) => {
           ))}
         </div>
       </div>
+      {active.hint && (
+        <div className="px-4 pt-3 lg:px-8">
+          <HelpHint>{active.hint}</HelpHint>
+        </div>
+      )}
       {active.element}
     </div>
   );

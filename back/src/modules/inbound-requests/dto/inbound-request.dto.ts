@@ -110,3 +110,17 @@ export class UpdateInboundStatusDto {
   @IsIn(INBOUND_STATUSES as unknown as string[])
   status!: string;
 }
+
+export class ReplyInboundRequestDto {
+  @Transform(cleanText)
+  @IsString()
+  @MinLength(3)
+  @MaxLength(150)
+  subject!: string;
+
+  @Transform(cleanText)
+  @IsString()
+  @MinLength(5)
+  @MaxLength(5000)
+  message!: string;
+}

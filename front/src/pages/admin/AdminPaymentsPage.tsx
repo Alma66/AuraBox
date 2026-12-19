@@ -1,12 +1,20 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import api, { getResponseData } from '../../api/config';
 import toast from 'react-hot-toast';
 import { downloadCsv } from '../../utils/csv';
+import ClubSearchSelect from '../../components/admin/ClubSearchSelect';
 
 interface ClubOption {
   id: number;
   name: string;
 }
+
+interface CategoryOption {
+  id: number;
+  name: string;
+}
+
+const STATUS_FILTERS = ['Todos', 'Exitoso', 'Pendiente', 'Rechazado', 'Reembolsado'];
 
 interface PaymentRow {
   id: number;
@@ -57,8 +65,16 @@ const KpiCard: React.FC<{ label: string; value: string; hint?: string }> = ({ la
 
 const AdminPaymentsPage: React.FC = () => {
   const [clubs, setClubs] = useState<ClubOption[]>([]);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [clubId, setClubId] = useState('');
+  const [categoryId, setCategoryId] = useState('');
   const [month, setMonth] = useState('');
+  const [statusFilter, setStatusFilter] = useState('Todos');
+  const [paymentSearch, setPaymentSearch] = useState('');
+  const [clubSearch, setClubSearch] = useState('');
+  const [detailClub, setDetailClub] = useState<ClubSummary | null>(null);
+  const [detailData, setDetailData] = useState<PaymentsResponse | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [data, setData] = useState<PaymentsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -69,10 +85,20 @@ const AdminPaymentsPage: React.FC = () => {
     api
       .get('/admin/clubs')
       .then((response) => {
-        const list: ClubOption[] = getResponseData(response) || [];
-        setClubs(list.map((club) => ({ id: club.id, name: club.name })));
+        const list: (ClubOption & { categories?: CategoryOption[] })[] = getResponseData(response) || [];
+        setClubs(list.map((club) => ({ id: club.id, name: club.name })).sort((a, b) => a.name.localeCompare(b.name)));
+        const map = new Map<number, string>();
+        list.forEach((club) => (club.categories ?? []).forEach((item) => map.set(item.id, item.name)));
+        setCategories(
+          Array.from(map.entries())
+            .map(([id, name]) => ({ id, name }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        );
       })
-      .catch(() => setClubs([]));
+      .catch(() => {
+        setClubs([]);
+        setCategories([]);
+      });
   }, []);
 
   const load = useCallback(async () => {
@@ -81,6 +107,7 @@ const AdminPaymentsPage: React.FC = () => {
     try {
       const params = new URLSearchParams();
       if (clubId) params.set('clubId', clubId);
+      if (categoryId) params.set('categoryId', categoryId);
       if (month) params.set('month', month);
       const query = params.toString();
       const response = await api.get(`/admin/payments${query ? `?${query}` : ''}`);
@@ -98,8 +125,56 @@ const AdminPaymentsPage: React.FC = () => {
 
   const clearFilters = () => {
     setClubId('');
+    setCategoryId('');
     setMonth('');
+    setStatusFilter('Todos');
+    setPaymentSearch('');
+    setClubSearch('');
   };
+
+  const openDetail = async (club: ClubSummary) => {
+    setDetailClub(club);
+    setDetailData(null);
+    setDetailLoading(true);
+    try {
+      const params = new URLSearchParams({ clubId: String(club.idClub) });
+      if (month) params.set('month', month);
+      const response = await api.get(`/admin/payments?${params.toString()}`);
+      setDetailData(getResponseData(response) as PaymentsResponse);
+    } catch {
+      toast.error('No se pudo cargar el detalle del club.');
+      setDetailClub(null);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!detailClub) return undefined;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDetailClub(null);
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [detailClub]);
+
+  const visibleClubRows = useMemo(() => {
+    const term = clubSearch.trim().toLowerCase();
+    if (!data) return [];
+    return term ? data.perClub.filter((row) => row.club.toLowerCase().includes(term)) : data.perClub;
+  }, [data, clubSearch]);
+
+  const visiblePayments = useMemo(() => {
+    if (!data) return [];
+    const term = paymentSearch.trim().toLowerCase();
+    return data.payments.filter((payment) => {
+      if (statusFilter !== 'Todos' && payment.paymentStatus !== statusFilter) return false;
+      if (!term) return true;
+      return `${payment.club} ${payment.customer ?? ''} ${payment.method ?? ''} ${payment.gatewayTransaction ?? ''}`
+        .toLowerCase()
+        .includes(term);
+    });
+  }, [data, statusFilter, paymentSearch]);
 
   const loadMore = async () => {
     if (!data || loadingMore) return;
@@ -107,6 +182,7 @@ const AdminPaymentsPage: React.FC = () => {
     try {
       const params = new URLSearchParams();
       if (clubId) params.set('clubId', clubId);
+      if (categoryId) params.set('categoryId', categoryId);
       if (month) params.set('month', month);
       params.set('offset', String(data.payments.length));
       const response = await api.get(`/admin/payments?${params.toString()}`);
@@ -126,6 +202,7 @@ const AdminPaymentsPage: React.FC = () => {
     try {
       const params = new URLSearchParams({ full: '1' });
       if (clubId) params.set('clubId', clubId);
+      if (categoryId) params.set('categoryId', categoryId);
       if (month) params.set('month', month);
       const response = await api.get(`/admin/payments?${params.toString()}`);
       const full = getResponseData(response) as PaymentsResponse;
@@ -163,17 +240,18 @@ const AdminPaymentsPage: React.FC = () => {
       </div>
 
       <div className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-aurora-navy/5 bg-white p-4 shadow-sm">
+        <ClubSearchSelect id="payments-club" label="Club" clubs={clubs} value={clubId} onChange={setClubId} className="w-full sm:w-72" />
         <div className="flex flex-col gap-1">
-          <label htmlFor="payments-club" className="text-xs font-semibold text-aurora-navy/60">Club</label>
+          <label htmlFor="payments-category" className="text-xs font-semibold text-aurora-navy/60">Categoría</label>
           <select
-            id="payments-club"
-            value={clubId}
-            onChange={(event) => setClubId(event.target.value)}
+            id="payments-category"
+            value={categoryId}
+            onChange={(event) => setCategoryId(event.target.value)}
             className="min-h-[44px] rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta"
           >
-            <option value="">Todos los clubes</option>
-            {clubs.map((club) => (
-              <option key={club.id} value={club.id}>{club.name}</option>
+            <option value="">Todas</option>
+            {categories.map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
             ))}
           </select>
         </div>
@@ -187,7 +265,7 @@ const AdminPaymentsPage: React.FC = () => {
             className="min-h-[44px] rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta"
           />
         </div>
-        {(clubId || month) && (
+        {(clubId || categoryId || month) && (
           <button
             type="button"
             onClick={clearFilters}
@@ -231,31 +309,56 @@ const AdminPaymentsPage: React.FC = () => {
             </div>
 
             <section className="mb-8">
-              <h2 className="mb-3 font-display text-lg font-medium text-aurora-navy">Por club</h2>
-              {data.perClub.length === 0 ? (
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-lg font-medium text-aurora-navy">Por club</h2>
+                  <p className="text-xs text-aurora-navy/55">Tocá “Ver detalle” para ver los pagos de un club sin perder tus filtros.</p>
+                </div>
+                <input
+                  type="search"
+                  aria-label="Buscar club en la tabla"
+                  value={clubSearch}
+                  onChange={(event) => setClubSearch(event.target.value)}
+                  placeholder="Buscar club en la tabla"
+                  className="min-h-[44px] w-full rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta sm:w-64"
+                />
+              </div>
+              {visibleClubRows.length === 0 ? (
                 <div className="rounded-2xl bg-white py-10 text-center text-sm text-aurora-navy/60 shadow-sm">
-                  No hay pagos exitosos para estos filtros.
+                  {clubSearch ? 'Ningún club coincide con la búsqueda.' : 'No hay pagos exitosos para estos filtros.'}
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-aurora-navy/5 bg-white shadow-sm">
+                <div className="max-h-[28rem] overflow-auto rounded-2xl border border-aurora-navy/5 bg-white shadow-sm">
                   <table className="min-w-full text-sm">
-                    <thead className="bg-aurora-cream text-left text-xs uppercase tracking-wide text-aurora-navy/60">
+                    <thead className="sticky top-0 bg-aurora-cream text-left text-xs uppercase tracking-wide text-aurora-navy/60">
                       <tr>
                         <th className="px-4 py-3">Club</th>
                         <th className="px-4 py-3 text-right">Pagos</th>
                         <th className="px-4 py-3 text-right">Total</th>
                         <th className="px-4 py-3 text-right">Comisión</th>
                         <th className="px-4 py-3 text-right">Para el club</th>
+                        <th className="px-4 py-3 text-right">
+                          <span className="sr-only">Acciones</span>
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-aurora-navy/5">
-                      {data.perClub.map((row) => (
-                        <tr key={row.idClub}>
+                      {visibleClubRows.map((row) => (
+                        <tr key={row.idClub} className="hover:bg-aurora-cream/40">
                           <td className="px-4 py-3 font-semibold text-aurora-navy">{row.club}</td>
                           <td className="px-4 py-3 text-right text-aurora-navy/70">{row.count}</td>
                           <td className="px-4 py-3 text-right text-aurora-navy">{money(row.total)}</td>
                           <td className="px-4 py-3 text-right text-aurora-navy">{money(row.commission)}</td>
                           <td className="px-4 py-3 text-right font-semibold text-aurora-navy">{money(row.clubAmount)}</td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => openDetail(row)}
+                              className="whitespace-nowrap rounded-lg border border-aurora-navy/15 px-3 py-1.5 text-xs font-semibold text-aurora-navy hover:bg-aurora-cream"
+                            >
+                              Ver detalle
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -265,33 +368,62 @@ const AdminPaymentsPage: React.FC = () => {
             </section>
 
             <section>
-              <h2 className="mb-3 font-display text-lg font-medium text-aurora-navy">Detalle de pagos</h2>
-              {data.payments.length === 0 ? (
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                <h2 className="font-display text-lg font-medium text-aurora-navy">Detalle de pagos</h2>
+                <input
+                  type="search"
+                  aria-label="Buscar en los pagos"
+                  value={paymentSearch}
+                  onChange={(event) => setPaymentSearch(event.target.value)}
+                  placeholder="Buscar por club, cliente u operación"
+                  className="min-h-[44px] w-full rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta sm:w-72"
+                />
+              </div>
+              <div role="group" aria-label="Filtrar por estado" className="mb-3 flex flex-wrap gap-2">
+                {STATUS_FILTERS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={statusFilter === item}
+                    onClick={() => setStatusFilter(item)}
+                    className={`min-h-[36px] rounded-full px-4 text-xs font-semibold transition-colors ${
+                      statusFilter === item ? 'bg-aurora-terracotta text-white' : 'bg-white text-aurora-navy/70 ring-1 ring-aurora-navy/10 hover:text-aurora-navy'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+              {visiblePayments.length === 0 ? (
                 <div className="rounded-2xl bg-white py-10 text-center text-sm text-aurora-navy/60 shadow-sm">
                   No hay pagos para estos filtros.
                 </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto rounded-2xl border border-aurora-navy/5 bg-white shadow-sm">
+                  <div className="max-h-[36rem] overflow-auto rounded-2xl border border-aurora-navy/5 bg-white shadow-sm">
                     <table className="min-w-full text-sm">
-                      <thead className="bg-aurora-cream text-left text-xs uppercase tracking-wide text-aurora-navy/60">
+                      <thead className="sticky top-0 bg-aurora-cream text-left text-xs uppercase tracking-wide text-aurora-navy/60">
                         <tr>
                           <th className="px-4 py-3">Fecha</th>
-                          <th className="px-4 py-3">Club</th>
-                          <th className="px-4 py-3">Cliente</th>
+                          <th className="px-4 py-3">Club y cliente</th>
                           <th className="px-4 py-3">Método</th>
                           <th className="px-4 py-3">Estado</th>
                           <th className="px-4 py-3 text-right">Total</th>
                           <th className="px-4 py-3 text-right">Comisión</th>
-                          <th className="px-4 py-3">Operación</th>
+                          <th className="px-4 py-3 text-right">Para el club</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-aurora-navy/5">
-                        {data.payments.map((payment) => (
-                          <tr key={payment.id}>
+                        {visiblePayments.map((payment) => (
+                          <tr key={payment.id} className="hover:bg-aurora-cream/40">
                             <td className="whitespace-nowrap px-4 py-3 text-aurora-navy/70">{formatDate(payment.paymentDate)}</td>
-                            <td className="px-4 py-3 font-medium text-aurora-navy">{payment.club}</td>
-                            <td className="px-4 py-3 text-aurora-navy/70">{payment.customer || '—'}</td>
+                            <td className="px-4 py-3">
+                              <p className="font-medium text-aurora-navy">{payment.club}</p>
+                              <p className="text-xs text-aurora-navy/55">{payment.customer || 'Cliente eliminado'}</p>
+                              {payment.gatewayTransaction && (
+                                <p className="font-mono text-[11px] text-aurora-navy/40">Op. {payment.gatewayTransaction}</p>
+                              )}
+                            </td>
                             <td className="px-4 py-3 text-aurora-navy/70">{payment.method || '—'}</td>
                             <td className="px-4 py-3">
                               <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(payment.paymentStatus)}`}>
@@ -299,13 +431,16 @@ const AdminPaymentsPage: React.FC = () => {
                               </span>
                             </td>
                             <td className="whitespace-nowrap px-4 py-3 text-right text-aurora-navy">{money(payment.total)}</td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right text-aurora-navy">{money(payment.commission)}</td>
-                            <td className="px-4 py-3 font-mono text-xs text-aurora-navy/50">{payment.gatewayTransaction || '—'}</td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right text-aurora-navy/70">{money(payment.commission)}</td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-aurora-navy">{money(payment.clubAmount)}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
+                  <p className="mt-2 text-xs text-aurora-navy/50">
+                    Mostrando {visiblePayments.length} de {data.payments.length} pagos cargados.
+                  </p>
                   {data.truncated && (
                     <div className="mt-4 text-center">
                       <button
@@ -320,10 +455,76 @@ const AdminPaymentsPage: React.FC = () => {
                   )}
                 </>
               )}
-            </section>
-          </>
+            </section>          
+            </>
         )
       )}
+      {detailClub && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-aurora-navyDark/50 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setDetailClub(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Pagos de ${detailClub.club}`}
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-aurora-lg"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-2xl font-medium text-aurora-navy">{detailClub.club}</h2>
+                <p className="text-xs text-aurora-navy/55">{month ? `Pagos de ${month}` : 'Todos los pagos'}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailClub(null)}
+                aria-label="Cerrar"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-aurora-navy/60 hover:bg-aurora-cream"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <KpiCard label="Cobrado" value={money(detailClub.total)} hint={`${detailClub.count} pagos`} />
+              <KpiCard label="Comisión" value={money(detailClub.commission)} />
+              <KpiCard label="Para el club" value={money(detailClub.clubAmount)} />
+              <KpiCard label="Ticket promedio" value={money(detailClub.count > 0 ? detailClub.total / detailClub.count : 0)} />
+            </div>
+            {detailLoading && <p className="py-10 text-center text-sm text-aurora-navy/55">Cargando pagos...</p>}
+            {!detailLoading && detailData && detailData.payments.length === 0 && (
+              <p className="py-10 text-center text-sm text-aurora-navy/55">Este club no tiene pagos en este período.</p>
+            )}
+            {!detailLoading && detailData && detailData.payments.length > 0 && (
+              <ul className="mt-4 divide-y divide-aurora-navy/10 rounded-2xl border border-aurora-navy/10">
+                {detailData.payments.map((payment) => (
+                  <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="font-medium text-aurora-navy">{payment.customer || 'Cliente eliminado'}</p>
+                      <p className="text-xs text-aurora-navy/55">
+                        {formatDate(payment.paymentDate)} · {payment.method || 'Sin método'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(payment.paymentStatus)}`}>
+                        {payment.paymentStatus}
+                      </span>
+                      <div className="text-right">
+                        <p className="font-semibold text-aurora-navy">{money(payment.total)}</p>
+                        <p className="text-xs text-aurora-navy/50">Club {money(payment.clubAmount)}</p>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!detailLoading && detailData?.truncated && (
+              <p className="mt-3 text-center text-xs text-aurora-navy/50">Se muestran los pagos más recientes.</p>
+            )}
+          </div>
+        </div>
+      )}      
     </div>
   );
 };

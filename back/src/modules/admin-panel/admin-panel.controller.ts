@@ -89,9 +89,10 @@ export class AdminPanelController {
     @Query('month') month?: string,
     @Query('full') full?: string,
     @Query('offset') offset?: string,
+    @Query('categoryId') categoryId?: string,
   ) {
     const isExport = full === '1';
-    const result = await this.service.findPayments(clubId, month, isExport, Math.max(0, Number(offset) || 0));
+    const result = await this.service.findPayments(clubId, month, isExport, Math.max(0, Number(offset) || 0), categoryId);
     if (isExport) {
       await this.audit.record({
         idAdmin: req.user.id,
@@ -108,8 +109,14 @@ export class AdminPanelController {
     @Query('filter') filter?: string,
     @Query('search') search?: string,
     @Query('offset') offset?: string,
+    @Query('rating') rating?: string,
+    @Query('clubId') clubId?: string,
+    @Query('categoryId') categoryId?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('media') media?: string,
   ) {
-    return this.service.findReviews(filter, search, Math.max(0, Number(offset) || 0));
+    return this.service.findReviews(filter, search, Math.max(0, Number(offset) || 0), { rating, clubId, categoryId, from, to, media });
   }
 
   @Patch('reviews/:id/visibility')

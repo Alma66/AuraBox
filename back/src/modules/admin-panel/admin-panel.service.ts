@@ -132,10 +132,23 @@ export class AdminPanelService {
       where: { id: { in: links.map((link) => link.idEntrepreneurs) } },
       select: { id: true, firstName: true, lastName: true, email: true },
     });
-    const ownerById = new Map(owners.map((owner) => [owner.id, owner] as [number, typeof owner]));
+       const ownerById = new Map(owners.map((owner) => [owner.id, owner] as [number, typeof owner]));
+
+    const clubCategoryLinks = await this.prisma.club_Categories.findMany({
+      where: { idClub: { in: clubs.map((club) => club.id) } },
+    });
+    const categoryRows = await this.prisma.categories.findMany({
+      where: { id: { in: Array.from(new Set(clubCategoryLinks.map((item) => item.idCategories))) } },
+      select: { id: true, name: true },
+    });
+    const categoryNameById = new Map(categoryRows.map((item) => [item.id, item.name] as [number, string]));
 
     return clubs.map((club) => {
       const link = links.find((item) => item.idClub === club.id);
+      const categories = clubCategoryLinks
+        .filter((item) => item.idClub === club.id)
+        .map((item) => ({ id: item.idCategories, name: categoryNameById.get(item.idCategories) ?? '' }))
+        .filter((item) => item.name);
       return {
         id: club.id,
         name: club.name,
@@ -146,6 +159,7 @@ export class AdminPanelService {
         creationDate: club.creationDate.toISOString(),
         averageRating: club.averageRating ? Number(club.averageRating) : null,
         totalReviews: club.totalReviews,
+        categories,
         owner: link ? ownerById.get(link.idEntrepreneurs) ?? null : null,
       };
     });
@@ -279,14 +293,29 @@ export class AdminPanelService {
     return { id, active };
   }
 
-  async findPayments(clubIdRaw?: string, month?: string, full = false, offset = 0) {
+  private async clubIdsForCategory(categoryIdRaw: string): Promise<number[]> {
+    const categoryId = Number(categoryIdRaw);
+    if (!Number.isInteger(categoryId) || categoryId <= 0) throw new BadRequestException('Categoría inválida');
+    const links = await this.prisma.club_Categories.findMany({
+      where: { idCategories: categoryId },
+      select: { idClub: true },
+    });
+    return links.map((item) => item.idClub);
+  }
+
+  async findPayments(clubIdRaw?: string, month?: string, full = false, offset = 0, categoryIdRaw?: string) {
     const where: Prisma.PaymentWhereInput = {};
+
+    let clubFilter: number[] | null = null;
+    if (categoryIdRaw) clubFilter = await this.clubIdsForCategory(categoryIdRaw);
 
     if (clubIdRaw) {
       const clubId = Number(clubIdRaw);
       if (!Number.isInteger(clubId) || clubId <= 0) throw new BadRequestException('Club inválido');
-      where.idClub = clubId;
+      clubFilter = clubFilter ? clubFilter.filter((id) => id === clubId) : [clubId];
     }
+
+    if (clubFilter) where.idClub = { in: clubFilter };
 
     if (month) {
       const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month);
@@ -371,8 +400,32 @@ export class AdminPanelService {
     };
   }
 
-  async findReviews(filter?: string, search?: string, offset = 0) {
+  async findReviews(
+    filter?: string,
+    search?: string,
+    offset = 0,
+    extra: { rating?: string; clubId?: string; categoryId?: string; from?: string; to?: string; media?: string } = {},
+  ) {
     const where: Prisma.ReviewsWhereInput = filter === 'hidden' ? { isHidden: true } : {};
+
+    const rating = Number(extra.rating);
+    if (Number.isInteger(rating) && rating >= 1 && rating <= 5) where.rating = rating;
+
+    let clubFilter: number[] | null = null;
+    if (extra.categoryId) clubFilter = await this.clubIdsForCategory(extra.categoryId);
+    if (extra.clubId) {
+      const clubId = Number(extra.clubId);
+      if (!Number.isInteger(clubId) || clubId <= 0) throw new BadRequestException('Club inválido');
+      clubFilter = clubFilter ? clubFilter.filter((id) => id === clubId) : [clubId];
+    }
+    if (clubFilter) where.idClub = { in: clubFilter };
+
+    const dateRange: { gte?: Date; lte?: Date } = {};
+    if (extra.from && /^\d{4}-\d{2}-\d{2}$/.test(extra.from)) dateRange.gte = new Date(`${extra.from}T00:00:00`);
+    if (extra.to && /^\d{4}-\d{2}-\d{2}$/.test(extra.to)) dateRange.lte = new Date(`${extra.to}T23:59:59`);
+    if (dateRange.gte || dateRange.lte) where.reviewDate = dateRange;
+
+    if (extra.media === '1') where.media = { some: {} };
     const term = search?.trim();
     if (term) {
       const [matchingUsers, matchingClubs] = await Promise.all([

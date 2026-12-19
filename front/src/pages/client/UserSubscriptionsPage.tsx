@@ -450,7 +450,7 @@ const UserSubscriptionsPage: React.FC = () => {
 
                     <dl className="space-y-2.5 p-5 text-sm md:p-6">
                       <div className="flex justify-between gap-4">
-                        <dt className="text-aurora-navy/60">Monto mensual</dt>
+                        <dt className="text-aurora-navy/60">Monto por pago</dt>
                         <dd className="font-display text-xl font-medium text-aurora-navy">{formatPrice(sub.monthlyAmountPaid || planInfo?.basePrice)}</dd>
                       </div>
                       <div className="flex justify-between gap-4">

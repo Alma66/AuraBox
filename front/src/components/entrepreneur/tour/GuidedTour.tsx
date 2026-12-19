@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TOUR_STEPS } from './tourSteps';
+import { createPortal } from 'react-dom';
 
 interface GuidedTourProps {
   clubId: string;
@@ -192,7 +193,7 @@ const GuidedTour: React.FC<GuidedTourProps> = ({ clubId, userId, startSignal }) 
   const noticeToast = notice ? (
     <div
       role="status"
-      className="fixed bottom-24 left-1/2 z-[200] w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl bg-aurora-navy px-4 py-3 text-center text-sm text-aurora-cream shadow-aurora-lg lg:bottom-8"
+      className="fixed bottom-24 left-1/2 z-[1001] w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl bg-aurora-navy px-4 py-3 text-center text-sm text-aurora-cream shadow-aurora-lg lg:bottom-8"
     >
       Tutorial omitido. Podés volver a verlo cuando quieras desde el menú de tu usuario, en Ver tutorial.
     </div>
@@ -252,9 +253,9 @@ const GuidedTour: React.FC<GuidedTourProps> = ({ clubId, userId, startSignal }) 
     if (step.route) navigate(step.route(clubId));
   };
 
-  return (
+  return createPortal(
     <>
-      <div className="pointer-events-none fixed inset-0 z-[200]">
+      <div className="pointer-events-none fixed inset-0 z-[1000]">
         {hole ? (
           <>
             <div className={dim} style={{ top: 0, left: 0, right: 0, height: Math.max(hole.top, 0) }} />
@@ -330,7 +331,8 @@ const GuidedTour: React.FC<GuidedTourProps> = ({ clubId, userId, startSignal }) 
         </div>
       </div>
       {noticeToast}
-    </>
+    </>,
+    document.body
   );
 };
 

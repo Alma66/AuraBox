@@ -149,7 +149,7 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
   }, [conversations, userName]);
 
   const sendReply = async () => {
-    if (!selectedId || (!replyText.trim() && !replyFile)) return;
+  if (!selectedId || sending || (!replyText.trim() && !replyFile)) return;
     setSending(true);
     try {
       const formData = new FormData();
@@ -163,7 +163,8 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
       await fetchConversations();
     } catch (err) {
       console.error(err);
-      toast.error('Error al enviar la respuesta');
+      const msg = (err as any)?.response?.data?.message;
+      toast.error(typeof msg === 'string' ? msg : 'Error al enviar la respuesta');
     } finally {
       setSending(false);
     }
@@ -500,8 +501,14 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
                     type="text"
                     placeholder="Escribí una respuesta..."
                     value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        sendReply();
+                      }
+                    }}
+                    maxLength={4000}
+                   className="flex-1 px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm"
                   />
                   <label className="px-3 py-2 bg-aurora-cream text-aurora-navy text-sm rounded-lg cursor-pointer hover:bg-aurora-creamDark">
                     📎

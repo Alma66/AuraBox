@@ -183,74 +183,137 @@ const SubscriptionDetailForEntrepreneurPage: React.FC = () => {
 
   const plan = club.subscriptionPlans?.find((p: any) => Number(p.planId) === subscription.idSubscriptionTypes);
   const status = normalizeStatus(subscription.subscriptionStatus);
+  const formatDate = (value?: string | null, fallback = '—') => (value ? new Date(value).toLocaleDateString('es-AR') : fallback);
+  const collected = payments
+    .filter((payment) => payment.paymentStatus === 'Exitoso')
+    .reduce((sum, payment) => sum + Number(payment.totalAmountPaid), 0);
+  const pendingCount = payments.filter((payment) => payment.paymentStatus === 'Pendiente').length;
+  const initials = `${customer.firstName?.charAt(0) ?? ''}${customer.lastName?.charAt(0) ?? ''}`.toUpperCase();
+
+  const summary = [
+    { label: 'Total cobrado', value: money(String(collected)), hint: `${payments.filter((p) => p.paymentStatus === 'Exitoso').length} cobros exitosos` },
+    { label: 'Cobros pendientes', value: String(pendingCount), hint: 'Esperando confirmación' },
+    { label: 'Próximo pago', value: formatDate(subscription.nextPaymentDate, 'No definido'), hint: plan?.deliveryFrequency ? `Frecuencia ${String(plan.deliveryFrequency).toLowerCase()}` : 'Sin frecuencia' },
+    { label: 'Cliente desde', value: formatDate(subscription.startDate), hint: subscription.lastPaymentDate ? `Último pago ${formatDate(subscription.lastPaymentDate)}` : 'Sin pagos registrados' },
+  ];
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto max-w-5xl px-4 py-8">
       <button
         onClick={() => navigate(`/entrepreneur/club/${clubId}/active-subscriptions`)}
-        className="mb-6 flex items-center text-aurora-terracotta hover:text-aurora-terracottaDark transition-colors text-sm font-medium"
+        className="mb-6 flex items-center text-sm font-medium text-aurora-terracotta transition-colors hover:text-aurora-terracottaDark"
       >
-        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
         Volver a Suscripciones Activas
       </button>
 
-      <h1 className="text-4xl font-display font-medium mb-8 text-center text-aurora-navy">Detalle de Suscripción</h1>
-
-      <div className="bg-white rounded-xl shadow-aurora-sm border border-aurora-navy/10 p-8 mb-8">
-        <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-          <img
-            src={plan?.image || '/assets/default-plan.svg'}
-            alt={plan?.name || 'Plan'}
-            className="w-48 h-48 object-cover rounded-lg shadow-md bg-aurora-cream"
-          />
-          <div className="flex-grow text-center md:text-left">
-            <div className={`inline-block px-4 py-2 rounded-full text-white font-semibold mb-4 ${statusColorClass[status]}`}>
-              Estado: {statusText[status]}
+      <div className="mb-6 overflow-hidden rounded-3xl bg-white shadow-aurora-sm ring-1 ring-aurora-navy/5">
+        <div className="hero-mesh grain relative px-6 py-8 md:px-8">
+          <div className="relative flex flex-col items-start gap-5 md:flex-row md:items-center">
+            <img
+              src={plan?.image || '/assets/default-plan.svg'}
+              alt={plan?.name || 'Plan'}
+              className="h-24 w-24 flex-shrink-0 rounded-2xl border-2 border-white/40 bg-aurora-cream object-cover shadow-aurora md:h-28 md:w-28"
+            />
+            <div className="min-w-0 flex-1">
+              <span className="text-xs font-semibold uppercase tracking-widest text-aurora-goldLight">Detalle de suscripción</span>
+              <h1 className="mt-1 font-display text-3xl font-normal leading-tight text-white md:text-4xl">
+                {plan?.name || `Plan #${subscription.idSubscriptionTypes}`}
+              </h1>
+              <p className="mt-1 text-sm text-white/80">
+                {customer.firstName} {customer.lastName}
+              </p>
             </div>
-            <h2 className="text-3xl font-bold mb-2 text-aurora-navy">{plan?.name || `Plan #${subscription.idSubscriptionTypes}`}</h2>
-            <p className="text-aurora-navy/70 text-lg mb-4">{plan?.description}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-aurora-navy mb-6">
-              <div>
-                <p><strong>Cliente:</strong> {customer.firstName} {customer.lastName} ({customer.email})</p>
-                <p><strong>Inicio:</strong> {new Date(subscription.startDate).toLocaleDateString('es-AR')}</p>
-                <p>
-                  <strong>Próximo Pago:</strong>{' '}
-                  {subscription.nextPaymentDate
-                    ? new Date(subscription.nextPaymentDate).toLocaleDateString('es-AR')
-                    : 'No definido'}
-                </p>
-              </div>
-              <div>
-                <p><strong>Frecuencia:</strong> {plan?.deliveryFrequency || '-'}</p>
-                <p>
-                  <strong>Último Pago:</strong>{' '}
-                  {subscription.lastPaymentDate
-                    ? new Date(subscription.lastPaymentDate).toLocaleDateString('es-AR')
-                    : 'Sin pagos registrados'}
-                </p>
-                {subscription.cancellationDate && (
-                  <p><strong>Cancelada el:</strong> {new Date(subscription.cancellationDate).toLocaleDateString('es-AR')}</p>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-              <button
-                onClick={() => (window.location.href = `mailto:${customer.email}`)}
-                className="bg-aurora-terracotta text-white px-6 py-3 rounded-lg font-semibold hover:bg-aurora-terracottaDark transition-colors"
-              >
-                Contactar
-              </button>
-            </div>
+            <span className={`rounded-full px-4 py-2 text-sm font-semibold text-white shadow-aurora-sm ${statusColorClass[status]}`}>
+              {statusText[status]}
+            </span>
           </div>
+        </div>
+        <div className="grid grid-cols-2 divide-aurora-navy/10 md:grid-cols-4 md:divide-x">
+          {summary.map((item) => (
+            <div key={item.label} className="border-t border-aurora-navy/10 px-5 py-4 md:border-t-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-aurora-navy/50">{item.label}</p>
+              <p className="mt-1 font-display text-2xl font-medium text-aurora-navy">{item.value}</p>
+              <p className="text-xs text-aurora-navy/55">{item.hint}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-aurora-sm border border-aurora-navy/10 p-8 mb-8">
-        <h3 className="text-2xl font-bold mb-4 text-aurora-navy">Cobros</h3>
+      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="rounded-3xl bg-white p-6 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+          <h2 className="mb-4 font-display text-xl font-medium text-aurora-navy">Cliente</h2>
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-aurora-navy font-display text-xl text-aurora-cream">
+              {initials || '?'}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-aurora-navy">{customer.firstName} {customer.lastName}</p>
+              <p className="truncate text-sm text-aurora-navy/60">{customer.email}</p>
+            </div>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a
+              href={`mailto:${customer.email}`}
+              className="rounded-lg bg-aurora-terracotta px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-aurora-terracottaDark"
+            >
+              Contactar por email
+            </a>
+            <button
+              type="button"
+              onClick={() => navigate(`/entrepreneur/club/${clubId}/active-subscriptions`)}
+              className="rounded-lg border border-aurora-navy/20 px-5 py-2.5 text-sm font-semibold text-aurora-navy transition-colors hover:bg-aurora-cream"
+            >
+              Ver todos los clientes
+            </button>
+          </div>
+        </section>
+
+        <section className="rounded-3xl bg-white p-6 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+          <h2 className="mb-4 font-display text-xl font-medium text-aurora-navy">Plan contratado</h2>
+          <dl className="space-y-3 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-aurora-navy/60">Plan</dt>
+              <dd className="text-right font-semibold text-aurora-navy">{plan?.name || `Plan #${subscription.idSubscriptionTypes}`}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-aurora-navy/60">Precio por pago</dt>
+              <dd className="text-right font-semibold text-aurora-navy">
+                {plan?.price !== undefined ? `$${Number(plan.price).toLocaleString('es-AR')} ARS` : '—'}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-aurora-navy/60">Frecuencia</dt>
+              <dd className="text-right font-semibold text-aurora-navy">{plan?.deliveryFrequency || '—'}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-aurora-navy/60">Inicio</dt>
+              <dd className="text-right font-semibold text-aurora-navy">{formatDate(subscription.startDate)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-aurora-navy/60">Último pago</dt>
+              <dd className="text-right font-semibold text-aurora-navy">{formatDate(subscription.lastPaymentDate, 'Sin pagos registrados')}</dd>
+            </div>
+            {subscription.cancellationDate && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-aurora-navy/60">Cancelada el</dt>
+                <dd className="text-right font-semibold text-red-600">{formatDate(subscription.cancellationDate)}</dd>
+              </div>
+            )}
+          </dl>
+          {plan?.description && <p className="mt-4 border-t border-aurora-navy/10 pt-4 text-sm text-aurora-navy/70">{plan.description}</p>}
+        </section>
+      </div>
+
+      <section className="mb-8 rounded-3xl bg-white p-6 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-medium text-aurora-navy">Cobros</h2>
+          <span className="text-xs text-aurora-navy/50">{payments.length} {payments.length === 1 ? 'registro' : 'registros'}</span>
+        </div>
         {payments.length === 0 ? (
-          <p className="text-aurora-navy/60">Todavía no hay cobros registrados para esta suscripción.</p>
+          <p className="rounded-xl bg-aurora-cream p-4 text-sm text-aurora-navy/60">Todavía no hay cobros registrados para esta suscripción.</p>
         ) : (
           <ul className="divide-y divide-aurora-navy/10">
             {payments.map((payment) => {
@@ -316,12 +379,7 @@ const SubscriptionDetailForEntrepreneurPage: React.FC = () => {
             })}
           </ul>
         )}
-      </div>
-
-      <div className="bg-white rounded-xl shadow-aurora-sm border border-aurora-navy/10 p-8 mb-8">
-        <h3 className="text-2xl font-bold mb-4 text-aurora-navy">Historial de Envíos</h3>
-        <p className="text-aurora-navy/60">Esta sección estará disponible próximamente.</p>
-      </div>
+      </section>
     </div>
   );
 };

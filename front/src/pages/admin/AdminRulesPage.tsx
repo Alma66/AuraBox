@@ -71,7 +71,12 @@ const AdminRulesPage: React.FC = () => {
   const [pending, setPending] = useState<PendingAction>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
-
+  const [searchTerm, setSearchTerm] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'' | 'published' | 'draft'>('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -89,15 +94,44 @@ const AdminRulesPage: React.FC = () => {
     load();
   }, [load]);
 
+  const ruleTypes = useMemo(
+    () => Array.from(new Set(rules.map((rule) => rule.ruleType))).sort((a, b) => a.localeCompare(b)),
+    [rules],
+  );
+
+  const filteredRules = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return rules.filter((rule) => {
+      if (typeFilter && rule.ruleType !== typeFilter) return false;
+      if (statusFilter === 'published' && !rule.active) return false;
+      if (statusFilter === 'draft' && rule.active) return false;
+      const date = new Date(rule.publicationDate);
+      if (fromDate && date < new Date(`${fromDate}T00:00:00`)) return false;
+      if (toDate && date > new Date(`${toDate}T23:59:59`)) return false;
+      if (!term) return true;
+      return `${rule.title} ${rule.version}`.toLowerCase().includes(term);
+    });
+  }, [rules, searchTerm, typeFilter, statusFilter, fromDate, toDate]);
+
+  const hasFilters = !!(searchTerm || typeFilter || statusFilter || fromDate || toDate);
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setTypeFilter('');
+    setStatusFilter('');
+    setFromDate('');
+    setToDate('');
+  };
+
   const groups = useMemo(() => {
     const map = new Map<string, Rule[]>();
-    rules.forEach((rule) => {
+    filteredRules.forEach((rule) => {
       const list = map.get(rule.ruleType) ?? [];
       list.push(rule);
       map.set(rule.ruleType, list);
     });
     return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
-  }, [rules]);
+  }, [filteredRules]);
 
   const updateField =
     (field: keyof RuleForm) =>
@@ -311,6 +345,62 @@ const AdminRulesPage: React.FC = () => {
         </form>
       )}
 
+      {!loading && rules.length > 0 && (
+        <div className="mb-6 rounded-2xl border border-aurora-navy/10 bg-white p-4 shadow-sm">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <label className="block text-xs font-semibold text-aurora-navy/60 lg:col-span-2">
+              Buscar por título o versión
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Ej: Términos"
+                className={`${INPUT_CLASS} mt-1 font-normal`}
+              />
+            </label>
+            <label className="block text-xs font-semibold text-aurora-navy/60">
+              Tipo
+              <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className={`${INPUT_CLASS} mt-1 font-normal`}>
+                <option value="">Todos</option>
+                {ruleTypes.map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-xs font-semibold text-aurora-navy/60">
+              Estado
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value as '' | 'published' | 'draft')}
+                className={`${INPUT_CLASS} mt-1 font-normal`}
+              >
+                <option value="">Todos</option>
+                <option value="published">Publicadas</option>
+                <option value="draft">Borradores</option>
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block text-xs font-semibold text-aurora-navy/60">
+                Desde
+                <input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className={`${INPUT_CLASS} mt-1 px-2 font-normal`} />
+              </label>
+              <label className="block text-xs font-semibold text-aurora-navy/60">
+                Hasta
+                <input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} className={`${INPUT_CLASS} mt-1 px-2 font-normal`} />
+              </label>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-xs text-aurora-navy/55">
+            <span aria-live="polite">{filteredRules.length} de {rules.length} reglas</span>
+            {hasFilters && (
+              <button type="button" onClick={clearFilters} className="font-semibold text-aurora-terracotta hover:underline">
+                Limpiar filtros
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="py-16 text-center">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-aurora-terracottaDark" />
@@ -318,7 +408,7 @@ const AdminRulesPage: React.FC = () => {
         </div>
       ) : groups.length === 0 ? (
         <div className="rounded-2xl bg-white py-10 text-center text-sm text-aurora-navy/60 shadow-sm">
-          Todavía no hay reglas. Creá la primera con "Nueva regla".
+          {rules.length > 0 ? 'Ninguna regla coincide con los filtros.' : 'Todavía no hay reglas. Creá la primera con "Nueva regla".'}
         </div>
       ) : (
         <div className="space-y-8">

@@ -10,8 +10,16 @@ interface EditGenderFieldProps {
   onSave: (newGender: string) => void;
 }
 
-const validCustomGenders = [
-  'no binario', 'genero fluido', 'agenere', 'bigenere', 'transgenere', 'intergenere', 'intersex',
+const MAIN_OPTIONS = ['Femenino', 'Masculino', 'Prefiero no decirlo'];
+
+const OTHER_OPTIONS = [
+  'No binario',
+  'Género fluido',
+  'Agénero',
+  'Bigénero',
+  'Transgénero',
+  'Intergénero',
+  'Intersex',
 ];
 
 const EditGenderField: React.FC<EditGenderFieldProps> = ({
@@ -22,75 +30,91 @@ const EditGenderField: React.FC<EditGenderFieldProps> = ({
   onCancel,
   onSave,
 }) => {
-  const [selectedOption, setSelectedOption] = useState(value);
-  const [customGender, setCustomGender] = useState('');
-  const [error, setError] = useState('');
+  const [selected, setSelected] = useState(value);
+  const [showOthers, setShowOthers] = useState(false);
 
   useEffect(() => {
-    setSelectedOption(value);
-    if (!['Femenino', 'Masculino', 'Prefiero no decirlo'].includes(value)) {
-      setCustomGender(value);
-      setSelectedOption('+ Agregar genero personalizado');
-    } else {
-      setCustomGender('');
-    }
-    setError('');
+    setSelected(value);
+    setShowOthers(OTHER_OPTIONS.includes(value));
   }, [value, isEditing]);
 
-  const handleOptionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedOption(e.target.value);
-    setError('');
-    if (e.target.value !== '+ Agregar genero personalizado') {
-      setCustomGender('');
-    }
-  };
+  const optionClass = (active: boolean) =>
+    `flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
+      active
+        ? 'border-aurora-terracotta bg-aurora-terracotta/10 text-aurora-navy'
+        : 'border-aurora-navy/15 bg-white text-aurora-navy/80 hover:border-aurora-navy/30'
+    }`;
 
-  const handleCustomGenderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCustomGender(e.target.value);
-    setError('');
-  };
-
-  const handleSave = () => {
-    let genderToSave = selectedOption;
-    if (selectedOption === '+ Agregar genero personalizado') {
-      const normalizedCustomGender = customGender.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      if (!validCustomGenders.includes(normalizedCustomGender)) {
-        setError('Género personalizado no válido. Por favor, ingresá uno de los géneros permitidos.');
-        return;
-      }
-      genderToSave = customGender;
-    }
-    onSave(genderToSave);
-  };
+  const dot = (active: boolean) => (
+    <span
+      aria-hidden="true"
+      className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border ${
+        active ? 'border-aurora-terracotta' : 'border-aurora-navy/30'
+      }`}
+    >
+      {active && <span className="h-2 w-2 rounded-full bg-aurora-terracotta" />}
+    </span>
+  );
 
   return (
     <EditProfileField label={label} value={value} isEditing={isEditing} onEdit={onEdit} onCancel={onCancel}>
       <div className="space-y-3">
-        <select
-          value={selectedOption}
-          onChange={handleOptionChange}
-          className="mt-1 block w-full rounded-lg border-aurora-navy/15 shadow-sm focus:border-aurora-terracotta focus:ring-aurora-terracotta sm:text-sm"
-        >
-          <option value="Femenino">Femenino</option>
-          <option value="Masculino">Masculino</option>
-          <option value="Prefiero no decirlo">Prefiero no decirlo</option>
-          <option value="+ Agregar genero personalizado">+ Agregar género personalizado</option>
-        </select>
-        {selectedOption === '+ Agregar genero personalizado' && (
-          <input
-            type="text"
-            value={customGender}
-            onChange={handleCustomGenderChange}
-            placeholder="Ej: No binario, Género fluido..."
-            className="mt-1 block w-full rounded-lg border-aurora-navy/15 shadow-sm focus:border-aurora-terracotta focus:ring-aurora-terracotta sm:text-sm"
-          />
+        <p className="text-xs text-aurora-navy/60">Elegí una opción y tocá “Guardar género”.</p>
+        <div role="radiogroup" aria-label="Género" className="space-y-2">
+          {MAIN_OPTIONS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={selected === option}
+              onClick={() => {
+                setSelected(option);
+                setShowOthers(false);
+              }}
+              className={optionClass(selected === option)}
+            >
+              {dot(selected === option)}
+              {option}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-expanded={showOthers}
+            onClick={() => setShowOthers((current) => !current)}
+            className={optionClass(OTHER_OPTIONS.includes(selected))}
+          >
+            {dot(OTHER_OPTIONS.includes(selected))}
+            Otro género
+            <span className="ml-auto text-xs text-aurora-navy/50">{showOthers ? 'Ocultar' : 'Ver opciones'}</span>
+          </button>
+        </div>
+        {showOthers && (
+          <div className="flex flex-wrap gap-2 rounded-xl bg-aurora-cream p-3" role="radiogroup" aria-label="Otros géneros">
+            {OTHER_OPTIONS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={selected === option}
+                onClick={() => setSelected(option)}
+                className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+                  selected === option
+                    ? 'border-aurora-terracotta bg-aurora-terracotta text-white'
+                    : 'border-aurora-navy/15 bg-white text-aurora-navy/80 hover:border-aurora-navy/30'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
         )}
-        {error && <p className="text-red-600 text-sm">{error}</p>}
         <button
-          onClick={handleSave}
-          className="mt-2 bg-aurora-terracotta text-white px-4 py-2 rounded-lg hover:bg-aurora-terracottaDark transition-colors duration-200 text-sm font-semibold"
+          type="button"
+          onClick={() => selected && onSave(selected)}
+          disabled={!selected || selected === value}
+          className="rounded-lg bg-aurora-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-aurora-terracottaDark disabled:opacity-50"
         >
-          Guardar Género
+          Guardar género
         </button>
       </div>
     </EditProfileField>

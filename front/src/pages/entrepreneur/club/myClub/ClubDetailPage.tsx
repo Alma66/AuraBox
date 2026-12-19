@@ -640,8 +640,8 @@ const ClubDetailPage: React.FC = () => {
           </div>
         </div>
       )}
-      <div className="relative">
-        <div className="relative h-80 overflow-hidden md:h-[26rem]" ref={bannerDisplayRef}>
+        <div className="relative isolate z-0">
+        <div className="relative z-0 h-80 overflow-hidden md:h-[26rem]" ref={bannerDisplayRef}>
           {bannerList.length > 0 ? (
             <Slider {...bannerSliderSettings}>
               {bannerList.map((imgSrc, index) => (
@@ -654,8 +654,8 @@ const ClubDetailPage: React.FC = () => {
             <div className="hero-mesh grain h-80 w-full md:h-[26rem]" />
           )}
         </div>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-aurora-navyDark/90 via-aurora-navyDark/35 to-aurora-navyDark/5" />
-        <div className="absolute inset-x-0 bottom-0">
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-aurora-navyDark/90 via-aurora-navyDark/35 to-aurora-navyDark/5" />
+        <div className="absolute inset-x-0 bottom-0 z-20">
           <div className="container mx-auto flex items-end gap-4 px-4 pb-6 md:gap-6">
             <div className="relative -mb-14 flex-shrink-0 md:-mb-16">
               <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl border-4 border-white bg-white shadow-aurora-lg md:h-32 md:w-32">

@@ -16,7 +16,13 @@ export class AdminAuditController {
   }
 
   @Get()
-  async list(@Query('action') action?: string, @Query('page') page?: string) {
-    return this.service.list(action, page);
+  async list(
+    @Query('action') action?: string,
+    @Query('page') page?: string,
+    @Query('adminId') adminId?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.service.list(action, page, adminId, from, to);
   }
 }

@@ -90,8 +90,9 @@ const SubscriptionPlanCard: React.FC<SubscriptionPlanCardProps> = ({ plan, clubN
     try {
       const res = await api.post(`/favorites/toggle/${plan.planId}`);
       setIsFavorite(getResponseData(res)?.isFavorite ?? false);
-    } catch {
-      setFavoriteError('No se pudo actualizar tus favoritos. Intentá de nuevo.');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message;
+      setFavoriteError(typeof msg === 'string' ? msg : 'No se pudo actualizar tus favoritos. Intentá de nuevo.');
     } finally {
       setFavoriteLoading(false);
     }

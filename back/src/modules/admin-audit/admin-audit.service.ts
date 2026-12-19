@@ -21,6 +21,7 @@ export const AUDIT_ACTIONS = [
   'content.image',
   'content.reset',
   'inbox.status',
+  'inbox.reply',
   'catalog.create',
   'catalog.update',
   'catalog.delete',
@@ -78,11 +79,21 @@ export class AdminAuditService {
     }));
   }
 
-  async list(actionRaw?: string, pageRaw?: string) {
+  async list(actionRaw?: string, pageRaw?: string, adminIdRaw?: string, fromRaw?: string, toRaw?: string) {
     const action = AUDIT_ACTIONS.find((item) => item === actionRaw);
     const parsed = Math.floor(Number(pageRaw));
     const page = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-    const where = action ? { action } : {};
+    const where: { action?: string; idAdmin?: number; createdAt?: { gte?: Date; lte?: Date } } = {};
+    if (action) where.action = action;
+
+    const adminId = Math.floor(Number(adminIdRaw));
+    if (Number.isFinite(adminId) && adminId > 0) where.idAdmin = adminId;
+
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    const range: { gte?: Date; lte?: Date } = {};
+    if (fromRaw && dateRegex.test(fromRaw)) range.gte = new Date(`${fromRaw}T00:00:00`);
+    if (toRaw && dateRegex.test(toRaw)) range.lte = new Date(`${toRaw}T23:59:59`);
+    if (range.gte || range.lte) where.createdAt = range;
 
     const [total, rows] = await Promise.all([
       this.prisma.admin_Audit_Log.count({ where }),

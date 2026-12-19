@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InboundRequestStatus, InboundRequestType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailerService } from '../mailer/mailer.service';
@@ -130,4 +130,27 @@ export class InboundRequestsService {
       },
     });
   }
+
+  async reply(id: number, subject: string, message: string) {
+    const existing = await this.prisma.inbound_Request.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Solicitud no encontrada');
+
+    const html = `
+      <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#1f2a44;line-height:1.6">
+        <p>Hola ${escapeHtml(existing.fullName)},</p>
+        <div style="white-space:pre-wrap">${escapeHtml(message)}</div>
+        <p style="margin-top:24px">Equipo de AuraBox</p>
+        <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0" />
+        <p style="font-size:12px;color:#6b7280">Respondemos a tu mensaje: "${escapeHtml(existing.message.slice(0, 300))}${existing.message.length > 300 ? '…' : ''}"</p>
+      </div>`;
+
+    const sent = await this.mailer.sendRaw(existing.email, subject, html);
+    if (!sent) throw new BadGatewayException('No se pudo enviar el email. Intentá de nuevo en unos minutos.');
+
+    return this.prisma.inbound_Request.update({
+      where: { id },
+      data: { status: 'Respondido' as InboundRequestStatus, handledAt: new Date() },
+    });
+  }
+  
 }

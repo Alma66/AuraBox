@@ -33,9 +33,23 @@ function mapPlan(p: any) {
   };
 }
 
+const OPEN_SUBSCRIPTION_STATUSES = ['Activa', 'Pausada', 'Pendiente_Pago'] as any[];
+
 @Injectable()
 export class FavoritesService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private async subscribedPlanIds(idUser: number, planIds?: number[]) {
+    const subscriptions = await this.prisma.user_Subscriptions.findMany({
+      where: {
+        idUser,
+        subscriptionStatus: { in: OPEN_SUBSCRIPTION_STATUSES },
+        ...(planIds ? { idSubscriptionTypes: { in: planIds } } : {}),
+      },
+      select: { idSubscriptionTypes: true },
+    });
+    return new Set(subscriptions.map((item) => item.idSubscriptionTypes));
+  }
 
   async create(dto: CreateFavoriteDto & { idUser: number }) {
     const user = await this.prisma.user.findUnique({ where: { id: dto.idUser } });
@@ -46,6 +60,8 @@ export class FavoritesService {
     if (!plan.active || !club || club.clubStatus !== 'APROBADO') {
       throw new BadRequestException('Este plan no está disponible');
     }
+    const subscribed = await this.subscribedPlanIds(dto.idUser, [dto.idSubscriptionTypes]);
+    if (subscribed.has(dto.idSubscriptionTypes)) throw new BadRequestException('Ya estás suscripto a este plan');
     const existing = await this.prisma.favorites.findFirst({
       where: { idUser: dto.idUser, idSubscriptionTypes: dto.idSubscriptionTypes },
     });
@@ -72,13 +88,21 @@ export class FavoritesService {
     if (!plan.active || !club || club.clubStatus !== 'APROBADO') {
       throw new BadRequestException('Este plan no está disponible');
     }
+    const subscribed = await this.subscribedPlanIds(idUser, [idSubscriptionTypes]);
+    if (subscribed.has(idSubscriptionTypes)) throw new BadRequestException('Ya estás suscripto a este plan');
     await this.prisma.favorites.create({ data: { idUser, idSubscriptionTypes, dateAdded: new Date() } });
     return { isFavorite: true };
   }
 
   async check(idUser: number, idSubscriptionTypes: number) {
     const existing = await this.prisma.favorites.findFirst({ where: { idUser, idSubscriptionTypes } });
-    return { isFavorite: !!existing };
+    if (!existing) return { isFavorite: false };
+    const subscribed = await this.subscribedPlanIds(idUser, [idSubscriptionTypes]);
+    if (subscribed.has(idSubscriptionTypes)) {
+      await this.prisma.favorites.delete({ where: { id: existing.id } });
+      return { isFavorite: false };
+    }
+    return { isFavorite: true };
   }
 
   async findAll() {
@@ -93,11 +117,20 @@ export class FavoritesService {
   }
 
   async findByUserEnriched(idUser: number) {
-    const favorites = await this.prisma.favorites.findMany({
+    let favorites = await this.prisma.favorites.findMany({
       where: { idUser },
       orderBy: { dateAdded: 'desc' },
     });
     if (favorites.length === 0) return [];
+
+    const subscribed = await this.subscribedPlanIds(idUser, favorites.map((f) => f.idSubscriptionTypes));
+    if (subscribed.size > 0) {
+      await this.prisma.favorites.deleteMany({
+        where: { idUser, idSubscriptionTypes: { in: Array.from(subscribed) } },
+      });
+      favorites = favorites.filter((f) => !subscribed.has(f.idSubscriptionTypes));
+      if (favorites.length === 0) return [];
+    }
 
     const planIds = favorites.map((f) => f.idSubscriptionTypes);
     const plans = await this.prisma.subscription_Types.findMany({ where: { id: { in: planIds } } });
@@ -138,7 +171,7 @@ export class FavoritesService {
     return favorites.map(sanitize);
   }
 
-    async findByPlanForRequester(idSubscriptionTypes: number, user: { id: number; role: string }) {
+  async findByPlanForRequester(idSubscriptionTypes: number, user: { id: number; role: string }) {
     if (user.role !== 'admin') {
       const plan = await this.prisma.subscription_Types.findUnique({ where: { id: idSubscriptionTypes } });
       if (!plan) throw new NotFoundException('Plan de suscripción no encontrado');
@@ -149,7 +182,7 @@ export class FavoritesService {
     }
     return this.findByPlan(idSubscriptionTypes);
   }
-  
+
   async update(id: number, dto: UpdateFavoriteDto) {
     const favorite = await this.prisma.favorites.findUnique({ where: { id } });
     if (!favorite) throw new NotFoundException('Favorito no encontrado');

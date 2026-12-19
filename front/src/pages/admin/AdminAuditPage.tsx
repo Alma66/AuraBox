@@ -42,11 +42,16 @@ const ACTION_LABELS: Record<string, string> = {
   'catalog.update': 'Catálogo: edición',
   'catalog.delete': 'Catálogo: baja',
   'account.view': 'Consulta de ficha de cliente',
+  'inbox.reply': 'Respuesta por email',
 };
 
 const AdminAuditPage: React.FC = () => {
   const [data, setData] = useState<AuditPage | null>(null);
   const [action, setAction] = useState('');
+  const [adminId, setAdminId] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [adminOptions, setAdminOptions] = useState<{ id: number; name: string }[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -57,6 +62,9 @@ const AdminAuditPage: React.FC = () => {
     try {
       const params = new URLSearchParams({ page: String(page) });
       if (action) params.set('action', action);
+      if (adminId) params.set('adminId', adminId);
+      if (fromDate) params.set('from', fromDate);
+      if (toDate) params.set('to', toDate);
       const res = await api.get(`/admin/audit-log?${params.toString()}`);
       setData(getResponseData(res));
     } catch {
@@ -64,48 +72,111 @@ const AdminAuditPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [action, page]);
+  }, [action, adminId, fromDate, toDate, page]);
 
   useEffect(() => {
     load();
   }, [load]);
 
+  useEffect(() => {
+    api
+      .get('/admins')
+      .then((res) => {
+        const list: { id: number; firstName: string; lastName: string }[] = getResponseData(res) || [];
+        setAdminOptions(list.map((item) => ({ id: item.id, name: `${item.firstName} ${item.lastName}` })));
+      })
+      .catch(() => setAdminOptions([]));
+  }, []);
+
+  const hasFilters = !!(action || adminId || fromDate || toDate);
+
+  const clearFilters = () => {
+    setAction('');
+    setAdminId('');
+    setFromDate('');
+    setToDate('');
+    setPage(1);
+  };
+
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
     <div className="space-y-5 px-4 py-6 lg:px-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-medium text-aurora-navy">Auditoría</h1>
-          <p className="mt-1 text-sm text-aurora-navy/60">
-            Registro de las acciones sensibles que hicieron los administradores.
-          </p>
-        </div>
-        <div>
-          <label htmlFor="audit-action" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-aurora-navy/55">
-            Tipo de acción
-          </label>
-          <select
-            id="audit-action"
-            value={action}
-            onChange={(event) => {
-              setAction(event.target.value);
-              setPage(1);
-            }}
-            className="min-h-[44px] rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm text-aurora-navy"
-          >
-            <option value="">Todas</option>
-            {Object.entries(ACTION_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <h1 className="font-display text-2xl font-medium text-aurora-navy">Auditoría</h1>
+        <p className="mt-1 text-sm text-aurora-navy/60">
+          Registro de las acciones sensibles que hicieron los administradores.
+        </p>
       </div>
 
-      {loading && <div className="h-64 animate-pulse rounded-2xl bg-aurora-navy/10" aria-busy="true" />}
-
+      <div className="rounded-2xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Tipo de acción
+            <select
+              id="audit-action"
+              value={action}
+              onChange={(event) => {
+                setAction(event.target.value);
+                setPage(1);
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            >
+              <option value="">Todas</option>
+              {Object.entries(ACTION_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Administrador
+            <select
+              value={adminId}
+              onChange={(event) => {
+                setAdminId(event.target.value);
+                setPage(1);
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            >
+              <option value="">Todos</option>
+              {adminOptions.map((item) => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Desde
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(event) => {
+                setFromDate(event.target.value);
+                setPage(1);
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Hasta
+            <input
+              type="date"
+              value={toDate}
+              onChange={(event) => {
+                setToDate(event.target.value);
+                setPage(1);
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            />
+          </label>
+        </div>
+        {hasFilters && (
+          <button type="button" onClick={clearFilters} className="mt-3 text-sm font-semibold text-aurora-terracotta hover:underline">
+            Limpiar filtros
+          </button>
+        )}
+      </div>
       {!loading && failed && (
         <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
           <p>No se pudo cargar el registro de auditoría.</p>
@@ -121,7 +192,7 @@ const AdminAuditPage: React.FC = () => {
 
       {!loading && !failed && data && data.items.length === 0 && (
         <div className="rounded-2xl border border-aurora-navy/10 bg-white p-10 text-center text-sm text-aurora-navy/60">
-          Todavía no hay acciones registradas.
+          {hasFilters ? 'No hay acciones con esos filtros.' : 'Todavía no hay acciones registradas.'}
         </div>
       )}
 

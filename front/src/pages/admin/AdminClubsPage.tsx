@@ -16,6 +16,7 @@ interface AdminClub {
   creationDate: string;
   averageRating: number | null;
   totalReviews: number;
+  categories?: { id: number; name: string }[];
   owner: { id: number; firstName: string; lastName: string; email: string } | null;
 }
 
@@ -83,6 +84,11 @@ const AdminClubsPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [historyClub, setHistoryClub] = useState<AdminClub | null>(null);
   const [history, setHistory] = useState<HistoryEntry[] | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name' | 'rating'>('newest');
+  const [onlyDuplicates, setOnlyDuplicates] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -118,15 +124,63 @@ const AdminClubsPage: React.FC = () => {
     return result;
   }, [clubs]);
 
+  const normalizeName = (value: string) =>
+    value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+
+  const allCategories = useMemo(() => {
+    const map = new Map<number, string>();
+    clubs.forEach((club) => (club.categories ?? []).forEach((item) => map.set(item.id, item.name)));
+    return Array.from(map.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [clubs]);
+
+  const duplicateIds = useMemo(() => {
+    const groups = new Map<string, number[]>();
+    clubs.forEach((club) => {
+      const key = normalizeName(club.name);
+      if (!key) return;
+      groups.set(key, [...(groups.get(key) ?? []), club.id]);
+    });
+    const ids = new Set<number>();
+    groups.forEach((list) => {
+      if (list.length > 1) list.forEach((id) => ids.add(id));
+    });
+    return ids;
+  }, [clubs]);
+
+  const hasExtraFilters = !!categoryFilter || !!fromDate || !!toDate || onlyDuplicates || sortBy !== 'newest' || !!search;
+
+  const clearFilters = () => {
+    setSearch('');
+    setCategoryFilter('');
+    setFromDate('');
+    setToDate('');
+    setSortBy('newest');
+    setOnlyDuplicates(false);
+  };
+
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return clubs.filter((club) => {
+    const list = clubs.filter((club) => {
       if (status && club.clubStatus !== status) return false;
+      if (categoryFilter && !(club.categories ?? []).some((item) => String(item.id) === categoryFilter)) return false;
+      const created = new Date(club.creationDate);
+      if (fromDate && created < new Date(`${fromDate}T00:00:00`)) return false;
+      if (toDate && created > new Date(`${toDate}T23:59:59`)) return false;
+      if (onlyDuplicates && !duplicateIds.has(club.id)) return false;
       if (!term) return true;
       const owner = club.owner ? `${club.owner.firstName} ${club.owner.lastName} ${club.owner.email}` : '';
       return `${club.name} ${owner}`.toLowerCase().includes(term);
     });
-  }, [clubs, status, search]);
+    const sorted = [...list];
+    if (sortBy === 'newest') sorted.sort((a, b) => new Date(b.creationDate).getTime() - new Date(a.creationDate).getTime());
+    if (sortBy === 'oldest') sorted.sort((a, b) => new Date(a.creationDate).getTime() - new Date(b.creationDate).getTime());
+    if (sortBy === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
+    if (sortBy === 'rating') sorted.sort((a, b) => (b.averageRating ?? -1) - (a.averageRating ?? -1));
+    return sorted;
+  }, [clubs, status, search, categoryFilter, fromDate, toDate, sortBy, onlyDuplicates, duplicateIds]);
+
 
   const confirmAction = async (reason: string) => {
     if (!dialog) return;
@@ -193,6 +247,72 @@ const AdminClubsPage: React.FC = () => {
         </div>
       </div>
 
+      <div className="rounded-2xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Categoría
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            >
+              <option value="">Todas</option>
+              {allCategories.map((item) => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Alta desde
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(event) => setFromDate(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Alta hasta
+            <input
+              type="date"
+              value={toDate}
+              onChange={(event) => setToDate(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Ordenar por
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as typeof sortBy)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            >
+              <option value="newest">Más nuevos primero</option>
+              <option value="oldest">Más antiguos primero</option>
+              <option value="name">Nombre (A-Z)</option>
+              <option value="rating">Mejor valorados</option>
+            </select>
+          </label>
+          <label className="flex min-h-[44px] items-center gap-2 self-end text-sm text-aurora-navy">
+            <input
+              type="checkbox"
+              checked={onlyDuplicates}
+              onChange={(event) => setOnlyDuplicates(event.target.checked)}
+              className="h-4 w-4 rounded border-aurora-navy/30 text-aurora-terracotta focus:ring-aurora-terracotta"
+            />
+            Solo posibles duplicados ({duplicateIds.size})
+          </label>
+        </div>
+        <div className="mt-3 flex items-center justify-between text-xs text-aurora-navy/55">
+          <span aria-live="polite">{visible.length} de {clubs.length} clubes</span>
+          {hasExtraFilters && (
+            <button type="button" onClick={clearFilters} className="font-semibold text-aurora-terracotta hover:underline">
+              Limpiar filtros
+            </button>
+          )}
+        </div>
+      </div>
+      
       {loading && clubs.length === 0 && (
         <div className="animate-pulse space-y-3" aria-busy="true">
           {[0, 1, 2].map((item) => (
@@ -240,8 +360,19 @@ const AdminClubsPage: React.FC = () => {
                         {STATUS_LABEL[club.clubStatus]}
                       </span>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-sm text-aurora-navy/60">{club.shortDescription}</p>
-                    <p className="mt-2 text-xs text-aurora-navy/50">
+                    {(club.categories ?? []).length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {(club.categories ?? []).map((item) => (
+                          <span key={item.id} className="rounded-full bg-aurora-cream px-2 py-0.5 text-xs font-medium text-aurora-navy/70">
+                            {item.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {duplicateIds.has(club.id) && (
+                      <p className="mt-1 text-xs font-semibold text-orange-600">Posible duplicado: hay otro club con un nombre igual o muy parecido.</p>
+                    )}
+                    <p className="mt-1 line-clamp-2 text-sm text-aurora-navy/60">{club.shortDescription}</p>                    <p className="mt-2 text-xs text-aurora-navy/50">
                       {club.owner ? `${club.owner.firstName} ${club.owner.lastName} · ${club.owner.email}` : 'Sin emprendedor asociado'}
                     </p>
                     <p className="text-xs text-aurora-navy/50">

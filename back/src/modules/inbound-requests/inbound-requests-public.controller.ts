@@ -1,28 +1,59 @@
-import { Body, Controller, HttpCode, Post, UsePipes, ValidationPipe } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
-import { Public } from '../../common/decorators/public.decorator';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Request, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
 import { InboundRequestsService } from './inbound-requests.service';
-import { ContactRequestDto, JobApplicationDto } from './dto/inbound-request.dto';
+import { AdminAuditService } from '../admin-audit/admin-audit.service';
+import { ListInboundRequestsDto, ReplyInboundRequestDto, UpdateInboundStatusDto } from './dto/inbound-request.dto';
 
-@Controller('inbound')
-export class InboundRequestsPublicController {
-  constructor(private readonly service: InboundRequestsService) {}
+@Controller('inbound-requests')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin')
+export class InboundRequestsController {
+  constructor(
+    private readonly service: InboundRequestsService,
+    private readonly audit: AdminAuditService,
+  ) {}
 
-  @Public()
-  @Post('contact')
-  @HttpCode(200)
-  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Get()
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  async contact(@Body() dto: ContactRequestDto) {
-    return this.service.createContact(dto);
+  async findAll(@Query() query: ListInboundRequestsDto) {
+    return this.service.findAll(query.type, query.status);
   }
 
-  @Public()
-  @Post('job-application')
-  @HttpCode(200)
-  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Patch(':id/status')
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  async jobApplication(@Body() dto: JobApplicationDto) {
-    return this.service.createJobApplication(dto);
+  async updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateInboundStatusDto,
+    @Request() req,
+  ) {
+    const result = await this.service.updateStatus(id, dto.status);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'inbox.status',
+      entityType: 'Bandeja',
+      entityId: id,
+      detail: `Solicitud #${id} pasó a ${dto.status.replace('_', ' ')}`,
+    });
+    return result;
+  }
+
+  @Post(':id/reply')
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  async reply(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ReplyInboundRequestDto,
+    @Request() req,
+  ) {
+    const result = await this.service.reply(id, dto.subject, dto.message);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'inbox.reply',
+      entityType: 'Bandeja',
+      entityId: id,
+      detail: `Respuesta por email a la solicitud #${id}`,
+    });
+    return result;
   }
 }

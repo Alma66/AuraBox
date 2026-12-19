@@ -1,4 +1,5 @@
 import React from 'react';
+import HelpHint from '../common/HelpHint';
 import { Link } from 'react-router-dom';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
@@ -28,7 +29,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Resumen General</h2>
+        <HelpHint className="-mt-3" >Resumen General</HelpHint>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div className="border border-aurora-navy/10 rounded-xl p-5 bg-white shadow-aurora-sm">
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Suscriptores activos</p>
@@ -78,9 +79,9 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Evolución de Suscriptores</h2>
+        <HelpHint className="-mt-3" >Evolución de Suscriptores</HelpHint>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Suscriptores activos por mes (12 meses)</h3>
+          <HelpHint className="mb-3" >Suscriptores activos por mes (12 meses)</HelpHint>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={evo}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -104,7 +105,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
           </div>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Detalle mes a mes</h3>
+          <HelpHint className="mb-3" >Detalle mes a mes</HelpHint>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10 text-sm">
               <thead>
@@ -154,7 +155,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Logística y Envíos</h2>
+        <HelpHint className="-mt-3" >Logística y Envíos</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className={`${semaforoBg} text-white rounded-xl p-5`}>
             <p className="text-xs uppercase tracking-wide mb-1 opacity-80">Tasa de éxito de envíos</p>
@@ -224,7 +225,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Reputación</h2>
+        <HelpHint className="-mt-3" >Reputación</HelpHint>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="border border-aurora-navy/10 rounded-xl p-5 bg-white shadow-aurora-sm">
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Rating promedio</p>
@@ -249,7 +250,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
           <p className="text-xs text-aurora-navy/60 mt-1">% de reseñas de 4-5★ menos % de 1-2★ (reseñas visibles)</p>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución de ratings</h3>
+          <HelpHint className="mb-3" >Distribución de ratings</HelpHint>
           <div className="space-y-2">
             {ratingBars.map((r) => (
               <div key={r.star} className="flex items-center gap-3">
@@ -287,10 +288,10 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Planes y Suscripciones</h2>
+        <HelpHint className="-mt-3" >Planes y Suscripciones</HelpHint>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución por plan</h3>
+            <HelpHint className="mb-3" >Distribución por plan</HelpHint>
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie data={plans} dataKey="activeCount" nameKey="name" cx="50%" cy="50%" outerRadius={90}>
@@ -304,7 +305,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
             </ResponsiveContainer>
           </div>
           <div>
-            <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Ranking de planes</h3>
+            <HelpHint className="mb-3" >Ranking de planes</HelpHint>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={plans} layout="vertical" margin={{ left: 10, right: 40 }}>
                 <XAxis type="number" tick={{ fontSize: 11 }} />
@@ -319,7 +320,7 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
           </div>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Tabla de planes</h3>
+          <HelpHint className="mb-3" >Tabla de planes</HelpHint>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10 text-sm">
               <thead>

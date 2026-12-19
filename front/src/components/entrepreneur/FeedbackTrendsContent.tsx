@@ -1,4 +1,5 @@
 import React from 'react';
+import HelpHint from '../common/HelpHint';
 import { Link } from 'react-router-dom';
 import {
   LineChart, Line, BarChart, Bar,
@@ -38,7 +39,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Tendencias de Rating</h2>
+        <HelpHint className="-mt-3" >Tendencias de Rating</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="border border-aurora-terracotta/20 bg-aurora-terracotta/10 rounded-xl px-5 py-4">
             <p className="text-xs text-aurora-terracottaDark uppercase tracking-wide mb-1">Tasa de conversión a reseña</p>
@@ -65,7 +66,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
           )}
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Rating promedio por mes (12 meses)</h3>
+          <HelpHint className="-mb-3" >Rating promedio por mes (12 meses)</HelpHint>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={evo}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -93,7 +94,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
           )}
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Distribución de ratings</h3>
+          <HelpHint className="-mb-3" >Distribución de ratings</HelpHint>
           <div className="space-y-2">
             {ratingDist.map((r) => (
               <div key={r.star} className="flex items-center gap-3">
@@ -121,7 +122,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Altas y Bajas de Suscriptores</h2>
+        <HelpHint className="-mt-3" >Altas y Bajas de Suscriptores</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {bestNet && (
             <div className="border border-green-200 bg-green-50 rounded-xl p-5">
@@ -150,7 +151,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
           </BarChart>
         </ResponsiveContainer>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Detalle mes a mes</h3>
+          <HelpHint className="-mb-3" >Detalle mes a mes</HelpHint>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10 text-sm">
               <thead>
@@ -184,7 +185,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-medium text-aurora-navy">Reseñas Destacadas</h2>
+          <HelpHint className="-mt-3" >Reseñas Destacadas</HelpHint>
           <Link
             to={`/entrepreneur/club/${clubId}/moderate-reviews`}
             className="text-sm text-aurora-terracotta hover:underline font-medium"
@@ -193,7 +194,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
           </Link>
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-green-700 mb-3">Las mejores</h3>
+          <HelpHint className="-mb-3" >Las mejores</HelpHint>
           {data.topReviews.length === 0 ? (
             <p className="text-aurora-navy/50 text-sm">No hay reseñas positivas registradas.</p>
           ) : (
@@ -203,7 +204,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
           )}
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-red-700 mb-3">Las peores</h3>
+          <HelpHint className="-mb-3" >Las peores</HelpHint>
           {data.bottomReviews.length === 0 ? (
             <p className="text-aurora-navy/50 text-sm">No hay reseñas negativas registradas.</p>
           ) : (
@@ -214,7 +215,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
         </div>
         {[...data.topReviews, ...data.bottomReviews].filter((r) => r.mediaUrl).length > 0 && (
           <div>
-            <h3 className="text-sm font-semibold text-aurora-navy/80 mb-3">Reseñas con multimedia</h3>
+            <HelpHint className="-mb-3">Reseñas con multimedia</HelpHint>
             <div className="space-y-3">
               {[...data.topReviews, ...data.bottomReviews]
                 .filter((r) => r.mediaUrl)
@@ -246,7 +247,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Palabras Frecuentes en Reseñas</h2>
+        <HelpHint className="-mt-3" >Palabras Frecuentes en Reseñas</HelpHint>
         {words.length === 0 ? (
           <p className="text-aurora-navy/50 text-sm">No hay suficientes reseñas para analizar palabras.</p>
         ) : (
@@ -267,7 +268,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
               })}
             </div>
             <div>
-              <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Top 10 palabras</h3>
+              <HelpHint className="-mb-3" >Top 10 palabras</HelpHint>
               <div className="space-y-2">
                 {top10.map((w) => (
                   <div key={w.word} className="flex items-center gap-3">
@@ -283,7 +284,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
             {(posTop.length > 0 || negTop.length > 0) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="text-sm font-semibold text-green-700 mb-3">Palabras en reseñas 4-5 ★</h3>
+                  <HelpHint className="-mb-3" >Palabras en reseñas 4-5 ★</HelpHint>
                   <div className="space-y-2">
                     {posTop.map(([word, count]) => (
                       <div key={word} className="flex items-center justify-between border border-green-100 bg-green-50 rounded-lg px-3 py-2">
@@ -294,7 +295,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-red-700 mb-3">Palabras en reseñas 1-2 ★</h3>
+                  <HelpHint className="-mb-3" >Palabras en reseñas 1-2 ★</HelpHint>
                   <div className="space-y-2">
                     {negTop.map(([word, count]) => (
                       <div key={word} className="flex items-center justify-between border border-red-100 bg-red-50 rounded-lg px-3 py-2">
@@ -322,7 +323,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
 
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Reseñas con Media</h2>
+        <HelpHint className="-mt-3" >Reseñas con Media</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="border border-aurora-terracotta/20 bg-aurora-terracotta/10 rounded-xl p-5">
             <p className="text-xs text-aurora-terracottaDark uppercase tracking-wide mb-1">Con multimedia</p>
@@ -342,7 +343,7 @@ const FeedbackTrendsContent: React.FC<FeedbackTrendsContentProps> = ({ activeSec
           <p className="text-aurora-navy/50 text-sm">No hay reseñas con multimedia en la muestra actual.</p>
         ) : (
           <div>
-            <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Galería (hasta 12)</h3>
+            <HelpHint className="-mb-3" >Galería (hasta 12)</HelpHint>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {galeria.map((r) => (
                 <div key={r.id} className="border border-aurora-navy/10 rounded-xl overflow-hidden bg-white">

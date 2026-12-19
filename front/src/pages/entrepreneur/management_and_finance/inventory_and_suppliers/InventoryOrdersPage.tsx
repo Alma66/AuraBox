@@ -85,6 +85,17 @@ const InventoryOrdersPage: React.FC = () => {
     fetchAll();
   }, [authLoading, userRole, idClub, navigate, fetchAll]);
 
+  const productsForSupplier = useMemo(() => {
+    const supplierId = Number(form.idSupplier);
+    if (!supplierId) return [];
+    const supplier = suppliers.find((s) => s.id === supplierId);
+    const categories = supplier?.categoryIds ?? [];
+    return products.filter((p) => {
+      if (p.idSupplier) return p.idSupplier === supplierId;
+      return categories.includes(p.idSupplyCategory);
+    });
+  }, [form.idSupplier, suppliers, products]);
+
   const productName = useCallback(
     (id: number) => products.find((p) => p.id === id)?.name ?? `Producto #${id}`,
     [products]
@@ -287,18 +298,29 @@ const InventoryOrdersPage: React.FC = () => {
           className="border border-aurora-navy/10 rounded-xl p-5 mb-8 space-y-3"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <select aria-label="Proveedor" value={form.idSupplier} onChange={(e) => setForm({ ...form, idSupplier: e.target.value })} className={fieldClass}>
+            <select aria-label="Proveedor" value={form.idSupplier} onChange={(e) => setForm({ ...form, idSupplier: e.target.value, idProductInventory: '' })} className={fieldClass}>
               <option value="">Proveedor</option>
               {suppliers.filter((s) => s.active).map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
-            <select aria-label="Producto" value={form.idProductInventory} onChange={(e) => setForm({ ...form, idProductInventory: e.target.value })} className={fieldClass}>
-              <option value="">Producto</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
+                        <div>
+              <select
+                aria-label="Producto"
+                value={form.idProductInventory}
+                disabled={!form.idSupplier}
+                onChange={(e) => setForm({ ...form, idProductInventory: e.target.value })}
+                className={`${fieldClass} disabled:opacity-60`}
+              >
+                <option value="">{form.idSupplier ? 'Producto' : 'Elegí primero un proveedor'}</option>
+                {productsForSupplier.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+              {form.idSupplier && productsForSupplier.length === 0 && (
+                <p className="mt-1 text-xs text-aurora-navy/60">Este proveedor no tiene productos asociados. Asignale un proveedor o categoría a tus productos en Stock.</p>
+              )}
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input type="number" min="0.01" step="any" aria-label="Cantidad" placeholder="Cantidad" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className={fieldClass} />

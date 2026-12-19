@@ -253,7 +253,9 @@ export class EntrepreneurLicensesService implements OnApplicationBootstrap {
   async verify(id: number, dto: VerifyLicenseDto) {
     const existing = await this.prisma.entrepreneur_Licenses.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Licencia no encontrada');
-    if (!existing.documentUrl) throw new BadRequestException('La licencia no tiene documento para revisar');
+    if (dto.verificationStatus !== 'RECHAZADO' && !existing.documentUrl) {
+      throw new BadRequestException('No se puede aprobar una matrícula sin documento');
+    }
 
     const notes = dto.verificationNotes?.trim() || null;
     if (dto.verificationStatus === 'RECHAZADO' && !notes) {

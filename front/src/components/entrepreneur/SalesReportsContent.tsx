@@ -1,4 +1,5 @@
 import React from 'react';
+import HelpHint from '../common/HelpHint';
 import {
   BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -39,7 +40,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     const tasaExito = totalPagosFiltrados > 0 ? ((exitosos / totalPagosFiltrados) * 100).toFixed(1) : '0.0';
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Resumen de Ventas</h2>
+        <HelpHint className="-mt-3" >Resumen de Ventas</HelpHint>
         <div className="flex flex-wrap gap-3 items-end">
           <div>
             <label className="block text-xs text-aurora-navy/50 mb-1">Desde</label>
@@ -114,9 +115,9 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     }, []);
     return (
       <div className="space-y-8">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Gráficos de Ventas</h2>
+        <HelpHint className="-mt-3" >Gráficos de Ventas</HelpHint>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Ingresos por mes (actual vs. anterior)</h3>
+          <HelpHint className="mb-3" >Ingresos por mes (actual vs. anterior)</HelpHint>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={data.monthlyRevenue}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -130,7 +131,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
           </ResponsiveContainer>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Ingresos acumulados del período</h3>
+          <HelpHint className="mb-3" >Ingresos acumulados del período</HelpHint>
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={acumulado}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -143,7 +144,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Por método de pago</h3>
+            <HelpHint className="mb-3" >Por método de pago</HelpHint>
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie data={data.byPaymentMethod} dataKey="amount" nameKey="method" cx="50%" cy="50%" outerRadius={80} label={({ method }: { method?: string }) => method ?? ''}>
@@ -154,7 +155,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
             </ResponsiveContainer>
           </div>
           <div>
-            <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Por tipo de suscripción</h3>
+            <HelpHint className="mb-3" >Por tipo de suscripción</HelpHint>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data.bySubscriptionType} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -175,7 +176,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-medium text-aurora-navy">Detalle de Pagos</h2>
+          <HelpHint className="-mt-3" >Detalle de Pagos</HelpHint>
           <button
             onClick={onExportCsv}
             className="flex items-center gap-2 px-4 py-2 bg-aurora-terracotta text-white text-sm font-medium rounded-lg hover:bg-aurora-terracottaDark transition-colors"
@@ -274,7 +275,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     const masRentable = [...metodosConStats].sort((a, b) => b.amount - a.amount)[0];
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Análisis de Métodos de Pago</h2>
+        <HelpHint className="-mt-3" >Análisis de Métodos de Pago</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {masUsado && (
             <div className="border border-aurora-terracotta/20 bg-aurora-terracotta/10 rounded-xl p-5">
@@ -335,7 +336,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     });
     return (
       <div className="space-y-6">
-        <h2 className="font-display text-xl font-medium text-aurora-navy">Proyecciones</h2>
+        <HelpHint className="-mt-3" >Proyecciones</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-gradient-to-br from-aurora-terracotta to-aurora-terracottaDark rounded-xl p-5 text-white">
             <p className="text-xs uppercase tracking-wide mb-1 opacity-80">Proyección próximo mes</p>
@@ -349,7 +350,7 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
           </div>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-aurora-navy/80 mb-3">Últimos 6 meses con variación</h3>
+          <HelpHint className="mb-3" >Últimos 6 meses con variación</HelpHint>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10 text-sm">
               <thead>

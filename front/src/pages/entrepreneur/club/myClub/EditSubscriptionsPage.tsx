@@ -215,6 +215,9 @@ const EditSubscriptionsPage: React.FC = () => {
     if (price <= MIN_PRICE) return `El precio debe ser mayor a $${MIN_PRICE}.`;
     if (price > MAX_PRICE) return 'El precio es demasiado alto.';
     const discounts = [Number(formData.descuentoEfectivo || 0), Number(formData.descuentoTransferencia || 0)];
+    if ((formData.includes ?? []).length < 1) {
+      return 'Agregá al menos un ítem en "¿Qué incluye?" y tocá "Agregar".';
+    }    
     if (discounts.some((value) => !Number.isFinite(value) || value < 0 || value > MAX_DISCOUNT)) {
       return `Los descuentos deben estar entre 0 y ${MAX_DISCOUNT}%.`;
     }
@@ -253,12 +256,18 @@ const EditSubscriptionsPage: React.FC = () => {
         toast.success('Plan actualizado correctamente.');
         closeModal();
       } else {
-        const res = await api.post('/subscription-types', { ...buildPayload(), idClub: Number(clubId) });
-        const created = mapPlanFromApi(getResponseData(res));
-        setPlans((p) => [...p, created]);
+        toast.success('Plan creado. Para agregarle una imagen, tocá Editar en el plan.');
+        setActiveSection('management');
+        setFormData(null);
+        setSelectedPlan(null);
+        setIncludeInput('');
         toast.success('Plan creado. Ahora podés agregarle una imagen.');
         setActiveSection('management');
-        openEdit(created);
+        toast.success('Plan creado. Para agregarle una imagen, tocá Editar en el plan.');
+        setActiveSection('management');
+        setFormData(null);
+        setSelectedPlan(null);
+        setIncludeInput('');
       }
     } catch (e: any) {
       const msg = e?.response?.data?.message;
@@ -384,7 +393,7 @@ const EditSubscriptionsPage: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="plan-frequency" className="block text-sm font-semibold text-aurora-navy mb-1">Frecuencia</label>
+            <label htmlFor="plan-frequency" className="block text-sm font-semibold text-aurora-navy mb-1">Frecuencia de cobro y envío</label>
             <select
               id="plan-frequency"
               value={formData.frequency}
@@ -393,6 +402,9 @@ const EditSubscriptionsPage: React.FC = () => {
             >
               {FREQUENCY_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
+            <p className="mt-1 text-xs text-aurora-navy/55">
+              El precio es lo que paga el cliente cada vez que se cobra, según esta frecuencia. No es un monto mensual.
+            </p>
           </div>
           <div>
             <label htmlFor="plan-transfer" className="block text-sm font-semibold text-aurora-navy mb-1">Desc. Transferencia (%)</label>
@@ -429,7 +441,7 @@ const EditSubscriptionsPage: React.FC = () => {
         </div>
         <div>
           <label htmlFor="plan-include" className="block text-sm font-semibold text-aurora-navy mb-2">
-            ¿Qué incluye? <span className="font-normal text-aurora-navy/50">({(formData.includes ?? []).length}/{MAX_INCLUDES})</span>
+            ¿Qué incluye? * <span className="font-normal text-aurora-navy/50">({(formData.includes ?? []).length}/{MAX_INCLUDES})</span>
           </label>
           <div className="flex gap-2 mb-2">
             <input

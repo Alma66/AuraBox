@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../App';
 import api, { getResponseData } from '../../api/config';
@@ -77,6 +77,11 @@ const OrderHistoryPage: React.FC = () => {
   const [paymentMethods, setPaymentMethods] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [methodFilter, setMethodFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [monthFilter, setMonthFilter] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -130,6 +135,67 @@ const OrderHistoryPage: React.FC = () => {
     () => [...shipments].sort((a, b) => b.boxMonthYear.localeCompare(a.boxMonthYear)),
     [shipments]
   );
+
+  const methodName = useCallback(
+    (payment: PaymentEntry) =>
+      payment.idPaymentMethods ? paymentMethods[payment.idPaymentMethods] || 'Otro' : 'Sin especificar',
+    [paymentMethods]
+  );
+
+  const availableMethods = useMemo(
+    () => Array.from(new Set(payments.map((payment) => methodName(payment)))).sort((a, b) => a.localeCompare(b)),
+    [payments, methodName]
+  );
+
+  const filteredPayments = useMemo(() => {
+    return sortedPayments.filter((payment) => {
+      if (methodFilter !== 'all' && methodName(payment) !== methodFilter) return false;
+      if (statusFilter !== 'all' && payment.paymentStatus !== statusFilter) return false;
+      const date = new Date(payment.paymentDate);
+      if (monthFilter) {
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        if (key !== monthFilter) return false;
+      }
+      if (fromDate && date < new Date(`${fromDate}T00:00:00`)) return false;
+      if (toDate && date > new Date(`${toDate}T23:59:59`)) return false;
+      return true;
+    });
+  }, [sortedPayments, methodFilter, statusFilter, monthFilter, fromDate, toDate, methodName]);
+
+  const summary = useMemo(() => {
+    const paid = filteredPayments.filter((payment) => payment.paymentStatus === 'Exitoso');
+    const pending = filteredPayments.filter((payment) => payment.paymentStatus === 'Pendiente');
+    const total = paid.reduce((sum, payment) => sum + Number(payment.totalAmountPaid), 0);
+    const pendingTotal = pending.reduce((sum, payment) => sum + Number(payment.totalAmountPaid), 0);
+    const byMethod = new Map<string, number>();
+    paid.forEach((payment) => {
+      const name = methodName(payment);
+      byMethod.set(name, (byMethod.get(name) || 0) + Number(payment.totalAmountPaid));
+    });
+    const methods = Array.from(byMethod.entries())
+      .map(([name, amount]) => ({ name, amount }))
+      .sort((a, b) => b.amount - a.amount);
+    return {
+      total,
+      paidCount: paid.length,
+      pendingTotal,
+      pendingCount: pending.length,
+      average: paid.length > 0 ? total / paid.length : 0,
+      methods,
+    };
+  }, [filteredPayments, methodName]);
+
+  const hasActiveFilters = methodFilter !== 'all' || statusFilter !== 'all' || !!monthFilter || !!fromDate || !!toDate;
+
+  const clearFilters = () => {
+    setMethodFilter('all');
+    setStatusFilter('all');
+    setMonthFilter('');
+    setFromDate('');
+    setToDate('');
+  };
+
+  const formatMoney = (amount: number) => `$${amount.toLocaleString('es-AR', { maximumFractionDigits: 2 })}`;
 
   const formatDate = (date?: string | null) => date ? new Date(date).toLocaleDateString('es-AR') : '—';
   const formatPrice = (amount: string) => `$${Number(amount).toLocaleString('es-AR')} ARS`;
@@ -204,33 +270,159 @@ const OrderHistoryPage: React.FC = () => {
               </div>
             </Reveal>
           ) : (
-            <ul className="space-y-3">
-              {sortedPayments.map((payment) => {
-                const club = clubs[payment.idClub];
-                const pmName = payment.idPaymentMethods ? paymentMethods[payment.idPaymentMethods] : undefined;
-                return (
-                  <li key={payment.id} className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-aurora-sm ring-1 ring-aurora-navy/5 transition-shadow duration-200 hover:shadow-aurora md:p-5">
-                    <img
-                      src={club?.logoUrl || '/assets/default-club.svg'}
-                      alt={club?.name || 'Club'}
-                      className="h-14 w-14 flex-shrink-0 rounded-2xl border border-aurora-navy/10 bg-white object-cover"
+            <div className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-3xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-aurora-navy/50">Total pagado</p>
+                  <p className="mt-2 font-display text-3xl font-medium text-aurora-navy">{formatMoney(summary.total)}</p>
+                  <p className="mt-1 text-xs text-aurora-navy/50">
+                    {summary.paidCount} {summary.paidCount === 1 ? 'pago exitoso' : 'pagos exitosos'}
+                  </p>
+                </div>
+                <div className="rounded-3xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-aurora-navy/50">Pendiente de pago</p>
+                  <p className="mt-2 font-display text-3xl font-medium text-aurora-navy">{formatMoney(summary.pendingTotal)}</p>
+                  <p className="mt-1 text-xs text-aurora-navy/50">
+                    {summary.pendingCount} {summary.pendingCount === 1 ? 'pago pendiente' : 'pagos pendientes'}
+                  </p>
+                </div>
+                <div className="rounded-3xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-aurora-navy/50">Pago promedio</p>
+                  <p className="mt-2 font-display text-3xl font-medium text-aurora-navy">{formatMoney(summary.average)}</p>
+                  <p className="mt-1 text-xs text-aurora-navy/50">Sobre los pagos exitosos</p>
+                </div>
+                <div className="rounded-3xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-aurora-navy/50">Pagos mostrados</p>
+                  <p className="mt-2 font-display text-3xl font-medium text-aurora-navy">{filteredPayments.length}</p>
+                  <p className="mt-1 text-xs text-aurora-navy/50">de {payments.length} en total</p>
+                </div>
+              </div>
+
+              <div className="rounded-3xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  <label className="block text-xs font-semibold text-aurora-navy/60">
+                    Medio de pago
+                    <select
+                      value={methodFilter}
+                      onChange={(e) => setMethodFilter(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-aurora-navy/15 bg-white px-3 py-2 text-sm font-normal text-aurora-navy"
+                    >
+                      <option value="all">Todos</option>
+                      {availableMethods.map((name) => (
+                        <option key={name} value={name}>{name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold text-aurora-navy/60">
+                    Estado
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-aurora-navy/15 bg-white px-3 py-2 text-sm font-normal text-aurora-navy"
+                    >
+                      <option value="all">Todos</option>
+                      <option value="Exitoso">Exitoso</option>
+                      <option value="Pendiente">Pendiente</option>
+                      <option value="Rechazado">Rechazado</option>
+                      <option value="Reembolsado">Reembolsado</option>
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold text-aurora-navy/60">
+                    Mes
+                    <input
+                      type="month"
+                      value={monthFilter}
+                      onChange={(e) => setMonthFilter(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-aurora-navy/15 bg-white px-3 py-2 text-sm font-normal text-aurora-navy"
                     />
-                    <div className="min-w-0 flex-grow">
-                      <p className="truncate font-display text-xl font-medium text-aurora-navy">{club?.name || 'Club'}</p>
-                      <p className="text-xs text-aurora-navy/60">{formatDate(payment.paymentDate)} · {pmName || 'Método no especificado'}</p>
-                    </div>
-                    <div className="flex-shrink-0 text-right">
-                      <p className="font-display text-xl font-medium text-aurora-navy">{formatPrice(payment.totalAmountPaid)}</p>
-                      <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-semibold ${PAYMENT_STATUS_COLORS[payment.paymentStatus]}`}>
-                        {payment.paymentStatus === 'Pendiente' && pmName?.toLowerCase().includes('efectivo')
-                          ? 'A pagar al recibir'
-                          : PAYMENT_STATUS_LABELS[payment.paymentStatus]}
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                  </label>
+                  <label className="block text-xs font-semibold text-aurora-navy/60">
+                    Desde
+                    <input
+                      type="date"
+                      value={fromDate}
+                      onChange={(e) => setFromDate(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-aurora-navy/15 bg-white px-3 py-2 text-sm font-normal text-aurora-navy"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold text-aurora-navy/60">
+                    Hasta
+                    <input
+                      type="date"
+                      value={toDate}
+                      onChange={(e) => setToDate(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-aurora-navy/15 bg-white px-3 py-2 text-sm font-normal text-aurora-navy"
+                    />
+                  </label>
+                </div>
+                {hasActiveFilters && (
+                  <button onClick={clearFilters} className="mt-3 text-sm font-semibold text-aurora-terracotta hover:underline">
+                    Limpiar filtros
+                  </button>
+                )}
+              </div>
+
+              {summary.methods.length > 0 && (
+                <div className="rounded-3xl bg-white p-5 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+                  <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-aurora-navy/50">Gastado por medio de pago</p>
+                  <ul className="space-y-3">
+                    {summary.methods.map((item) => (
+                      <li key={item.name}>
+                        <div className="mb-1 flex justify-between text-sm">
+                          <span className="font-medium text-aurora-navy">{item.name}</span>
+                          <span className="text-aurora-navy/70">
+                            {formatMoney(item.amount)} · {summary.total > 0 ? Math.round((item.amount / summary.total) * 100) : 0}%
+                          </span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-aurora-navy/10">
+                          <div
+                            className="h-full rounded-full bg-aurora-terracotta"
+                            style={{ width: `${summary.total > 0 ? (item.amount / summary.total) * 100 : 0}%` }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {filteredPayments.length === 0 ? (
+                <div className="rounded-3xl bg-white p-10 text-center shadow-aurora-sm ring-1 ring-aurora-navy/5">
+                  <p className="font-display text-2xl text-aurora-navy">No hay pagos con esos filtros</p>
+                  <button onClick={clearFilters} className="mt-3 text-sm font-semibold text-aurora-terracotta hover:underline">
+                    Limpiar filtros
+                  </button>
+                </div>
+              ) : (
+                <ul className="space-y-3">
+                  {filteredPayments.map((payment) => {
+                    const club = clubs[payment.idClub];
+                    const pmName = payment.idPaymentMethods ? paymentMethods[payment.idPaymentMethods] : undefined;
+                    return (
+                      <li key={payment.id} className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-aurora-sm ring-1 ring-aurora-navy/5 transition-shadow duration-200 hover:shadow-aurora md:p-5">
+                        <img
+                          src={club?.logoUrl || '/assets/default-club.svg'}
+                          alt={club?.name || 'Club'}
+                          className="h-14 w-14 flex-shrink-0 rounded-2xl border border-aurora-navy/10 bg-white object-cover"
+                        />
+                        <div className="min-w-0 flex-grow">
+                          <p className="truncate font-display text-xl font-medium text-aurora-navy">{club?.name || 'Club'}</p>
+                          <p className="text-xs text-aurora-navy/60">{formatDate(payment.paymentDate)} · {pmName || 'Método no especificado'}</p>
+                        </div>
+                        <div className="flex-shrink-0 text-right">
+                          <p className="font-display text-xl font-medium text-aurora-navy">{formatPrice(payment.totalAmountPaid)}</p>
+                          <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-semibold ${PAYMENT_STATUS_COLORS[payment.paymentStatus]}`}>
+                            {payment.paymentStatus === 'Pendiente' && pmName?.toLowerCase().includes('efectivo')
+                              ? 'A pagar al recibir'
+                              : PAYMENT_STATUS_LABELS[payment.paymentStatus]}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           )
         )}
 

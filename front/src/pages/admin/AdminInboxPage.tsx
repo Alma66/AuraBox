@@ -65,6 +65,10 @@ const AdminInboxPage: React.FC = () => {
   const [openId, setOpenId] = useState<number | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [search, setSearch] = useState('');
+  const [replyTarget, setReplyTarget] = useState<InboundRequest | null>(null);
+  const [replySubject, setReplySubject] = useState('');
+  const [replyBody, setReplyBody] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
   const requestId = useRef(0);
 
   const load = useCallback(async () => {
@@ -120,9 +124,39 @@ const AdminInboxPage: React.FC = () => {
     }
   };
 
-  const replyHref = (item: InboundRequest) => {
-    const subject = item.type === 'Consulta' ? `Re: ${item.subject ?? 'Tu consulta en AuraBox'}` : 'Tu postulación en AuraBox';
-    return `mailto:${item.email}?subject=${encodeURIComponent(subject)}`;
+  const openReply = (item: InboundRequest) => {
+    setReplyTarget(item);
+    setReplySubject(item.type === 'Consulta' ? `Re: ${item.subject ?? 'Tu consulta en AuraBox'}` : 'Tu postulación en AuraBox');
+    setReplyBody('');
+  };
+
+  const closeReply = () => {
+    if (sendingReply) return;
+    setReplyTarget(null);
+  };
+
+  const sendReply = async () => {
+    if (!replyTarget || sendingReply) return;
+    if (replySubject.trim().length < 3) {
+      toast.error('Escribí un asunto.');
+      return;
+    }
+    if (replyBody.trim().length < 5) {
+      toast.error('Escribí el mensaje.');
+      return;
+    }
+    setSendingReply(true);
+    try {
+      await api.post(`/inbound-requests/${replyTarget.id}/reply`, { subject: replySubject.trim(), message: replyBody.trim() });
+      toast.success('Respuesta enviada por email.');
+      setReplyTarget(null);
+      await load();
+    } catch (err: any) {
+      const msg = err.response?.data?.message;
+      toast.error(Array.isArray(msg) ? msg.join('. ') : msg || 'No se pudo enviar la respuesta.');
+    } finally {
+      setSendingReply(false);
+    }
   };
 
   return (
@@ -260,7 +294,7 @@ const AdminInboxPage: React.FC = () => {
                     </dl>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <a href={replyHref(item)} className="btn-primary !px-4 !py-2 text-sm">Responder por email</a>
+                    <button type="button" onClick={() => openReply(item)} className="btn-primary !px-4 !py-2 text-sm">Responder por email</button>
                       {(['En_Revision', 'Respondido', 'Archivado', 'Nuevo'] as InboundStatus[])
                         .filter((next) => next !== item.status)
                         .map((next) => (
@@ -281,6 +315,52 @@ const AdminInboxPage: React.FC = () => {
             );
           })}
         </ul>
+      )}
+            {replyTarget && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-aurora-navyDark/60 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeReply();
+          }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="reply-title" className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-aurora-lg">
+            <h2 id="reply-title" className="font-display text-2xl font-medium text-aurora-navy">Responder por email</h2>
+            <p className="mt-1 text-sm text-aurora-navy/60">
+              Se envía a <span className="font-semibold text-aurora-navy">{replyTarget.email}</span> y la solicitud queda como respondida.
+            </p>
+            <div className="mt-4 rounded-xl bg-aurora-cream p-3 text-sm text-aurora-navy/70">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-aurora-navy/50">Mensaje recibido</p>
+              <p className="line-clamp-4 whitespace-pre-wrap break-words">{replyTarget.message}</p>
+            </div>
+            <label htmlFor="reply-subject" className="mt-4 block text-sm font-semibold text-aurora-navy">Asunto</label>
+            <input
+              id="reply-subject"
+              type="text"
+              maxLength={150}
+              value={replySubject}
+              onChange={(event) => setReplySubject(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-aurora-navy/15 px-4 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta"
+            />
+            <label htmlFor="reply-body" className="mt-4 block text-sm font-semibold text-aurora-navy">Mensaje</label>
+            <textarea
+              id="reply-body"
+              rows={7}
+              maxLength={5000}
+              value={replyBody}
+              onChange={(event) => setReplyBody(event.target.value)}
+              className="mt-1 w-full rounded-xl border border-aurora-navy/15 px-4 py-3 text-sm text-aurora-navy focus:border-aurora-terracotta focus:ring-aurora-terracotta"
+              placeholder={`Hola ${replyTarget.fullName}, ...`}
+            />
+            <div className="mt-5 flex justify-end gap-3">
+              <button type="button" onClick={closeReply} disabled={sendingReply} className="btn-outline !px-5 !py-2 text-sm disabled:opacity-50">
+                Cancelar
+              </button>
+              <button type="button" onClick={sendReply} disabled={sendingReply} className="btn-primary !px-5 !py-2 text-sm disabled:opacity-50">
+                {sendingReply ? 'Enviando...' : 'Enviar respuesta'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

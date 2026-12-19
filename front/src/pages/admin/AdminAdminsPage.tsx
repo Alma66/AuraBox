@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { useAuth } from '../../App';
 import api, { getResponseData } from '../../api/config';
 
@@ -73,6 +73,10 @@ const AdminAdminsPage: React.FC = () => {
   const [passwordId, setPasswordId] = useState<number | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'' | 'active' | 'inactive'>('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -87,6 +91,28 @@ const AdminAdminsPage: React.FC = () => {
     }
   }, []);
 
+    const visibleAdmins = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return admins.filter((admin) => {
+      if (statusFilter === 'active' && !admin.active) return false;
+      if (statusFilter === 'inactive' && admin.active) return false;
+      const created = new Date(admin.createdAt);
+      if (fromDate && created < new Date(`${fromDate}T00:00:00`)) return false;
+      if (toDate && created > new Date(`${toDate}T23:59:59`)) return false;
+      if (!term) return true;
+      return `${admin.firstName} ${admin.lastName} ${admin.email} ${admin.documentNumber}`.toLowerCase().includes(term);
+    });
+  }, [admins, searchTerm, statusFilter, fromDate, toDate]);
+
+  const hasFilters = !!(searchTerm || statusFilter || fromDate || toDate);
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('');
+    setFromDate('');
+    setToDate('');
+  };
+  
   useEffect(() => {
     load();
   }, [load]);
@@ -259,16 +285,72 @@ const AdminAdminsPage: React.FC = () => {
         </form>
       )}
 
+      {!loading && admins.length > 0 && (
+        <div className="mb-4 rounded-2xl border border-aurora-navy/5 bg-white p-4 shadow-sm">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="block text-xs font-semibold text-aurora-navy/60">
+              Buscar por nombre, email o documento
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm font-normal text-aurora-navy"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-aurora-navy/60">
+              Estado
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value as '' | 'active' | 'inactive')}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm font-normal text-aurora-navy"
+              >
+                <option value="">Todos</option>
+                <option value="active">Activos</option>
+                <option value="inactive">Inactivos</option>
+              </select>
+            </label>
+            <label className="block text-xs font-semibold text-aurora-navy/60">
+              Alta desde
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(event) => setFromDate(event.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm font-normal text-aurora-navy"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-aurora-navy/60">
+              Alta hasta
+              <input
+                type="date"
+                value={toDate}
+                onChange={(event) => setToDate(event.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/20 bg-white px-3 text-sm font-normal text-aurora-navy"
+              />
+            </label>
+          </div>
+          <div className="mt-3 flex items-center justify-between text-xs text-aurora-navy/55">
+            <span aria-live="polite">{visibleAdmins.length} de {admins.length} administradores</span>
+            {hasFilters && (
+              <button type="button" onClick={clearFilters} className="font-semibold text-aurora-terracotta hover:underline">
+                Limpiar filtros
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="py-16 text-center">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-aurora-terracottaDark" />
           <p className="text-aurora-navy/70">Cargando administradores...</p>
         </div>
-      ) : admins.length === 0 ? (
-        <div className="rounded-2xl bg-white py-10 text-center text-sm text-aurora-navy/60 shadow-sm">No hay administradores.</div>
+      ) : visibleAdmins.length === 0 ? (
+        <div className="rounded-2xl bg-white py-10 text-center text-sm text-aurora-navy/60 shadow-sm">
+          {admins.length > 0 ? 'Ningún administrador coincide con los filtros.' : 'No hay administradores.'}
+        </div>
       ) : (
         <div className="space-y-3">
-          {admins.map((admin) => {
+          {visibleAdmins.map((admin) => {
             const isSelf = user?.id === admin.id;
             const isBusy = busyId === admin.id;
             const isConfirming = confirmingId === admin.id;

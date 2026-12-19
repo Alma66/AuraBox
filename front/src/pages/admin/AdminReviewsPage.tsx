@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api, { getResponseData } from '../../api/config';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import ClubSearchSelect from '../../components/admin/ClubSearchSelect';
 
 interface AdminReview {
   id: number;
@@ -50,7 +51,60 @@ const AdminReviewsPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [clubOptions, setClubOptions] = useState<{ id: number; name: string }[]>([]);
+  const [categoryOptions, setCategoryOptions] = useState<{ id: number; name: string }[]>([]);
+  const [clubFilter, setClubFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [ratingFilter, setRatingFilter] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [onlyMedia, setOnlyMedia] = useState(false);
   const requestId = useRef(0);
+
+    useEffect(() => {
+    api
+      .get('/admin/clubs')
+      .then((res) => {
+        const list: { id: number; name: string; categories?: { id: number; name: string }[] }[] = getResponseData(res) || [];
+        setClubOptions(list.map((club) => ({ id: club.id, name: club.name })).sort((a, b) => a.name.localeCompare(b.name)));
+        const map = new Map<number, string>();
+        list.forEach((club) => (club.categories ?? []).forEach((item) => map.set(item.id, item.name)));
+        setCategoryOptions(
+          Array.from(map.entries())
+            .map(([id, name]) => ({ id, name }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        );
+      })
+      .catch(() => {
+        setClubOptions([]);
+        setCategoryOptions([]);
+      });
+  }, []);
+
+  const extraParams = useCallback(
+    () => ({
+      ...(clubFilter ? { clubId: clubFilter } : {}),
+      ...(categoryFilter ? { categoryId: categoryFilter } : {}),
+      ...(ratingFilter ? { rating: ratingFilter } : {}),
+      ...(fromDate ? { from: fromDate } : {}),
+      ...(toDate ? { to: toDate } : {}),
+      ...(onlyMedia ? { media: '1' } : {}),
+    }),
+    [clubFilter, categoryFilter, ratingFilter, fromDate, toDate, onlyMedia],
+  );
+
+  const hasFilters = !!(clubFilter || categoryFilter || ratingFilter || fromDate || toDate || onlyMedia || search);
+
+  const clearFilters = () => {
+    setClubFilter('');
+    setCategoryFilter('');
+    setRatingFilter('');
+    setFromDate('');
+    setToDate('');
+    setOnlyMedia(false);
+    setSearch('');
+    setQuery('');
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 300);
@@ -63,7 +117,7 @@ const AdminReviewsPage: React.FC = () => {
     setFailed(false);
     try {
       const res = await api.get('/admin/reviews', {
-        params: { ...(filter ? { filter } : {}), ...(query ? { search: query } : {}) },
+        params: { ...(filter ? { filter } : {}), ...(query ? { search: query } : {}), ...extraParams() },
       });
       if (current !== requestId.current) return;
       const list: AdminReview[] = getResponseData(res) || [];
@@ -75,7 +129,7 @@ const AdminReviewsPage: React.FC = () => {
     } finally {
       if (current === requestId.current) setLoading(false);
     }
-  }, [filter, query]);
+  }, [filter, query, extraParams]);
 
   useEffect(() => {
     load();
@@ -89,6 +143,7 @@ const AdminReviewsPage: React.FC = () => {
         params: {
           ...(filter ? { filter } : {}),
           ...(query ? { search: query } : {}),
+          ...extraParams(),
           offset: reviews.length,
         },
       });
@@ -169,6 +224,70 @@ const AdminReviewsPage: React.FC = () => {
         </div>
       </div>
 
+      <div className="rounded-2xl border border-aurora-navy/10 bg-white p-4 shadow-aurora-sm">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ClubSearchSelect id="review-club" label="Club" clubs={clubOptions} value={clubFilter} onChange={setClubFilter} />
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Categoría del club
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            >
+              <option value="">Todas</option>
+              {categoryOptions.map((item) => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Puntaje
+            <select
+              value={ratingFilter}
+              onChange={(event) => setRatingFilter(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            >
+              <option value="">Todos</option>
+              {[5, 4, 3, 2, 1].map((value) => (
+                <option key={value} value={value}>{value} {value === 1 ? 'estrella' : 'estrellas'}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex min-h-[44px] items-center gap-2 self-end text-sm text-aurora-navy">
+            <input
+              type="checkbox"
+              checked={onlyMedia}
+              onChange={(event) => setOnlyMedia(event.target.checked)}
+              className="h-4 w-4 rounded border-aurora-navy/30 text-aurora-terracotta focus:ring-aurora-terracotta"
+            />
+            Solo con fotos o videos
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Desde
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(event) => setFromDate(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-aurora-navy/60">
+            Hasta
+            <input
+              type="date"
+              value={toDate}
+              onChange={(event) => setToDate(event.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-aurora-navy/15 bg-white px-3 text-sm font-normal text-aurora-navy"
+            />
+          </label>
+        </div>
+        {hasFilters && (
+          <button type="button" onClick={clearFilters} className="mt-3 text-sm font-semibold text-aurora-terracotta hover:underline">
+            Limpiar filtros
+          </button>
+        )}
+      </div>
+
       {!failed && !loading && reviews.length > 0 && (
         <p className="text-xs text-aurora-navy/50" aria-live="polite">
           Mostrando {reviews.length} reseña{reviews.length === 1 ? '' : 's'}
@@ -198,8 +317,8 @@ const AdminReviewsPage: React.FC = () => {
 
       {!failed && !loading && reviews.length === 0 && (
         <div className="rounded-2xl border border-aurora-navy/10 bg-white px-6 py-16 text-center text-sm text-aurora-navy/55">
-          {query
-            ? 'Ninguna reseña coincide con la búsqueda.'
+          {hasFilters
+            ? 'Ninguna reseña coincide con los filtros.'
             : filter
               ? 'No hay reseñas ocultas.'
               : 'Todavía no hay reseñas.'}
