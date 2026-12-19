@@ -1,4 +1,4 @@
-import { BadGatewayException, HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InboundRequestStatus, InboundRequestType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailerService } from '../mailer/mailer.service';
@@ -145,12 +145,12 @@ export class InboundRequestsService {
       </div>`;
 
     const sent = await this.mailer.sendRaw(existing.email, subject, html);
-    if (!sent) throw new BadGatewayException('No se pudo enviar el email. Intentá de nuevo en unos minutos.');
 
-    return this.prisma.inbound_Request.update({
+    const updated = await this.prisma.inbound_Request.update({
       where: { id },
       data: { status: 'Respondido' as InboundRequestStatus, handledAt: new Date() },
     });
+    return { ...updated, emailSent: sent };
   }
-  
+
 }

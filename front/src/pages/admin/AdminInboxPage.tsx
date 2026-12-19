@@ -147,8 +147,12 @@ const AdminInboxPage: React.FC = () => {
     }
     setSendingReply(true);
     try {
-      await api.post(`/inbound-requests/${replyTarget.id}/reply`, { subject: replySubject.trim(), message: replyBody.trim() });
-      toast.success('Respuesta enviada por email.');
+      const res = await api.post(`/inbound-requests/${replyTarget.id}/reply`, { subject: replySubject.trim(), message: replyBody.trim() });
+      if (res?.data?.emailSent === false) {
+        toast('Solicitud marcada como respondida, pero el email no se pudo entregar.', { icon: '⚠️' });
+      } else {
+        toast.success('Respuesta enviada por email.');
+      }
       setReplyTarget(null);
       await load();
     } catch (err: any) {
