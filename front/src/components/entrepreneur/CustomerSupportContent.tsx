@@ -54,8 +54,8 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
 
   const status = activeSection === 'cerradas' ? 'Cerrada' : 'Abierta';
 
-  const fetchConversations = useCallback(async () => {
-    setLoading(true);
+  const fetchConversations = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [convRes, subsRes] = await Promise.all([
         api.get(`/support/conversations/by-club/${idClub}`, { params: { status } }),
@@ -160,7 +160,7 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
       setReplyText('');
       setReplyFile(null);
       await fetchMessages(selectedId);
-      await fetchConversations();
+      await fetchConversations(true);
     } catch (err) {
       console.error(err);
       const msg = (err as any)?.response?.data?.message;
@@ -174,7 +174,7 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
     if (!selectedId) return;
     try {
       await api.patch(`/support/conversations/${selectedId}/close`);
-      await fetchConversations();
+      await fetchConversations(true);
       setSelectedId(null);
       setMessages([]);
     } catch (err) {
@@ -187,7 +187,7 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
     if (!selectedId) return;
     try {
       await api.patch(`/support/conversations/${selectedId}/reopen`);
-      await fetchConversations();
+      await fetchConversations(true);
       setSelectedId(null);
       setMessages([]);
     } catch (err) {
