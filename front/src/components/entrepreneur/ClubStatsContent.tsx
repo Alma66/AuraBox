@@ -29,7 +29,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Resumen General</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Resumen General</h2>
+        <HelpHint className="-mt-3">Un vistazo rápido a cómo está tu club hoy: suscriptores, ingresos y valoración.</HelpHint>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div className="border border-aurora-navy/10 rounded-xl p-5 bg-white shadow-aurora-sm">
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Suscriptores activos</p>
@@ -79,9 +80,11 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Evolución de Suscriptores</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Evolución de Suscriptores</h2>
+        <HelpHint className="-mt-3">Muestra si tu club crece o se achica mes a mes. Una línea que sube es buena señal.</HelpHint>
         <div>
-          <HelpHint className="mb-3" >Suscriptores activos por mes (12 meses)</HelpHint>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Suscriptores activos por mes (12 meses)</h3>
+          <HelpHint className="mb-3">Cada punto es la cantidad de suscriptores activos ese mes. Mirá la tendencia, no un solo mes.</HelpHint>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={evo}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -105,7 +108,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
           </div>
         </div>
         <div>
-          <HelpHint className="mb-3" >Detalle mes a mes</HelpHint>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Detalle mes a mes</h3>
+          <HelpHint className="mb-3">Los mismos números del gráfico, en tabla, para ver el valor exacto de cada mes.</HelpHint>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10 text-sm">
               <thead>
@@ -155,7 +159,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Logística y Envíos</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Logística y Envíos</h2>
+        <HelpHint className="-mt-3">Mide qué tan bien llegan tus cajas. Verde significa que casi todos los envíos salen bien; rojo, que conviene revisar.</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className={`${semaforoBg} text-white rounded-xl p-5`}>
             <p className="text-xs uppercase tracking-wide mb-1 opacity-80">Tasa de éxito de envíos</p>
@@ -225,7 +230,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Reputación</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Reputación</h2>
+        <HelpHint className="-mt-3">Resume lo que opinan tus clientes. Un promedio alto ayuda a conseguir nuevos suscriptores.</HelpHint>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="border border-aurora-navy/10 rounded-xl p-5 bg-white shadow-aurora-sm">
             <p className="text-xs text-aurora-navy/50 uppercase tracking-wide mb-1">Rating promedio</p>
@@ -250,7 +256,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
           <p className="text-xs text-aurora-navy/60 mt-1">% de reseñas de 4-5★ menos % de 1-2★ (reseñas visibles)</p>
         </div>
         <div>
-          <HelpHint className="mb-3" >Distribución de ratings</HelpHint>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Distribución de ratings</h3>
+          <HelpHint className="mb-3">Cuántas reseñas recibiste con 1, 2, 3, 4 y 5 estrellas. Barras altas a la derecha son buenas.</HelpHint>
           <div className="space-y-2">
             {ratingBars.map((r) => (
               <div key={r.star} className="flex items-center gap-3">
@@ -288,10 +295,12 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
 
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Planes y Suscripciones</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Planes y Suscripciones</h2>
+        <HelpHint className="-mt-3">Compara tus planes para ver cuáles se suscriben más y cuáles aportan más ingresos.</HelpHint>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <HelpHint className="mb-3" >Distribución por plan</HelpHint>
+            <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Distribución por plan</h3>
+          <HelpHint className="mb-3">Qué porcentaje de tus suscriptores eligió cada plan.</HelpHint>
             <ResponsiveContainer width="100%" height={240}>
               <PieChart>
                 <Pie data={plans} dataKey="activeCount" nameKey="name" cx="50%" cy="50%" outerRadius={90}>
@@ -305,7 +314,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
             </ResponsiveContainer>
           </div>
           <div>
-            <HelpHint className="mb-3" >Ranking de planes</HelpHint>
+            <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Ranking de planes</h3>
+          <HelpHint className="mb-3">Tus planes ordenados del más al menos elegido.</HelpHint>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={plans} layout="vertical" margin={{ left: 10, right: 40 }}>
                 <XAxis type="number" tick={{ fontSize: 11 }} />
@@ -320,7 +330,8 @@ const ClubStatsContent: React.FC<ClubStatsContentProps> = ({ activeSection, data
           </div>
         </div>
         <div>
-          <HelpHint className="mb-3" >Tabla de planes</HelpHint>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Tabla de planes</h3>
+          <HelpHint className="mb-3">Datos de cada plan: precio, suscriptores y estado.</HelpHint>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10 text-sm">
               <thead>

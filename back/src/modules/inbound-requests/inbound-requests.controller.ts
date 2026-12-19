@@ -1,10 +1,10 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Query, Request, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Request, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { InboundRequestsService } from './inbound-requests.service';
 import { AdminAuditService } from '../admin-audit/admin-audit.service';
-import { ListInboundRequestsDto, UpdateInboundStatusDto } from './dto/inbound-request.dto';
+import { ListInboundRequestsDto, ReplyInboundRequestDto, UpdateInboundStatusDto } from './dto/inbound-request.dto';
 
 @Controller('inbound-requests')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -35,6 +35,24 @@ export class InboundRequestsController {
       entityType: 'Bandeja',
       entityId: id,
       detail: `Solicitud #${id} pasó a ${dto.status.replace('_', ' ')}`,
+    });
+    return result;
+  }
+
+  @Post(':id/reply')
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  async reply(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ReplyInboundRequestDto,
+    @Request() req,
+  ) {
+    const result = await this.service.reply(id, dto.subject, dto.message);
+    await this.audit.record({
+      idAdmin: req.user.id,
+      action: 'inbox.reply',
+      entityType: 'Bandeja',
+      entityId: id,
+      detail: `Respuesta por email a la solicitud #${id}`,
     });
     return result;
   }

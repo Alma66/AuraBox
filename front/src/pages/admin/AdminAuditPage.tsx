@@ -177,6 +177,7 @@ const AdminAuditPage: React.FC = () => {
           </button>
         )}
       </div>
+      {loading && <div className="h-64 animate-pulse rounded-2xl bg-aurora-navy/10" aria-busy="true" />}
       {!loading && failed && (
         <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
           <p>No se pudo cargar el registro de auditoría.</p>

@@ -40,7 +40,8 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     const tasaExito = totalPagosFiltrados > 0 ? ((exitosos / totalPagosFiltrados) * 100).toFixed(1) : '0.0';
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Resumen de Ventas</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Resumen de Ventas</h2>
+        <HelpHint className="-mt-3">Lo que cobraste en el período elegido. Cambiá las fechas arriba para comparar otros meses.</HelpHint>
         <div className="flex flex-wrap gap-3 items-end">
           <div>
             <label className="block text-xs text-aurora-navy/50 mb-1">Desde</label>
@@ -115,9 +116,11 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     }, []);
     return (
       <div className="space-y-8">
-        <HelpHint className="-mt-3" >Gráficos de Ventas</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Gráficos de Ventas</h2>
+        <HelpHint className="-mt-3">Dibujos de tus ingresos para ver rápido si venís subiendo o bajando.</HelpHint>
         <div>
-          <HelpHint className="mb-3" >Ingresos por mes (actual vs. anterior)</HelpHint>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Ingresos por mes (actual vs. anterior)</h3>
+          <HelpHint className="mb-3">Compara cada mes con el mismo mes del período anterior.</HelpHint>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={data.monthlyRevenue}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -131,7 +134,8 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
           </ResponsiveContainer>
         </div>
         <div>
-          <HelpHint className="mb-3" >Ingresos acumulados del período</HelpHint>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Ingresos acumulados del período</h3>
+          <HelpHint className="mb-3">Va sumando tus ingresos día a día. Cuanto más empinada la línea, más estás vendiendo.</HelpHint>
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={acumulado}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -144,7 +148,8 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
-            <HelpHint className="mb-3" >Por método de pago</HelpHint>
+            <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Por método de pago</h3>
+          <HelpHint className="mb-3">Qué parte de tus ingresos llegó por cada medio de pago.</HelpHint>
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie data={data.byPaymentMethod} dataKey="amount" nameKey="method" cx="50%" cy="50%" outerRadius={80} label={({ method }: { method?: string }) => method ?? ''}>
@@ -155,7 +160,8 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
             </ResponsiveContainer>
           </div>
           <div>
-            <HelpHint className="mb-3" >Por tipo de suscripción</HelpHint>
+            <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Por tipo de suscripción</h3>
+          <HelpHint className="mb-3">Qué parte de tus ingresos aporta cada plan.</HelpHint>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data.bySubscriptionType} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -176,7 +182,10 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <HelpHint className="-mt-3" >Detalle de Pagos</HelpHint>
+          <div>
+          <h2 className="font-display text-xl font-medium text-aurora-navy">Detalle de Pagos</h2>
+          <HelpHint className="mt-1">Lista de cada pago recibido. Podés descargarla en CSV para usarla en Excel.</HelpHint>
+        </div>
           <button
             onClick={onExportCsv}
             className="flex items-center gap-2 px-4 py-2 bg-aurora-terracotta text-white text-sm font-medium rounded-lg hover:bg-aurora-terracottaDark transition-colors"
@@ -275,7 +284,8 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     const masRentable = [...metodosConStats].sort((a, b) => b.amount - a.amount)[0];
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Análisis de Métodos de Pago</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Análisis de Métodos de Pago</h2>
+        <HelpHint className="-mt-3">Muestra cómo te pagan tus clientes (tarjeta, transferencia, efectivo) y cuánto cuesta cada medio.</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {masUsado && (
             <div className="border border-aurora-terracotta/20 bg-aurora-terracotta/10 rounded-xl p-5">
@@ -336,7 +346,8 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
     });
     return (
       <div className="space-y-6">
-        <HelpHint className="-mt-3" >Proyecciones</HelpHint>
+        <h2 className="font-display text-xl font-medium text-aurora-navy">Proyecciones</h2>
+        <HelpHint className="-mt-3">Una estimación de tus próximos ingresos según tus suscripciones actuales. Es orientativa, no una garantía.</HelpHint>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-gradient-to-br from-aurora-terracotta to-aurora-terracottaDark rounded-xl p-5 text-white">
             <p className="text-xs uppercase tracking-wide mb-1 opacity-80">Proyección próximo mes</p>
@@ -350,7 +361,9 @@ const SalesReportsContent: React.FC<SalesReportsContentProps> = ({
           </div>
         </div>
         <div>
-          <HelpHint className="mb-3" >Últimos 6 meses con variación</HelpHint>
+          <h3 className="text-base font-semibold text-aurora-navy/80 mb-1">Últimos 6 meses con variación</h3>
+          <HelpHint className="mb-3">Ingresos de los últimos 6 meses y cuánto subieron o bajaron respecto del mes anterior.</HelpHint>
+          
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10 text-sm">
               <thead>

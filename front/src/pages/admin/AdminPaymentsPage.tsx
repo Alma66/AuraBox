@@ -117,8 +117,8 @@ const AdminPaymentsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [clubId, month]);
-
+  }, [clubId, categoryId, month]);
+  
   useEffect(() => {
     load();
   }, [load]);

@@ -501,6 +501,7 @@ const CustomerSupportContent: React.FC<CustomerSupportContentProps> = ({ activeS
                     type="text"
                     placeholder="Escribí una respuesta..."
                     value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                         e.preventDefault();

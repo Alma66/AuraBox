@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import HelpHint from '../../../../components/common/HelpHint';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../../../App';
@@ -302,7 +303,10 @@ const FinancialMovementsPage: React.FC = () => {
           )}
 
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-medium text-aurora-navy">Movimientos ({filteredMovements.length})</h2>
+            <div>
+              <h2 className="font-display text-lg font-medium text-aurora-navy">Movimientos ({filteredMovements.length})</h2>
+              <HelpHint className="mt-0.5">Cada línea es una entrada o salida de dinero. Usá los filtros de la izquierda para ver solo un mes, una categoría o un estado.</HelpHint>
+            </div>
             <div className="flex flex-wrap gap-2">
               <label htmlFor="movement-search" className="sr-only">
                 Buscar por descripción
@@ -498,7 +502,8 @@ const FinancialMovementsPage: React.FC = () => {
             {filteredMovements.length === 0 && <p className="py-12 text-center text-aurora-navy/50">No hay movimientos para mostrar.</p>}
           </div>
 
-          <h3 className="mb-4 font-display text-lg font-medium text-aurora-navy">Totales Mensuales</h3>
+          <h3 className="mb-1 font-display text-lg font-medium text-aurora-navy">Totales Mensuales</h3>
+          <HelpHint className="mb-4">Suma de ingresos y egresos de cada mes. Sirve para ver en qué meses ganaste o perdiste plata.</HelpHint>
           <div className="overflow-x-auto rounded-xl border border-aurora-navy/10">
             <table className="min-w-full divide-y divide-aurora-navy/10">
               <thead className="bg-aurora-cream">

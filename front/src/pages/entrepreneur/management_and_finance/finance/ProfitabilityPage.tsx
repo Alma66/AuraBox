@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import HelpHint from '../../../../components/common/HelpHint';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../App';
 import api, { getResponseData } from '../../../../api/config';
@@ -117,7 +118,10 @@ const ProfitabilityPage: React.FC = () => {
 
       <div className="bg-white rounded-xl shadow-aurora-sm border border-aurora-navy/10 p-6">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-serif font-bold text-aurora-navy">Margen por suscripción</h2>
+          <div>
+            <h2 className="text-lg font-serif font-bold text-aurora-navy">Margen por suscripción</h2>
+            <HelpHint className="mt-0.5">Cuánto ganás con cada plan. Si un plan tiene margen bajo o negativo, probablemente conviene subir el precio o bajar sus costos.</HelpHint>
+          </div>
           <select aria-label="Ordenar por" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} className="px-3 py-2 border border-aurora-navy/15 rounded-lg text-sm">
             <option value="revenue">Ordenar: Ingresos</option>
             <option value="margin">Ordenar: Margen neto</option>

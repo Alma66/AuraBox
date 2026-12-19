@@ -256,13 +256,9 @@ const EditSubscriptionsPage: React.FC = () => {
         toast.success('Plan actualizado correctamente.');
         closeModal();
       } else {
-        toast.success('Plan creado. Para agregarle una imagen, tocá Editar en el plan.');
-        setActiveSection('management');
-        setFormData(null);
-        setSelectedPlan(null);
-        setIncludeInput('');
-        toast.success('Plan creado. Ahora podés agregarle una imagen.');
-        setActiveSection('management');
+        const res = await api.post('/subscription-types', { ...buildPayload(), idClub: Number(clubId) });
+        const created = mapPlanFromApi(getResponseData(res));
+        setPlans((p) => [...p, created]);
         toast.success('Plan creado. Para agregarle una imagen, tocá Editar en el plan.');
         setActiveSection('management');
         setFormData(null);
