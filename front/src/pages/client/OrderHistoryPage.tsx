@@ -252,7 +252,7 @@ const OrderHistoryPage: React.FC = () => {
           </div>
         )}
 
-        <div role="tablist" aria-label="Historial" className="mx-auto mb-8 flex w-fit gap-2 rounded-full bg-white p-2 shadow-aurora-sm ring-1 ring-aurora-navy/5">
+        <div role="tablist" aria-label="Historial" className="relative z-10 mx-auto mb-8 flex w-fit gap-2 rounded-full bg-white p-2 shadow-aurora-sm ring-1 ring-aurora-navy/5">
           <button role="tab" aria-selected={tab === 'payments'} onClick={() => setTab('payments')} className={tabClass(tab === 'payments')}>
             Pagos ({payments.length})
           </button>
