@@ -139,7 +139,7 @@ const CartPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="container mx-auto -mt-14 px-4 pb-16 md:-mt-16">
+      <div className="container relative z-10 mx-auto -mt-14 px-4 pb-16 md:-mt-16">
         {actionError && (
           <div role="alert" className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm text-red-700">
             {actionError}
