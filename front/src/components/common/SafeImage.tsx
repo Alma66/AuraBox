@@ -4,7 +4,7 @@ interface SafeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackIcon?: string;
 }
 
-const SafeImage: React.FC<SafeImageProps> = ({ src, alt = '', className, fallbackIcon, ...rest }) => {
+const SafeImage: React.FC<SafeImageProps> = ({ src, alt = '', className, fallbackIcon, loading, ...rest }) => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ const SafeImage: React.FC<SafeImageProps> = ({ src, alt = '', className, fallbac
     );
   }
 
-  return <img {...rest} src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
+  return <img {...rest} src={src} alt={alt} className={className} loading={loading ?? 'lazy'} onError={() => setFailed(true)} />;
 };
 
 export default SafeImage;

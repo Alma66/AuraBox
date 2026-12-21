@@ -646,7 +646,7 @@ const ClubDetailPage: React.FC = () => {
             <Slider {...bannerSliderSettings}>
               {bannerList.map((imgSrc, index) => (
                 <div key={index}>
-                  <SafeImage src={imgSrc} alt={`Banner ${index + 1}`} fallbackIcon="📦" className="h-80 w-full object-cover object-center md:h-[26rem]" />
+            <SafeImage src={imgSrc} alt={`Banner ${index + 1}`} fallbackIcon="📦" loading="eager" decoding="async" className="h-80 w-full object-cover object-center md:h-[26rem]" />
                 </div>
               ))}
             </Slider>
